@@ -59,7 +59,7 @@ def _run(stage: str, day: date, description: str, agent: Agent) -> str:
     return text
 
 
-KICKOFF_ATTEMPTS = 3
+KICKOFF_ATTEMPTS = 5  # two scan losses to consecutive empty responses; wider retry window
 
 
 def _kickoff(build: Callable[[], Crew]) -> object:
@@ -77,7 +77,7 @@ def _kickoff(build: Callable[[], Crew]) -> object:
                 raise
             print(f"[retry] crew kickoff attempt {attempt}/{KICKOFF_ATTEMPTS} "
                   f"returned an empty LLM response, retrying", file=sys.stderr)
-            time.sleep(2)
+            time.sleep(5 * attempt)  # cover transient provider windows
 
 
 def _extract_candidates(scout_text: str) -> list[str]:
