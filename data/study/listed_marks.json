@@ -1,0 +1,34 @@
+[
+  {
+    "trade_id": "2026-11-25_MU",
+    "listed_structure": "MU 595/590P exp 2026-12-11",
+    "contracts": [
+      "O:MU261211P00595000",
+      "O:MU261211P00590000"
+    ],
+    "entry_day": "2026-11-25",
+    "listed_entry_credit": 2.3,
+    "mark_as_of": "2026-12-01",
+    "listed_mark_now": 0.15,
+    "listed_unrealized_pts": 2.15,
+    "underlying_entry": 601.25,
+    "underlying_now": 731.58,
+    "proxy_view": "577.2/575.2 @ 1.15x realized vol, 7 trading bars (closes Mon Dec 7)"
+  },
+  {
+    "trade_id": "2026-11-25_SMTC",
+    "listed_structure": "SMTC 90/85P exp 2026-12-18",
+    "contracts": [
+      "O:SMTC261218P00090000",
+      "O:SMTC261218P00085000"
+    ],
+    "entry_day": "2026-11-25",
+    "listed_entry_credit": 1.4,
+    "mark_as_of": "2026-12-01",
+    "listed_mark_now": 0.77,
+    "listed_unrealized_pts": 0.63,
+    "underlying_entry": 92.93,
+    "underlying_now": 107.6,
+    "proxy_view": "89.21/87.21 @ 1.15x realized vol, 7 trading bars (closes Mon Dec 7)"
+  }
+]
