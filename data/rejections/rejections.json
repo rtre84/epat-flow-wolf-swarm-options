@@ -546,5 +546,77 @@
     "killed_by": "dossier_floor",
     "reason": "The scout's bullish flag is contradicted by the tape: today's largest AMD sweeps were PUT-side ($1.22M Jan-27 390P, $1.16M Jan-28 300P repeated hits, $770K Dec-18 400P) vs smaller call sweeps ($983K Dec-18 375C, $692K Ja",
     "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-01_QQQ",
+    "date": "2026-12-01",
+    "ticker": "QQQ",
+    "rank": 1,
+    "dossier_verdict": "NO-TRADE",
+    "dossier_score": 2.0,
+    "skeptic_action": "kill",
+    "killed_by": "dossier_floor",
+    "reason": "The flow scout's call-skewed sweeps (e.g., $48.5M premium on the 668C, $33.3M on the 670C) were NOT accompanied by dark-pool accumulation (0 prints today) and insider data is N/A for the ETF, so the +2/+1 confluence bonu",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-01_MSFT",
+    "date": "2026-12-01",
+    "ticker": "MSFT",
+    "rank": 2,
+    "dossier_verdict": "NO-TRADE",
+    "dossier_score": 3.0,
+    "skeptic_action": "keep",
+    "killed_by": "dossier_floor",
+    "reason": "Call sweeps were genuinely call-skewed ($4.18M 465C Feb-27, $1.72M 472.5C Dec-18, $662K 480C, $419K 510C vs a single $980K 420P), but the +2 confirmation leg fails \u2014 dark pool returned zero prints and spot closed DOWN ~1",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-01_TSM",
+    "date": "2026-12-01",
+    "ticker": "TSM",
+    "rank": 3,
+    "dossier_verdict": "BULLISH",
+    "dossier_score": 4.0,
+    "skeptic_action": "kill",
+    "killed_by": "dossier_floor",
+    "reason": "The flagged flow is confirmed and unambiguous \u2014 repeated call sweeps totaling $2.5M-$6.3M each, dominated by Jan-2029 $350C on the ask side (underlying 374.5-378.7), plus Sep-2027 $420C call buying, against only one $965",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-01_SPX",
+    "date": "2026-12-01",
+    "ticker": "SPX",
+    "rank": 4,
+    "dossier_verdict": "NO-TRADE",
+    "dossier_score": 3.0,
+    "skeptic_action": "keep",
+    "killed_by": "dossier_floor",
+    "reason": "The only corroborating bullish evidence is index-level premium skew from get_market_state ($25.47B call vs $18.72B put, P/C 0.78), while my as-of get_flow_alerts pull for SPX sweeps (2026-12-01, \u2265$250K) returned zero ale",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-01_FLR",
+    "date": "2026-12-01",
+    "ticker": "FLR",
+    "rank": 5,
+    "dossier_verdict": "NO-TRADE",
+    "dossier_score": 2.0,
+    "skeptic_action": "kill",
+    "killed_by": "dossier_floor",
+    "reason": "The flagged call sweeps are NOT accompanied by dark-pool accumulation (empty prints today), removing the primary +2 confluence. Insider data is unusable (roster only, no net values), so the +1 alignment cannot be awarded",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-01_DELL",
+    "date": "2026-12-01",
+    "ticker": "DELL",
+    "rank": 6,
+    "dossier_verdict": "NO-TRADE",
+    "dossier_score": 3.0,
+    "skeptic_action": "keep",
+    "killed_by": "dossier_floor",
+    "reason": "Flow was confirmed \u2014 ~$11.6M in call-side sweeps on 2026-12-01 (incl. $9.79M Sep-17 340C, $1.11M 12/04 300C ITM, $366K 12/31 340C, $350K LEAPS 550C) \u2014 but it earned none of the +2 dark-pool confluence bonus because the s",
+    "outcome": null
   }
 ]
