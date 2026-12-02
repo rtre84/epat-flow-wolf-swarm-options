@@ -107,6 +107,19 @@ class PaperTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             execute_paper(spec, fake_uw())
 
+    def test_fill_approved_enforces_chair_confidence_floor(self):
+        # mentor item: the chair's 6/10 floor is code, not prose — a
+        # downgraded-confidence spec must be skipped, never filled
+        from swarm.paper import CHAIR_CONFIDENCE_FLOOR, fill_approved
+        spec = make_spec(Strategy.LONG_CALL)
+        as_dict = json.loads(spec.model_dump_json())
+        as_dict["confidence"] = 4.5
+        filled, skipped = fill_approved([as_dict], fake_uw())
+        self.assertEqual(filled, [])
+        self.assertEqual(len(skipped), 1)
+        self.assertIn("below the chair floor", skipped[0]["error"])
+        self.assertLess(as_dict["confidence"], CHAIR_CONFIDENCE_FLOOR)
+
     def test_rejects_risky_contract(self):
         # tiny cap below a single contract risk must be rejected, never oversized
         spec = make_spec(Strategy.LONG_CALL, risk=1.0)

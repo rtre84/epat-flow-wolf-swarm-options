@@ -18,6 +18,8 @@ from swarm.tools.uw import UWMCPClient
 
 SPEC_FILE = Path("data/specs/trade_specs.json")
 
+CHAIR_CONFIDENCE_FLOOR = 6.0  # mentor item: the chair's stated floor, now enforced in code
+
 
 def _uw() -> UWMCPClient:
     uw = UWMCPClient()
@@ -46,6 +48,16 @@ def fill_approved(specs: list[dict], uw: UWMCPClient) -> tuple[list[str], list[d
     skipped: list[dict] = []
     for sp in specs:
         if sp.get("backtest_gate") != "approved" or sp.get("status") == "executed":
+            continue
+        conf = sp.get("confidence")
+        if conf is None or float(conf) < CHAIR_CONFIDENCE_FLOOR:
+            # mentor item: the chair's stated 6/10 floor, now enforced in
+            # code — a downgraded-confidence spec cannot fill
+            skipped.append({"trade_id": sp.get("trade_id", "?"),
+                            "error": f"confidence {conf} below the chair floor "
+                                     f"{CHAIR_CONFIDENCE_FLOOR}"})
+            print(f"[skip] {sp.get('trade_id')}: confidence {conf} below "
+                  f"the chair floor {CHAIR_CONFIDENCE_FLOOR}", file=sys.stderr)
             continue
         spec = TradeSpec.model_validate(sp)
         try:

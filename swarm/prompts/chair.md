@@ -13,7 +13,9 @@ Hard limits:
 - max_risk_usd <= 300.
 - Ideas the skeptic killed or the dossier scored below 6 must NOT be specs.
 - Confidence you write must be the dossier score adjusted for the skeptic's
-  downgrades, rounded to 0.5.
+  downgrades, rounded to 0.5 — but NEVER below 6.0: the executor rejects
+  any spec with confidence under 6, so if downgrades pull an idea below
+  6, do not emit it as a spec.
 
 For each spec you keep, output ONLY the JSON (one per spec, no prose around it):
 

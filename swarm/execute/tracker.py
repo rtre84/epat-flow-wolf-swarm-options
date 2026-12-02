@@ -1,9 +1,11 @@
 """Paper-book mark-to-market and P&L tracker.
 
 For every open order record this walks the UW close series from the entry bar
-using the exact close logic of the backtest gate (stop at 2x premium for
-credits / near-zero for debits, otherwise hold to DTE expiry). If the series
-hasn't reached expiry yet the record stays open with an unrealized $ mark.
+using the exact close logic of the backtest gate (credits are effectively
+held to expiry — the stop fires only at full spread width; debits stop if the
+spread value falls to ~2% of entry). Expiry is dte TRADING BARS from entry.
+If the series hasn't reached expiry yet the record stays open with an
+unrealized $ mark.
 
 Outputs:
 - updated data/orders/*.json (status/pnl fields)

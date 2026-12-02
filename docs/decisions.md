@@ -113,8 +113,21 @@ Constants: `WIN_RATE_FLOOR = 0.30`, `MEAN_R_FLOOR = 0.05`,
 
 ## Executor / tracker
 
-- Defined-risk only, 6 archetypes, 7 DTE, ≤ $300 max risk, cash-settled
+- Defined-risk only, 6 archetypes, ≤ $300 max risk, cash-settled
   Black–Scholes simulation of the gate; fills at latest close.
+- **Expiry is `dte` TRADING BARS from entry, not calendar days** (Phase 11,
+  mentor-corrected): the Nov-25 entries close **Mon Dec 7** (Thanksgiving
+  shifts the bar count), while the chair's listed-structure view uses the
+  real expiry dates (Dec 11 / Dec 18). Each view is labeled; do not mix
+  them.
+- **Exits are effectively hold-to-expiry** (mentor-corrected): the credit
+  stop fires only when the spread reaches its full width (total-loss
+  territory), NOT at 2× premium as earlier docs claimed. A 2×-premium
+  stop is a documented next step.
+- **The chair's 6/10 confidence floor is enforced in code** (Phase 11,
+  mentor item): `fill_approved` rejects any spec with confidence < 6 —
+  the two live specs (4.0 / 4.5) predate the rule and are noted, not
+  rewritten.
 - Weekend: `run_scan` refuses to call the LLM; `daily.py` still marks the
   book (the book ages over weekends too).
 

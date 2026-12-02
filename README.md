@@ -130,8 +130,10 @@ cp .env.example .env              # then fill in:
   0.96/1.04×spot offset). The gate backtests the exact structure the
   executor can fill, and its report logs the budget the legacy fixed-%
   geometry would have needed.
-- Simulate every eligible historical entry (5-day stepping), fixed stops
-  (2× premium for credits, near-zero for debits), hold to expiry otherwise
+- Simulate every eligible historical entry (5-day stepping). Exits are at
+  expiry — the credit stop fires only if the spread reaches full width
+  (total-loss territory), so positions are effectively held to expiry; a
+  2×-premium stop is a documented next step, not current behavior.
 - Approve only above `n ≥ 30`, `win_rate ≥ 0.30`, `mean_R ≥ 0.05`;
   hard-reject `net ≤ max(0.25 pt, 10% of width)` or `risk ≤ 0`
 

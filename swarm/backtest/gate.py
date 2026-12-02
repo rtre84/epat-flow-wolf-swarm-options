@@ -2,11 +2,14 @@
 
 Fidelity contract (documented limitation):
 - Underlying bars: UW daily closes (5Y pull), not intraday.
-- Option legs: Black-Scholes marks with entry IV = realized 20d vol * 1.15
+- Option legs: Black–Scholes marks with entry IV = realized 20d vol * 1.15
   (premium-rich) and no smile; spread structure and time decay are exact.
 - Entry: every `step_days` trading days, both 7d (weekly) and 30d (monthly)
   holds simulated independently.
-- Exit: stop at defined max loss (2x net premium) or expiry, whichever first.
+- Exit: at expiry. A credit position's stop fires only when the spread
+  reaches its full width (total-loss territory) — effectively hold to
+  expiry; a 2x-premium stop is a documented next step, not current
+  behavior (mentor-corrected).
 
 This validates the *archetype on this ticker* (population stats), not one
 hand-picked contract. The chair's prose triggers stay unverifiable math on
@@ -200,6 +203,15 @@ def position_outcome(
 ) -> dict:
     """Walk one position bar-by-bar from entry_i; identical close logic for
     the backtest and the live paper book.
+
+    Stop semantics (mentor-corrected): a credit position stops only when
+    the close-out cost reaches net + risk — i.e. the spread is worth its
+    full width, total-loss territory. In practice positions are HELD TO
+    EXPIRY; the documented '2x premium' stop was never the code's
+    behavior and is listed as a next step. Debit positions stop if the
+    spread value falls to ~2% of entry. dte is TRADING BARS from entry
+    (with Thanksgiving, a Nov-25 entry closes on Mon Dec 7, not Dec 4
+    calendar).
 
     Returns:
       stopped:  {"kind": "stopped", "exit_i", "exit_date", "exit_spot", "pnl"}
