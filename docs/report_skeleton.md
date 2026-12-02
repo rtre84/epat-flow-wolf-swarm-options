@@ -148,12 +148,29 @@ outcomes; duplicate records repaired (one fall counted once).
 
 ---
 
+### Final calendar (deadline Dec 17–18, 2026; proxy book = 7 trading bars)
+
+| Date | Event |
+|---|---|
+| Wed Dec 2 / Thu Dec 3 evening | Post-earnings-cluster re-scans — the chair's re-engage levels testable; **Thu = last comfortable day for a fill that expires well before submission** |
+| Mon Dec 7 | The 2 live positions close (7 trading bars) → **§6 numbers land**; also the last day a *new* fill can still expire before the deadline (closes ~Dec 16, zero margin) |
+| ~Dec 8–9 | Re-run `swarm.rejections analyze` — the Nov 25–Dec 1 kills' outcomes mature; update §5 counts |
+| Fri Dec 11 | MU's listed structure settles (real-quotes view completes) |
+| Wed Dec 16 evening | Final mark run — everything closed or marked as-of |
+| Dec 14–16 | Docx transcription from this skeleton (§6 ready after Dec 7) |
+
+**Deadline notes for the report:** SMTC's listed expiry is **Dec 18 — after
+submission**; report its final mark as-of the last day, stated explicitly
+("unexpired at submission"). Any position still open at the deadline is
+reported marked-to-market, not settled.
+
 ### Compilation checklist (final week)
 
 - [ ] Run `swarm.paper mark` after Mon Dec 7; paste §3 View A numbers
-- [ ] Mark the listed view through its real expiries (Dec 11 / 18)
-- [ ] Re-run `swarm.rejections analyze` once the Nov 25–27 outcomes
-      mature (~Dec 4–8); update §5 counts
-- [ ] Transcribe into the docx; keep the three tables intact
+- [ ] Mark the listed view through its real expiries (MU settles Dec 11;
+      SMTC marked as-of the final day — it expires Dec 18, post-submission)
+- [ ] Re-run `swarm.rejections analyze` around Dec 8–9 once the recent
+      outcomes mature; update §5 counts
+- [ ] Transcribe into the docx Dec 14–16; keep the three tables intact
 - [ ] Abstract = the headline: a carefully built pipeline, a null
       baseline, and too few live trades to judge
