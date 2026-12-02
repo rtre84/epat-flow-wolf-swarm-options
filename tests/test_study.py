@@ -121,6 +121,19 @@ class ReplayTests(unittest.TestCase):
                            short_close=2.0, long_close=0.8, exit_spot=710.0)
         self.assertIsNone(res)  # cannot fund one contract inside the budget
 
+    def test_stale_quote_row_dropped(self) -> None:
+        # mentor example: a 4.89 credit on a 5-wide is a stale/degenerate
+        # quote, not a trade — such rows must be dropped
+        res = replay_entry("MU", date(2026, 11, 25), 738.0,
+                           short_close=4.89, long_close=0.0, exit_spot=971.0)
+        self.assertIsNone(res)
+
+    def test_below_minimum_risk_dropped(self) -> None:
+        # SPY $1 grid, 2-wide: credit 1.9 -> risk 0.1 pts = $10 < $25 minimum
+        res = replay_entry("SPY", date(2026, 11, 25), 624.0,
+                           short_close=1.9, long_close=0.0, exit_spot=700.0)
+        self.assertIsNone(res)
+
     def test_missing_quotes_skip(self) -> None:
         res = replay_entry("MU", date(2026, 11, 25), 601.25,
                            short_close=None, long_close=0.35, exit_spot=610.0)
@@ -151,6 +164,7 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(s["n"], 3)
         self.assertAlmostEqual(s["win_rate"], 2 / 3, places=3)
         self.assertAlmostEqual(s["mean_r"], 0.167, places=2)
+        self.assertEqual(s["deep_loss_n"], 1)  # the -1.0 entry lost >= 90%
 
     def test_empty_bucket(self) -> None:
         s = bucket_stats([])

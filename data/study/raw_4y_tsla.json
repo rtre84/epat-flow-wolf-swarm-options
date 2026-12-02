@@ -495,19 +495,6 @@
   },
   {
     "ticker": "TSLA",
-    "day": "2025-01-27",
-    "expiry": "2025-02-07",
-    "short_k": 382.5,
-    "long_k": 380.0,
-    "credit": 2.04,
-    "risk": 0.46,
-    "exit_spot": 361.62,
-    "pnl": -0.46,
-    "r": -1.0,
-    "bucket": "ordinary"
-  },
-  {
-    "ticker": "TSLA",
     "day": "2025-01-28",
     "expiry": "2025-02-07",
     "short_k": 382.5,
@@ -2637,19 +2624,6 @@
     "pnl": 1.43,
     "r": 1.336,
     "bucket": "ordinary"
-  },
-  {
-    "ticker": "TSLA",
-    "day": "2025-10-14",
-    "expiry": "2025-10-24",
-    "short_k": 412.5,
-    "long_k": 410.0,
-    "credit": 1.95,
-    "risk": 0.55,
-    "exit_spot": 433.72,
-    "pnl": 1.95,
-    "r": 3.545,
-    "bucket": "flow"
   },
   {
     "ticker": "TSLA",

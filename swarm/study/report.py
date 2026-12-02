@@ -6,10 +6,13 @@ from datetime import date
 from swarm.study.replay import ReplayResult
 
 
+DEEP_LOSS_R = -0.9  # mentor risk disclosure: entries losing >= 90% of risk
+
+
 def bucket_stats(results: list[ReplayResult]) -> dict:
     if not results:
         return {"n": 0, "win_rate": None, "mean_r": None, "median_r": None,
-                "mean_credit": None}
+                "mean_credit": None, "deep_loss_n": 0}
     rs = [r.r for r in results]
     rs.sort()
     n = len(rs)
@@ -19,6 +22,7 @@ def bucket_stats(results: list[ReplayResult]) -> dict:
         "mean_r": round(sum(rs) / n, 3),
         "median_r": round(rs[n // 2], 3),
         "mean_credit": round(sum(r.credit for r in results) / n, 2),
+        "deep_loss_n": sum(1 for r in rs if r <= DEEP_LOSS_R),
     }
 
 
@@ -49,7 +53,8 @@ def markdown(payload: dict) -> str:
         mr = "-" if s["mean_r"] is None else f"{s['mean_r']:+.3f}"
         med = "-" if s["median_r"] is None else f"{s['median_r']:+.3f}"
         cr = "-" if s["mean_credit"] is None else f"{s['mean_credit']:.2f}"
-        return (f"| {name} | {s['n']} | {wr} | {mr} | {med} | {cr} |")
+        return (f"| {name} | {s['n']} | {wr} | {mr} | {med} | {cr} | "
+                f"{s['deep_loss_n']} |")
 
     out = [
         "# Baseline: mechanical flow rule vs ordinary days",
@@ -66,10 +71,12 @@ def markdown(payload: dict) -> str:
             ".")
     out += [
         "Entry: bull put spread, short 0.96×spot (grid), width capped to "
-        "the $300 budget, 7+ day expiry, real EOD closes; expiry settle.",
+        "the $300 budget, 7+ day expiry, real EOD closes; expiry settle. "
+        "Stale/degenerate quotes (credit > 75% of width, or risk < $25) "
+        "are dropped.",
         "",
-        "| bucket | n | win rate | mean R | median R | mean credit |",
-        "|---|---|---|---|---|---|",
+        "| bucket | n | win rate | mean R | median R | mean credit | lost ≥90% |",
+        "|---|---|---|---|---|---|---|",
         row("flow days", f),
         row("ordinary days", o),
         "",
@@ -77,4 +84,8 @@ def markdown(payload: dict) -> str:
     if payload["edge"] is not None:
         out.append(f"**Flow edge: {payload['edge']:+.3f} R** "
                    f"(flow mean R minus ordinary mean R)")
+        out.append("")
+        out.append("Read near-zero edges as **no edge detected**: the point "
+                   "estimate is small relative to bucket dispersion, so the "
+                   "honest claim is absence of evidence, not a measured gap.")
     return "\n".join(out)

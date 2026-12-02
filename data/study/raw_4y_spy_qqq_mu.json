@@ -4772,19 +4772,6 @@
   },
   {
     "ticker": "MU",
-    "day": "2025-12-08",
-    "expiry": "2025-12-19",
-    "short_k": 237.5,
-    "long_k": 235.0,
-    "credit": 1.96,
-    "risk": 0.54,
-    "exit_spot": 265.92,
-    "pnl": 1.96,
-    "r": 3.63,
-    "bucket": "ordinary"
-  },
-  {
-    "ticker": "MU",
     "day": "2025-12-09",
     "expiry": "2025-12-19",
     "short_k": 242.5,
@@ -5210,19 +5197,6 @@
     "exit_spot": 411.66,
     "pnl": -1.87,
     "r": -1.0,
-    "bucket": "ordinary"
-  },
-  {
-    "ticker": "MU",
-    "day": "2026-02-03",
-    "expiry": "2026-02-13",
-    "short_k": 402.5,
-    "long_k": 400.0,
-    "credit": 2.19,
-    "risk": 0.31,
-    "exit_spot": 411.66,
-    "pnl": 2.19,
-    "r": 7.065,
     "bucket": "ordinary"
   },
   {
@@ -5799,32 +5773,6 @@
   },
   {
     "ticker": "MU",
-    "day": "2026-04-24",
-    "expiry": "2026-05-01",
-    "short_k": 477.5,
-    "long_k": 475.0,
-    "credit": 2.06,
-    "risk": 0.44,
-    "exit_spot": 542.21,
-    "pnl": 2.06,
-    "r": 4.682,
-    "bucket": "ordinary"
-  },
-  {
-    "ticker": "MU",
-    "day": "2026-04-27",
-    "expiry": "2026-05-08",
-    "short_k": 505.0,
-    "long_k": 500.0,
-    "credit": 3.86,
-    "risk": 1.14,
-    "exit_spot": 746.81,
-    "pnl": 3.86,
-    "r": 3.386,
-    "bucket": "ordinary"
-  },
-  {
-    "ticker": "MU",
     "day": "2026-04-28",
     "expiry": "2026-05-08",
     "short_k": 485.0,
@@ -5864,19 +5812,6 @@
   },
   {
     "ticker": "MU",
-    "day": "2026-05-12",
-    "expiry": "2026-05-22",
-    "short_k": 735.0,
-    "long_k": 730.0,
-    "credit": 4.48,
-    "risk": 0.52,
-    "exit_spot": 751,
-    "pnl": 4.48,
-    "r": 8.615,
-    "bucket": "ordinary"
-  },
-  {
-    "ticker": "MU",
     "day": "2026-05-15",
     "expiry": "2026-05-22",
     "short_k": 695.0,
@@ -5886,19 +5821,6 @@
     "exit_spot": 751,
     "pnl": 2.36,
     "r": 0.894,
-    "bucket": "ordinary"
-  },
-  {
-    "ticker": "MU",
-    "day": "2026-05-18",
-    "expiry": "2026-05-29",
-    "short_k": 655.0,
-    "long_k": 650.0,
-    "credit": 4.89,
-    "risk": 0.11,
-    "exit_spot": 971,
-    "pnl": 4.89,
-    "r": 44.455,
     "bucket": "ordinary"
   },
   {
@@ -5925,19 +5847,6 @@
     "exit_spot": 971,
     "pnl": 2.55,
     "r": 1.041,
-    "bucket": "ordinary"
-  },
-  {
-    "ticker": "MU",
-    "day": "2026-05-26",
-    "expiry": "2026-06-05",
-    "short_k": 860.0,
-    "long_k": 855.0,
-    "credit": 4.75,
-    "risk": 0.25,
-    "exit_spot": 864.01,
-    "pnl": 4.75,
-    "r": 19.0,
     "bucket": "ordinary"
   },
   {
@@ -6007,19 +5916,6 @@
   },
   {
     "ticker": "MU",
-    "day": "2026-07-08",
-    "expiry": "2026-07-17",
-    "short_k": 910.0,
-    "long_k": 905.0,
-    "credit": 4.02,
-    "risk": 0.98,
-    "exit_spot": 848.95,
-    "pnl": -0.98,
-    "r": -1.0,
-    "bucket": "ordinary"
-  },
-  {
-    "ticker": "MU",
     "day": "2026-07-10",
     "expiry": "2026-07-17",
     "short_k": 940.0,
@@ -6072,19 +5968,6 @@
   },
   {
     "ticker": "MU",
-    "day": "2026-08-03",
-    "expiry": "2026-08-14",
-    "short_k": 795.0,
-    "long_k": 790.0,
-    "credit": 4.75,
-    "risk": 0.25,
-    "exit_spot": 971.66,
-    "pnl": 4.75,
-    "r": 19.0,
-    "bucket": "ordinary"
-  },
-  {
-    "ticker": "MU",
     "day": "2026-08-04",
     "expiry": "2026-08-14",
     "short_k": 855.0,
@@ -6124,32 +6007,6 @@
   },
   {
     "ticker": "MU",
-    "day": "2026-08-17",
-    "expiry": "2026-08-28",
-    "short_k": 970.0,
-    "long_k": 965.0,
-    "credit": 3.9,
-    "risk": 1.1,
-    "exit_spot": 932.86,
-    "pnl": -1.1,
-    "r": -1.0,
-    "bucket": "ordinary"
-  },
-  {
-    "ticker": "MU",
-    "day": "2026-08-18",
-    "expiry": "2026-08-28",
-    "short_k": 905.0,
-    "long_k": 900.0,
-    "credit": 4.81,
-    "risk": 0.19,
-    "exit_spot": 932.86,
-    "pnl": 4.81,
-    "r": 25.316,
-    "bucket": "ordinary"
-  },
-  {
-    "ticker": "MU",
     "day": "2026-08-24",
     "expiry": "2026-09-04",
     "short_k": 875.0,
@@ -6159,19 +6016,6 @@
     "exit_spot": 1016.59,
     "pnl": 2.4,
     "r": 0.923,
-    "bucket": "ordinary"
-  },
-  {
-    "ticker": "MU",
-    "day": "2026-08-25",
-    "expiry": "2026-09-04",
-    "short_k": 895.0,
-    "long_k": 890.0,
-    "credit": 3.92,
-    "risk": 1.08,
-    "exit_spot": 1016.59,
-    "pnl": 3.92,
-    "r": 3.63,
     "bucket": "ordinary"
   },
   {

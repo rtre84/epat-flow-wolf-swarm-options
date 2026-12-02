@@ -24,6 +24,8 @@ from swarm.study.contracts import (next_expiry, option_ticker, round_strike,
 NET_FLOOR_FRAC = 0.10  # mirrors the gate's width-scaled net floor
 NET_FLOOR_ABS = 0.25
 DEFAULT_CAP_USD = 300.0
+STALE_CREDIT_FRAC = 0.75  # credit near the full width = stale/degenerate quote
+MIN_RISK_USD = 25.0      # matches the live executor's MIN_CONTRACT_RISK_USD
 SIGNAL_MIN_DAYS = 3    # nearest weekly expiry for the ATM activity proxy
 ENTRY_MIN_DAYS = 7    # entry expiry horizon, matching the live 7-DTE book
 SETTLE_RANGE_DAYS = 45  # contract agg range: entry day out past expiry
@@ -75,6 +77,10 @@ def replay_entry(ticker: str, day: date, spot: float,
     risk = (short_k - long_k) - credit
     if risk * 100 > cap_usd:
         return None  # one contract exceeds the budget on the real grid
+    if credit > STALE_CREDIT_FRAC * (short_k - long_k):
+        return None  # stale/degenerate quote (mentor example: 4.89 credit on a 5-wide)
+    if risk * 100 < MIN_RISK_USD:
+        return None  # below the live executor's minimum contract risk
     floor = max(NET_FLOOR_ABS, NET_FLOOR_FRAC * (short_k - long_k))
     if credit <= floor or risk <= 0:
         return None

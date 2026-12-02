@@ -34,18 +34,20 @@
     ]
   },
   "flow": {
-    "n": 79,
-    "win_rate": 0.785,
-    "mean_r": 0.162,
+    "n": 78,
+    "win_rate": 0.782,
+    "mean_r": 0.118,
     "median_r": 0.316,
-    "mean_credit": 0.71
+    "mean_credit": 0.69,
+    "deep_loss_n": 17
   },
   "ordinary": {
-    "n": 1111,
+    "n": 1098,
     "win_rate": 0.748,
-    "mean_r": 0.161,
+    "mean_r": 0.039,
     "median_r": 0.266,
-    "mean_credit": 0.67
+    "mean_credit": 0.64,
+    "deep_loss_n": 245
   },
-  "edge": 0.001
+  "edge": 0.079
 }
