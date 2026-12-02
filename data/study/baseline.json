@@ -1,28 +1,29 @@
 {
   "z_thresh": 2.0,
   "tickers": [
-    "NVDA"
+    "SPY",
+    "QQQ",
+    "NVDA",
+    "TSLA",
+    "MU"
   ],
   "range": [
-    "2024-07-01",
+    "2025-11-01",
     "2026-11-25"
   ],
-  "per_ticker_ranges": null,
   "flow": {
-    "n": 16,
-    "win_rate": 0.812,
-    "mean_r": 0.085,
-    "median_r": 0.307,
-    "mean_credit": 0.57,
-    "deep_loss_n": 3
+    "n": 36,
+    "win_rate": 0.806,
+    "mean_r": 0.188,
+    "median_r": 0.302,
+    "mean_credit": 0.79
   },
   "ordinary": {
-    "n": 239,
-    "win_rate": 0.715,
-    "mean_r": -0.059,
-    "median_r": 0.22,
-    "mean_credit": 0.49,
-    "deep_loss_n": 58
+    "n": 548,
+    "win_rate": 0.737,
+    "mean_r": 0.284,
+    "median_r": 0.25,
+    "mean_credit": 0.76
   },
-  "edge": 0.144
+  "edge": -0.096
 }
