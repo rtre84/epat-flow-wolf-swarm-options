@@ -99,11 +99,22 @@ def load_rejections(path: Path | None = None) -> list[dict]:
 
 def save_merged(new: list[dict], path: Path | None = None) -> list[dict]:
     """Upsert by rejection_id: new records replace same-id older ones,
-    everything else is preserved (same accumulate semantics as the spec store)."""
+    everything else is preserved (same accumulate semantics as the spec
+    store). Duplicate ids WITHIN a batch keep the first occurrence — a
+    re-run's transcripts can mention the same (date, ticker) at a
+    different rank, and those must collapse to one record."""
     path = Path(path) if path is not None else REJECTIONS_FILE
     existing = load_rejections(path)
-    new_ids = {r["rejection_id"] for r in new}
-    merged = [r for r in existing if r["rejection_id"] not in new_ids] + new
+    seen: set[str] = set()
+    unique_new: list[dict] = []
+    for r in new:
+        rid = r.get("rejection_id")
+        if rid in seen:
+            continue
+        seen.add(rid)
+        unique_new.append(r)
+    new_ids = {r["rejection_id"] for r in unique_new}
+    merged = [r for r in existing if r["rejection_id"] not in new_ids] + unique_new
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(merged, indent=2))
     return merged
@@ -129,6 +140,59 @@ def record_rejections(day: date, packages: list[tuple[str, str, str]],
 
 def has_pending_outcomes(path: Path | None = None) -> bool:
     return any(r.get("outcome") is None for r in load_rejections(path))
+
+
+def spread_would_win(rec: dict) -> bool | None:
+    """Strike-aware test (mentor methodology): would a budget-capped bull
+    put spread, entered at the rejection-date close with the live book's
+    Phase 7 geometry, have WON at the 7-trading-day mark? Win = the
+    close stays above the short strike (both legs expire worthless —
+    the spread keeps its full credit)."""
+    out = rec.get("outcome")
+    if not out:
+        return None
+    from swarm.study.contracts import spread_strikes
+
+    short_k, _long_k = spread_strikes(out["spot_at_rejection"], rec["ticker"])
+    return out["spot_7_trading_days_later"] >= short_k
+
+
+def _iso_week(day_iso: str) -> str:
+    d = date.fromisoformat(day_iso)
+    cal = d.isocalendar()
+    return f"{cal[0]}-W{cal[1]:02d}"
+
+
+def analyze(path: Path | None = None) -> dict:
+    """Mentor's question, answered honestly: group rejections by ticker and
+    week (the NVDA kills across Nov 2-11 are one fall, not seven), test
+    each judged rejection with the strike-aware would-have-won rule, and
+    compare against the take-every-candidate baseline."""
+    recs = load_rejections(path)
+    judged = [r for r in recs if r.get("outcome")]
+    wins = [r for r in judged if spread_would_win(r)]
+
+    groups: dict[str, dict] = {}
+    for r in judged:
+        key = f"{r['ticker']} {_iso_week(r['date'])}"
+        g = groups.setdefault(key, {"ticker": r["ticker"], "week": _iso_week(r["date"]),
+                                    "events": 0, "wins": 0})
+        g["events"] += 1
+        if spread_would_win(r):
+            g["wins"] += 1
+
+    payload = {
+        "judged": len(judged),
+        "would_have_won": len(wins),
+        "take_every_candidate_win_rate": round(len(wins) / len(judged), 3) if judged else None,
+        "groups": sorted(groups.values(), key=lambda g: (g["ticker"], g["week"])),
+        "note": "Independent events = ticker x ISO week. NVDA Nov 2-11 is one "
+                "fall assessed repeatedly; grouped view is the honest count. "
+                "Take-every-candidate win rate uses the same budget-capped "
+                "spread the paper book trades, so the comparison is apples "
+                "to apples with the swarm's own entry rule.",
+    }
+    return payload
 
 
 def update_outcomes(uw, path: Path | None = None) -> int:
@@ -232,6 +296,16 @@ def main(argv: list[str]) -> int:
     if cmd == "backfill":
         n = backfill_from_transcripts()
         print(f"=== REJECTIONS: backfilled from transcripts for {n} scan dates ===")
+        return 0
+    if cmd == "analyze":
+        payload = analyze()
+        (REJECTIONS_FILE.parent / "analysis.json").write_text(json.dumps(payload, indent=2))
+        print(f"=== REJECTIONS: {payload['judged']} judged, "
+              f"{payload['would_have_won']} would have won as put spreads "
+              f"(take-every-candidate win rate "
+              f"{payload['take_every_candidate_win_rate']:.1%}) ===")
+        for g in payload["groups"]:
+            print(f"  {g['ticker']:6s} {g['week']}  events={g['events']:2d} wins={g['wins']}")
         return 0
     print(f"unknown command: {cmd}", file=sys.stderr)
     return 2

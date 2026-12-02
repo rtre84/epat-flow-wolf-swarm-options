@@ -332,22 +332,6 @@
     }
   },
   {
-    "rejection_id": "2026-11-06_NVDA",
-    "date": "2026-11-06",
-    "ticker": "NVDA",
-    "rank": 5,
-    "dossier_verdict": "NO-TRADE",
-    "dossier_score": 1.0,
-    "skeptic_action": "kill",
-    "killed_by": "dossier_floor",
-    "reason": "Dark-pool prints failed to confirm the call-sweep thesis \u2014 recent blocks (~$793K, $745K largest) printed at/below the bid, a seller-initiated skew worth 0 of the +2 accumulation credit. Insider data came back as a name-o",
-    "outcome": {
-      "spot_at_rejection": 186.64,
-      "spot_7_trading_days_later": 155.46,
-      "fwd_return_7d": -0.1671
-    }
-  },
-  {
     "rejection_id": "2026-11-06_SPY",
     "date": "2026-11-06",
     "ticker": "SPY",
@@ -501,42 +485,6 @@
     "skeptic_action": "keep",
     "killed_by": "dossier_floor",
     "reason": "The flagged green sweeps were NOT confirmed by dark-pool accumulation \u2014 prints were two-sided with the largest block ($757K) executed near the bid \u2014 so the +2 confluence credit is unavailable. Dealer structure sits at od",
-    "outcome": null
-  },
-  {
-    "rejection_id": "2026-11-25_CRDO",
-    "date": "2026-11-25",
-    "ticker": "CRDO",
-    "rank": 8,
-    "dossier_verdict": "NO-TRADE",
-    "dossier_score": 2.0,
-    "skeptic_action": "kill",
-    "killed_by": "dossier_floor",
-    "reason": "The flow scout's green sweeps were genuinely accompanied by dark-pool accumulation (~$23M+ visible, including a $17.8M block at $106.795), and the GEX/max-pain structure supports upside \u2014 gamma magnet $109 just above spo",
-    "outcome": null
-  },
-  {
-    "rejection_id": "2026-11-25_QQQ",
-    "date": "2026-11-25",
-    "ticker": "QQQ",
-    "rank": 9,
-    "dossier_verdict": "NO-TRADE",
-    "dossier_score": 2.0,
-    "skeptic_action": "keep",
-    "killed_by": "dossier_floor",
-    "reason": "The flagged green sweeps were NOT accompanied by confirmed dark-pool accumulation \u2014 today's QQQ prints are two-sided extended-hours blocks without side attribution, so the +2 confluence credit is withheld and insider is ",
-    "outcome": null
-  },
-  {
-    "rejection_id": "2026-11-25_SPY",
-    "date": "2026-11-25",
-    "ticker": "SPY",
-    "rank": 11,
-    "dossier_verdict": "NO-TRADE",
-    "dossier_score": 3.0,
-    "skeptic_action": "keep",
-    "killed_by": "dossier_floor",
-    "reason": "The flagged green sweeps are NOT accompanied by dark-pool accumulation \u2014 recent prints are only modest extended-hours blocks with no dominant large buy-side prints, denying the +2 confluence point. GEX structure is at od",
     "outcome": null
   },
   {

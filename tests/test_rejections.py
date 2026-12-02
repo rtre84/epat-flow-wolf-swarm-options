@@ -16,7 +16,9 @@ from swarm.rejections import (
     parse_skeptic,
     record_rejections,
     save_merged,
+    spread_would_win,
     update_outcomes,
+    _iso_week,
 )
 
 DOSIER_BLOCK = """DOSSIER QQQ
@@ -112,6 +114,17 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(len(recs), 1)
         self.assertEqual(recs[0]["killed_by"], "skeptic_kill")
 
+    def test_duplicate_ids_within_batch_collapse(self) -> None:
+        # mentor bug: a re-run's transcript can mention the same
+        # (date, ticker) at a different rank — one record must result
+        a = {"rejection_id": "2026-11-06_NVDA", "killed_by": "dossier_floor",
+             "date": "2026-11-06", "ticker": "NVDA", "rank": 2, "outcome": None}
+        b = {"rejection_id": "2026-11-06_NVDA", "killed_by": "dossier_floor",
+             "date": "2026-11-06", "ticker": "NVDA", "rank": 5, "outcome": None}
+        merged = save_merged([a, b], self.path)
+        self.assertEqual(len(merged), 1)
+        self.assertEqual(merged[0]["rank"], 2)  # first occurrence wins
+
 
 class OutcomeTests(unittest.TestCase):
     def setUp(self) -> None:
@@ -169,6 +182,26 @@ class OutcomeTests(unittest.TestCase):
                       "ticker": "QQQ", "rank": 1, "killed_by": "chair",
                       "outcome": None}], self.path)
         self.assertEqual(update_outcomes(self.uw, self.path), 0)
+
+
+class GroupedAnalysisTests(unittest.TestCase):
+    """Mentor methodology: one fall counted once (ticker x week), and the
+    strike-aware would-have-won test."""
+
+    def test_spread_would_win_uses_short_strike(self) -> None:
+        # SPY at 600: short = 0.96*600 = 576 (on the $1 grid)
+        rec = {"ticker": "SPY", "outcome": {"spot_at_rejection": 600.0,
+                                           "spot_7_trading_days_later": 570.0,
+                                           "fwd_return_7d": -0.05}}
+        self.assertFalse(spread_would_win(rec))  # below the short strike -> loss
+        rec["outcome"]["spot_7_trading_days_later"] = 590.0
+        self.assertTrue(spread_would_win(rec))   # small decline, still a win
+
+    def test_iso_week_grouping(self) -> None:
+        # Nov 2-6 2026 are all ISO week W45; Nov 11 is W46
+        self.assertEqual(_iso_week("2026-11-02"), "2026-W45")
+        self.assertEqual(_iso_week("2026-11-06"), "2026-W45")
+        self.assertEqual(_iso_week("2026-11-11"), "2026-W46")
 
 
 if __name__ == "__main__":
