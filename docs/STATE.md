@@ -20,7 +20,7 @@ how it behaves. Any refactor must update it in the same change._
 | 8 | Rejection log (mentor: track the skips) + close-cache refresh fix (stale-cache fill bug) | `711f5dd` | done |
 | 9 | Point-in-time fixes (mentor: no look-ahead bias): date params exposed on all dated UW wrappers, scan-date discipline in every task, `docs/pit_audit.md` + locked policy | `980b143` | done |
 | 10 | Baseline study (mentor: external backtester): Polygon real historical option quotes, mechanical flow rule, flow days vs ordinary days | `c3602bd` | done |
-| 11 | Mentor corrections: rejection-log dedupe + grouped analysis; baseline stale-row filters + tail-risk disclosure; confidence floor enforced in code; stop semantics + expiry convention corrected in docs | (this change) | done |
+| 11 | Mentor corrections: rejection-log dedupe + grouped analysis; baseline stale-row filters + tail-risk disclosure; confidence floor enforced in code; stop semantics + expiry convention corrected in docs | `1f82b2a` → `94a5899` | done |
 
 Test suite: `./.venv/bin/python -m unittest discover -s tests` — **93 tests, all green**
 (21 pre-existing + 20 specstore + 15 gate Phase 7/8 + 11 rejections +
