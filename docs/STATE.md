@@ -21,7 +21,7 @@ how it behaves. Any refactor must update it in the same change._
 | 9 | Point-in-time fixes (mentor: no look-ahead bias): date params exposed on all dated UW wrappers, scan-date discipline in every task, `docs/pit_audit.md` + locked policy | `980b143` | done |
 | 10 | Baseline study (mentor: external backtester): Polygon real historical option quotes, mechanical flow rule, flow days vs ordinary days | `c3602bd` | done |
 | 11 | Mentor corrections: rejection-log dedupe + grouped analysis; baseline stale-row filters + tail-risk disclosure; confidence floor enforced in code; stop semantics + expiry convention corrected in docs | `1f82b2a` → `94a5899` | done |
-| 12 | Market-holiday guard (Massive calendar) + real listed IV on the reprice view (Advanced-tier entitlement verified) | (this change) | done |
+| 12 | Market-holiday guard (Massive calendar) + real listed IV on the reprice view (Advanced-tier entitlement verified) | `fc2b44a` | done |
 
 Test suite: `./.venv/bin/python -m unittest discover -s tests` — **113 tests, all green**
 (21 pre-existing + 20 specstore + 15 gate Phase 7/8 + 16 rejections +
