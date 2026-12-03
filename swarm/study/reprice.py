@@ -55,6 +55,33 @@ def _last(payload: dict) -> tuple[str, float] | None:
     return date.fromtimestamp(b["t"] / 1000).isoformat(), b["c"]
 
 
+def greeks_for(cli: PolygonClient, opra: str,
+               day: str | None = None) -> dict | None:
+    """One contract's EOD greeks/IV row — for a given trading date, or the
+    latest available (historical Greeks & IV, Massive options analytics)."""
+    params = {"ticker": opra, "limit": 1}
+    if day is not None:
+        params["date"] = day
+    else:
+        params["sort"] = "date.desc"
+    payload = cli.get("/options/v1/analytics", params)
+    results = payload.get("results") or []
+    return results[0] if results else None
+
+
+def iv_comparison(listed_iv: float | None, proxy_iv: float | None) -> str:
+    """The proxy-fidelity sentence for the report: how far the gate's
+    1.15x-realized-vol estimate ran from the real listed IV at entry."""
+    if listed_iv is None or proxy_iv is None:
+        return "entry IV comparison unavailable"
+    gap = round(listed_iv - proxy_iv, 1)
+    if gap > 0:
+        return f"the gate's proxy IV ran {abs(gap):.1f} points COLD vs the real listed IV"
+    if gap < 0:
+        return f"the gate's proxy IV ran {abs(gap):.1f} points HOT vs the real listed IV"
+    return "the gate's proxy IV matched the real listed IV"
+
+
 def reprice(client: PolygonClient | None = None) -> list[dict]:
     cli = client or PolygonClient()
     today = date.today().isoformat()
@@ -85,7 +112,27 @@ def reprice(client: PolygonClient | None = None) -> list[dict]:
             "underlying_entry": spot_entry,
             "underlying_now": spot_last[1] if spot_last else None,
             "proxy_view": s["proxy_view"],
+            # real IV from the historical Greeks & IV endpoint
+            "listed_entry_iv": None,
+            "listed_entry_delta": None,
+            "listed_iv_now": None,
+            "proxy_entry_iv": None,
         }
+        g = greeks_for(cli, short_op, s["entry_day"])
+        if g and g.get("implied_volatility") is not None:
+            row["listed_entry_iv"] = round(g["implied_volatility"] * 100, 1)
+            row["listed_entry_delta"] = round(g.get("delta") or 0.0, 3)
+        g_now = greeks_for(cli, short_op)
+        if g_now and g_now.get("implied_volatility") is not None:
+            row["listed_iv_now"] = round(g_now["implied_volatility"] * 100, 1)
+        # the proxy book's own IV estimate at entry (1.15x realized vol)
+        try:
+            order = json.loads(
+                (Path("data/orders") / f"{s['trade_id']}.json").read_text())
+            row["proxy_entry_iv"] = round(order.get("entry_iv") * 100, 1) \
+                if order.get("entry_iv") else None
+        except (OSError, json.JSONDecodeError):
+            pass
         if row["listed_entry_credit"] is not None and row["listed_mark_now"] is not None:
             row["listed_unrealized_pts"] = round(
                 row["listed_entry_credit"] - row["listed_mark_now"], 2)
@@ -94,15 +141,18 @@ def reprice(client: PolygonClient | None = None) -> list[dict]:
     OUT_PATH.write_text(json.dumps(out, indent=2))
 
     print(f"{'trade':20s} {'listed structure':28s} {'entry credit':>12s} "
-          f"{'mark now':>9s} {'unreal':>7s}")
+          f"{'mark now':>9s} {'unreal':>7s} {'entry IV (real/proxy)':>22s}")
     for r in out:
+        ivs = "-" if r["listed_entry_iv"] is None else \
+            f"{r['listed_entry_iv']}% / {r['proxy_entry_iv']}%"
         print(f"{r['trade_id']:20s} {r['listed_structure']:28s} "
               f"{str(r['listed_entry_credit']):>12s} "
               f"{str(r['listed_mark_now']):>9s} "
-              f"{str(r['listed_unrealized_pts']):>7s}")
+              f"{str(r['listed_unrealized_pts']):>7s} {ivs:>22s}")
     print("\nProxy book view (for comparison):")
     for r in out:
         print(f"  {r['trade_id']}: {r['proxy_view']}")
+        print(f"    entry IV: {iv_comparison(r['listed_entry_iv'], r['proxy_entry_iv'])}")
     return out
 
 

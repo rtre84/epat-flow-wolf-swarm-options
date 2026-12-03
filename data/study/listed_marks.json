@@ -8,12 +8,16 @@
     ],
     "entry_day": "2026-11-25",
     "listed_entry_credit": 2.3,
-    "mark_as_of": "2026-12-01",
-    "listed_mark_now": 0.15,
-    "listed_unrealized_pts": 2.15,
+    "mark_as_of": "2026-12-02",
+    "listed_mark_now": 0.41,
+    "listed_unrealized_pts": 1.89,
     "underlying_entry": 601.25,
-    "underlying_now": 731.58,
-    "proxy_view": "577.2/575.2 @ 1.15x realized vol, 7 trading bars (closes Mon Dec 7)"
+    "underlying_now": 719.51,
+    "proxy_view": "577.2/575.2 @ 1.15x realized vol, 7 trading bars (closes Mon Dec 7)",
+    "listed_entry_iv": 97.5,
+    "listed_entry_delta": -0.46,
+    "listed_iv_now": 88.6,
+    "proxy_entry_iv": 153.9
   },
   {
     "trade_id": "2026-11-25_SMTC",
@@ -24,11 +28,15 @@
     ],
     "entry_day": "2026-11-25",
     "listed_entry_credit": 1.4,
-    "mark_as_of": "2026-12-01",
-    "listed_mark_now": 0.77,
-    "listed_unrealized_pts": 0.63,
+    "mark_as_of": "2026-12-02",
+    "listed_mark_now": 0.16,
+    "listed_unrealized_pts": 1.24,
     "underlying_entry": 92.93,
-    "underlying_now": 107.6,
-    "proxy_view": "89.21/87.21 @ 1.15x realized vol, 7 trading bars (closes Mon Dec 7)"
+    "underlying_now": 107.03,
+    "proxy_view": "89.21/87.21 @ 1.15x realized vol, 7 trading bars (closes Mon Dec 7)",
+    "listed_entry_iv": 104.2,
+    "listed_entry_delta": -0.42,
+    "listed_iv_now": 95.4,
+    "proxy_entry_iv": 189.4
   }
 ]

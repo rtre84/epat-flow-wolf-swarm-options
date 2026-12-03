@@ -53,3 +53,8 @@ not documentation inference.
    close series, entry stepped 5 trading days); the close cache refreshes
    when older than one trading day (Phase 8), so fills and marks never
    use a stale last bar.
+5. **Market-closed dates are refused (Phase 12, shipped).** The earlier
+   roadmap note about a holiday-calendar gap is closed:
+   `swarm/market_calendar.py` guards scans against NYSE-closed holidays
+   (the Thanksgiving 2026-11-26 near-miss was dodged manually; Christmas
+   2026-12-24 would now be refused automatically).

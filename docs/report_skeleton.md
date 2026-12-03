@@ -58,14 +58,18 @@ step, not current behavior.
 **View B — listed structures** (what the chair wrote, priced at real
 Polygon closes, `data/study/listed_marks.json`):
 
-| Trade | Listed structure | Entry credit (real) | Mark now | Unrealized |
-|---|---|---|---|---|
-| MU | 595/590P exp 2026-12-11 | 2.30 | 0.15 | +2.15 pts/contract |
-| SMTC | 90/85P exp 2026-12-18 | 1.40 | 0.77 | +0.63 pts/contract |
+| Trade | Listed structure | Entry credit (real) | Entry IV (real / proxy) | Mark | Unrealized |
+|---|---|---|---|---|---|
+| MU | 595/590P exp 2026-12-11 | 2.30 | **97.5% / 153.9%** | 0.41 | +1.89 pts/contract |
+| SMTC | 90/85P exp 2026-12-18 | 1.40 | **104.2% / 189.4%** | 0.16 | +1.24 pts/contract |
 
 The listed structures captured richer credits than the proxy fills
 (MU 2.30 vs 0.97) — a documented fidelity gap between the simulator's
-geometry and the real chain.
+geometry and the real chain. **The proxy IV is now quantified: it ran
+56.4 (MU) and 85.2 (SMTC) IV points hot vs the real listed IV at entry**
+— crash-week realized vol × 1.15 wildly overstated the pricing
+assumption. Real historical IV (entitlement verified 2026-12-02) is
+documented as the post-submission fix.
 
 **FILL (after Dec 7):** proxy-book realized P&L, win rate, mean R; listed
 view marked through its real expiries.
@@ -132,8 +136,11 @@ outcomes; duplicate records repaired (one fall counted once).
   trades, which this project did not reach. No live orders were ever
   placed.
 - Gate IV is a proxy (1.15× trailing realized vol; no smile/bid-ask/
-  theta/early exercise) — directional-grade; the listed-structure view
-  exists precisely to show what the proxy misses.
+  theta/early exercise) — directional-grade, and **now quantified: the
+  proxy ran 56–85 IV points hot vs the real listed IV at the live
+  entries** (MU 153.9% proxy vs 97.5% real; SMTC 189.4% vs 104.2%). Real
+  historical Greeks/IV (entitlement verified 2026-12-02) is the
+  post-submission fix.
 - Study exits are expiry-only; the live book's stop fires only at full
   width — both effectively hold-to-expiry; a 2×-premium stop is a next
   step.
@@ -142,8 +149,11 @@ outcomes; duplicate records repaired (one fall counted once).
   is untested at n=4.
 - Learning loop: by design it stays passive under 10 closed trades
   ("insufficient data never drives the LLM").
-- Next steps: 2×-premium stop; per-ticker UW IV; executable entry
-  triggers; holiday calendar for the scan guard; IB adapter after 30
+- Next steps: real historical IV in the gate (endpoint verified live on
+  the Advanced tier, 2026-12-02); 2×-premium stop; point-in-time exposure
+  analytics (GEX/max-pain — endpoint verified); volume/OI flow rule
+  (historical OI — endpoint verified); executable entry triggers; the
+  holiday-calendar guard is SHIPPED (Phase 12); IB adapter after 30
   closed trades.
 
 ---

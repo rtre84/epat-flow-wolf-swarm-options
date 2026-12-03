@@ -1,6 +1,6 @@
 # FlowWolf — Current State
 
-_Last updated: 2026-11-07. This file is the source of truth for what exists and
+_Last updated: 2026-12-02. This file is the source of truth for what exists and
 how it behaves. Any refactor must update it in the same change._
 
 ## Phase status
@@ -21,11 +21,12 @@ how it behaves. Any refactor must update it in the same change._
 | 9 | Point-in-time fixes (mentor: no look-ahead bias): date params exposed on all dated UW wrappers, scan-date discipline in every task, `docs/pit_audit.md` + locked policy | `980b143` | done |
 | 10 | Baseline study (mentor: external backtester): Polygon real historical option quotes, mechanical flow rule, flow days vs ordinary days | `c3602bd` | done |
 | 11 | Mentor corrections: rejection-log dedupe + grouped analysis; baseline stale-row filters + tail-risk disclosure; confidence floor enforced in code; stop semantics + expiry convention corrected in docs | `1f82b2a` → `94a5899` | done |
+| 12 | Market-holiday guard (Massive calendar) + real listed IV on the reprice view (Advanced-tier entitlement verified) | (this change) | done |
 
-Test suite: `./.venv/bin/python -m unittest discover -s tests` — **93 tests, all green**
-(21 pre-existing + 20 specstore + 15 gate Phase 7/8 + 11 rejections +
-10 uw_tools + 16 study tests, with `test_paper.py` updated to the
-Phase 7 fill semantics).
+Test suite: `./.venv/bin/python -m unittest discover -s tests` — **113 tests, all green**
+(21 pre-existing + 20 specstore + 15 gate Phase 7/8 + 16 rejections +
+10 uw_tools + 24 study (incl. reprice helpers) + 7 market_calendar,
+with `test_paper.py` updated to the Phase 7 fill semantics).
 
 ## Module map (as of Phase 6)
 
@@ -125,6 +126,11 @@ Phase 7 fill semantics).
 - `swarm/prompts/` — `chair.md`, `regime_analyst.md`, `flow_scout.md`,
   `dossier_analyst.md`, `skeptic.md` loaded via `prompts.load(name)`
   (`resources.files("swarm.prompts")`).
+- `swarm/market_calendar.py` — **new (Phase 12).** Market-closed guard:
+  `closed_dates()` from Massive's `/v1/marketstatus/upcoming` (cached via
+  the study client); `run_scan` refuses holiday dates exactly like
+  weekends, spending no LLM/UW. Early-close days remain trading days.
+  Forward-looking only — the PIT policy already excludes backdated runs.
 - `swarm/study/` — **new (Phase 10).** The baseline study (mentor
   requirement: an external backtester using real historical option quotes
   that accepts our own signal dates, comparing flow days against ordinary
@@ -147,8 +153,13 @@ Phase 7 fill semantics).
     executor's cap. Honest finding: high-priced names on $5 grids cannot
     fund a $300 spread at all (real chains list no narrower strikes);
     entries concentrate on $1/$2.5-grid names.
-  - `report.py` — flow vs ordinary buckets (n, win rate, mean R, median R)
-    → `data/study/baseline.{json,md}`.
+  - `report.py` — flow vs ordinary buckets (n, win rate, mean R, median R,
+    deep-loss count) → `data/study/baseline.{json,md}`.
+  - `reprice.py` — **Phase 12:** the chair's listed structures at real
+    Polygon closes PLUS real entry/current IV and delta from the
+    historical Greeks & IV endpoint, compared against the proxy book's
+    1.15×-realized-vol entry IV (finding: the proxy ran 56.4 / 85.2 IV
+    points hot at the two live entries).
   - CLI: `python -m swarm.study run --tickers SPY,QQQ,NVDA,TSLA,MU
     --start 2025-11-01 [--z 2.0] [--stride 1]`.
 - `swarm/tools/uw.py` — minimal streamable-HTTP MCP client (no SDK).

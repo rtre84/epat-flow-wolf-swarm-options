@@ -49,6 +49,12 @@ re-derive behavior.
    (`gate._should_refresh`). Incident: the MU cache written 2026-11-07
    froze three paper fills at the 2026-11-06 close until this rule; the
    fills were re-executed at the true latest close.
+8. **Scans refuse market-closed dates (Phase 12).** Weekends and
+   NYSE-closed holidays return early without touching files or spending
+   LLM/UW (`swarm/market_calendar.py`, Massive's holidays endpoint,
+   cached). Early-close days are trading days. Forward-looking calendar
+   only — backdated holiday runs are covered by the PIT exclusion
+   policy instead.
 8. **Point-in-time discipline (mentor: no look-ahead bias).** Dated UW
    endpoints accept the scan date (`uw_tools` Phase 9); every agent task
    carries the as-of instruction (`crew.TOOL_HINT`);

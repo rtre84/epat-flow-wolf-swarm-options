@@ -201,5 +201,44 @@ class ReportTests(unittest.TestCase):
             self.assertTrue(P(str(out) + ".json").exists())
 
 
+class RepriceHelperTests(unittest.TestCase):
+    """Listed-structure helpers: greeks parsing + the IV-fidelity sentence."""
+
+    def test_greeks_for_parses_row(self) -> None:
+        from swarm.study.reprice import greeks_for
+        from unittest.mock import MagicMock
+        cli = MagicMock()
+        cli.get.return_value = {"results": [
+            {"implied_volatility": 0.63, "delta": -0.21,
+             "ticker": "O:MU261211P00595000", "date": "2026-11-25"}]}
+        g = greeks_for(cli, "O:MU261211P00595000", "2026-11-25")
+        self.assertEqual(g["implied_volatility"], 0.63)
+        args = cli.get.call_args[0]
+        self.assertEqual(args[0], "/options/v1/analytics")
+        self.assertEqual(args[1]["date"], "2026-11-25")
+
+    def test_greeks_for_latest_uses_desc_sort(self) -> None:
+        from swarm.study.reprice import greeks_for
+        from unittest.mock import MagicMock
+        cli = MagicMock()
+        cli.get.return_value = {"results": []}
+        greeks_for(cli, "O:MU261211P00595000")
+        self.assertEqual(cli.get.call_args[0][1]["sort"], "date.desc")
+
+    def test_greeks_for_empty_results(self) -> None:
+        from swarm.study.reprice import greeks_for
+        from unittest.mock import MagicMock
+        cli = MagicMock()
+        cli.get.return_value = {"results": []}
+        self.assertIsNone(greeks_for(cli, "O:X", "2026-11-25"))
+
+    def test_iv_comparison_wording(self) -> None:
+        from swarm.study.reprice import iv_comparison
+        self.assertIn("HOT", iv_comparison(63.0, 72.0))
+        self.assertIn("COLD", iv_comparison(70.0, 61.0))
+        self.assertIn("matched", iv_comparison(60.0, 60.0))
+        self.assertIn("unavailable", iv_comparison(None, 60.0))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -19,7 +19,7 @@ from typing import Callable
 from crewai import Agent, Crew, Process, Task
 
 from swarm.llm import LLMConfig
-from swarm import prompts, specstore, rejections
+from swarm import market_calendar, prompts, specstore, rejections
 from swarm.learn import chair_calibration
 from swarm.tools.uw_tools import UW_TOOLS
 
@@ -117,6 +117,8 @@ def run_scan(day: date | None = None) -> dict:
     day = day or date.today()
     if day.weekday() >= 5:
         return {"specs": [], "summary": "Weekend — no scan.", "date": day.isoformat()}
+    if day in market_calendar.closed_dates():
+        return {"specs": [], "summary": "Market holiday — no scan.", "date": day.isoformat()}
 
     tool_hint = TOOL_HINT
     # Stage A: regime -> scout (sequential chaining inside one crew)
