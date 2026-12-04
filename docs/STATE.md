@@ -22,10 +22,11 @@ how it behaves. Any refactor must update it in the same change._
 | 10 | Baseline study (mentor: external backtester): Polygon real historical option quotes, mechanical flow rule, flow days vs ordinary days | `c3602bd` | done |
 | 11 | Mentor corrections: rejection-log dedupe + grouped analysis; baseline stale-row filters + tail-risk disclosure; confidence floor enforced in code; stop semantics + expiry convention corrected in docs | `1f82b2a` → `94a5899` | done |
 | 12 | Market-holiday guard (Massive calendar) + real listed IV on the reprice view (Advanced-tier entitlement verified) | `fc2b44a` | done |
+| 13 | Massive-native evidence tools: dated wall map / IV snapshot / open interest for the dossier stage (two declared non-PIT legs superseded) | (this change) | done |
 
-Test suite: `./.venv/bin/python -m unittest discover -s tests` — **113 tests, all green**
+Test suite: `./.venv/bin/python -m unittest discover -s tests` — **121 tests, all green**
 (21 pre-existing + 20 specstore + 15 gate Phase 7/8 + 16 rejections +
-10 uw_tools + 24 study (incl. reprice helpers) + 7 market_calendar,
+10 uw_tools + 8 massive_tools + 24 study + 7 market_calendar,
 with `test_paper.py` updated to the Phase 7 fill semantics).
 
 ## Module map (as of Phase 6)
@@ -162,6 +163,17 @@ with `test_paper.py` updated to the Phase 7 fill semantics).
     points hot at the two live entries).
   - CLI: `python -m swarm.study run --tickers SPY,QQQ,NVDA,TSLA,MU
     --start 2025-11-01 [--z 2.0] [--stride 1]`.
+- `swarm/tools/massive_tools.py` — **new (Phase 13).** CrewAI wrappers
+  over the Advanced-tier Massive analytics endpoints (entitlement
+  verified 2026-12-02), all date-parametered and point-in-time:
+  `get_wall_map` (call/put walls, gamma flip, GEX, P/C ratio, dated),
+  `get_iv_snapshot` (real EOD IV/delta/OI around the money, nearest
+  weekly), `get_open_interest` (per-contract OI by strike). Responses
+  cache via the shared study client; the client is lazy (import-safe).
+  These supersede the current-only UW `get_gex_levels` / `get_max_pain` /
+  `get_options_chain` legs for positioning and IV evidence — every agent
+  carries both tool sets (`crew.TOOL_HINT` states the preference), and
+  `dossier_analyst.md` instructs citing the dated evidence.
 - `swarm/tools/uw.py` — minimal streamable-HTTP MCP client (no SDK).
 - `swarm/tools/uw_tools.py` — typed CrewAI tools over UW endpoints
   (rate-disciplined, one lazily-initialized shared client — import spawns

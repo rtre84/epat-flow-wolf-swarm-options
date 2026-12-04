@@ -69,13 +69,23 @@ re-derive behavior.
    0.96×spot short on the real strike grid, 7+ day expiry, expiry settle)
    on real Polygon EOD closes, bucketed by a mechanical flow signal
    (ATM call+put volume z-score ≥ 2 vs trailing 20 days; volume only —
-   historical OI is not on our tier). Flow days are compared against
+   historical OI was unavailable on the tier when the rule was chosen;
+   the Advanced upgrade later unlocked it, and the rule stays
+   volume-only by design). Flow days are compared against
    ordinary days over the same range, so the swarm's live results are
    judged against a mechanical baseline. Fidelity notes, both documented:
    the study settles at expiry only (the live book also stops at 2×
    premium), and the real chain grid means high-priced names cannot fund
    $300 spreads (narrower strikes are not listed) — a real-world
    constraint the live book's synthetic raw-float strikes mask.
+10. **Dealer-positioning and IV evidence is dated (Phase 13).** The
+    dossier stage reads Massive's exposure/Greeks/OI endpoints as of the
+    scan date (`massive_tools`), superseding the current-only UW
+    gex/max-pain/chain legs for that evidence. The PIT residue shrinks
+    to three legs — UW `get_market_state`, `get_options_chain`, and
+    `get_insider_activity_by_ticker` — declared current-only in every
+    task and in `docs/pit_audit.md`. The UW legs remain available as
+    current-state cross-checks, not as the positioning evidence of record.
    Scout candidate volume is prompt-native (AT MOST 8 in `flow_scout.md`,
    mirrored by `MAX_CANDIDATES=8`); the funnel is deliberately wide —
    `min_premium=100000`, a non-sweep ask-side block pass, and up to 8

@@ -16,13 +16,22 @@ not documentation inference.
 | `get_market_tide` | `date` | yes | **yes** |
 | `get_flow_alerts` | `newer_than` / `older_than` | yes (Phase 9; was silently dropped) | **yes** |
 | `get_dark_pool_trades` | `newer_than` / `older_than` | yes (Phase 9) | **yes** |
-| `get_max_pain` | `date` | yes (Phase 9) | **yes** |
-| `get_gex_levels` | `date` | yes (Phase 9) | **yes** |
+| `get_max_pain` | `date` | yes (Phase 9) | **yes — superseded by Massive `get_wall_map` (Phase 13)** |
+| `get_gex_levels` | `date` | yes (Phase 9) | **yes — superseded by Massive `get_wall_map` (Phase 13)** |
 | `get_recent_congress_trades` | `date` | yes (Phase 9) | **yes** |
 | `get_upcoming_earnings` | `min_date` / `max_date` | yes (Phase 9; `min_date` was hardcoded to today) | **yes** |
 | `get_market_state` | none (no params) | — | **no — current-only** |
-| `get_options_chain` | `expiry` only, no as-of date | — | **no — current-only** |
+| `get_options_chain` | `expiry` only, no as-of date | — | **no — current-only; IV evidence superseded by Massive `get_iv_snapshot` (Phase 13)** |
 | `get_insider_activity_by_ticker` | none (ticker only) | — | **no — 30d lookback from today** |
+
+**Phase 13 addition (`swarm/tools/massive_tools.py`, Advanced tier,
+entitlement verified 2026-12-02):** `get_wall_map`, `get_iv_snapshot`, and
+`get_open_interest` read Massive's exposure/Greeks/OI endpoints as of the
+scan date — the dealer-positioning and IV evidence of record is now
+fully dated. The current-only residue is three legs: `get_market_state`,
+`get_options_chain`, and `get_insider_activity_by_ticker` — the UW
+gex/max-pain/chain tools remain available only as current-state
+cross-checks.
 
 ## How as-of calling is enforced
 

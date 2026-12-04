@@ -56,9 +56,10 @@ swarm/
   learn.py           # chair_calibration(): P&L facts → chair prompt directive
   study/             # baseline study: Polygon real quotes, flow vs ordinary days
   prompts/             # all agent prompts as .md files (config, not code)
-  tools/
+  tools/    # CrewAI tool wrappers
     uw.py              # UW MCP client (rate-disciplined)
     uw_tools.py        # typed CrewAI tools over UW endpoints
+    massive_tools.py   # dated wall-map / IV / OI tools (Advanced tier, PIT)
   backtest/
     gate.py          # CloseSeries, Black–Scholes legs, archetype simulator, gate
   execute/

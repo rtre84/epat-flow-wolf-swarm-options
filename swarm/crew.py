@@ -22,18 +22,22 @@ from swarm.llm import LLMConfig
 from swarm import market_calendar, prompts, specstore, rejections
 from swarm.learn import chair_calibration
 from swarm.tools.uw_tools import UW_TOOLS
+from swarm.tools.massive_tools import MASSIVE_TOOLS
 
 RAW_DIR = Path(__file__).resolve().parent.parent / "reports" / "raw"
 SPEC_FILE = specstore.SPEC_FILE  # re-export: daily.py reads crew.SPEC_FILE
 MAX_CANDIDATES = 8
 
-TOOL_HINT = ("\n\nUnusual Whales tools available: " + ", ".join(
-    t.name for t in UW_TOOLS) +
+TOOL_HINT = ("\n\nTools available: " + ", ".join(
+    t.name for t in UW_TOOLS + MASSIVE_TOOLS) +
     "\nPoint-in-time discipline: pass the scan date to every dated tool "
     "(date / date_param / newer_than / older_than / min_date) so every call "
-    "returns data as of that day, never today's snapshot. get_market_state, "
-    "get_options_chain, and get_insider_activity_by_ticker are CURRENT-ONLY "
-    "(no historical mode) — treat their output accordingly.")
+    "returns data as of that day, never today's snapshot. The Massive tools "
+    "(get_wall_map, get_iv_snapshot, get_open_interest) carry the REAL dated "
+    "dealer walls, IV, and open interest — prefer them for positioning and "
+    "IV evidence. get_market_state, get_options_chain, and "
+    "get_insider_activity_by_ticker are CURRENT-ONLY (no historical mode) — "
+    "treat their output accordingly.")
 
 
 def _agent(role: str) -> Agent:
@@ -46,7 +50,7 @@ def _agent(role: str) -> Agent:
         allow_delegation=False,
         max_iter=8,
         llm=cfg.as_crewai_llm(),
-        tools=list(UW_TOOLS),
+        tools=list(UW_TOOLS) + list(MASSIVE_TOOLS),
     )
 
 
