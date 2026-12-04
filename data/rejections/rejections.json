@@ -618,5 +618,101 @@
     "killed_by": "dossier_floor",
     "reason": "Flow was confirmed \u2014 ~$11.6M in call-side sweeps on 2026-12-01 (incl. $9.79M Sep-17 340C, $1.11M 12/04 300C ITM, $366K 12/31 340C, $350K LEAPS 550C) \u2014 but it earned none of the +2 dark-pool confluence bonus because the s",
     "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-03_XLI",
+    "date": "2026-12-03",
+    "ticker": "XLI",
+    "rank": 1,
+    "dossier_verdict": "BEARISH",
+    "dossier_score": 4.0,
+    "skeptic_action": "downgrade",
+    "killed_by": "dossier_floor",
+    "reason": "The flow scout's sweep premise did NOT confirm \u2014 get_flow_alerts for XLI on 2026-12-03 returned zero sweeps, so the +2 flow/dark-pool confluence is unavailable and dark-pool accumulation is absent. What remains is positi",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-03_AMD",
+    "date": "2026-12-03",
+    "ticker": "AMD",
+    "rank": 2,
+    "dossier_verdict": "NO-TRADE",
+    "dossier_score": 2.0,
+    "skeptic_action": "kill",
+    "killed_by": "dossier_floor",
+    "reason": "The flagged green sweeps were NOT accompanied by any dark-pool accumulation (zero prints on the scan date) and the insider tool returned no net figures, so the two primary confirmation legs of the bullish idea are absent",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-03_SPXW",
+    "date": "2026-12-03",
+    "ticker": "SPXW",
+    "rank": 3,
+    "dossier_verdict": null,
+    "dossier_score": null,
+    "skeptic_action": "downgrade",
+    "killed_by": "chair",
+    "reason": "The dossier's central verification (IV/greeks snapshot for SPXW on 2026-12-03) returned no data, and a second pull with default/latest dating also failed, meaning the entire options-structure leg of the dossier is unveri",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-03_TQQQ",
+    "date": "2026-12-03",
+    "ticker": "TQQQ",
+    "rank": 4,
+    "dossier_verdict": "NO-TRADE",
+    "dossier_score": 3.0,
+    "skeptic_action": "kill",
+    "killed_by": "dossier_floor",
+    "reason": "The flagged green sweeps are unconfirmed \u2014 the 2026-12-03 dark-pool tape is empty and adjacent prints are small retail-sized mixed lots, so the +2 flow-confirmation point is missed. Insider activity is empty (ETF, no ins",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-03_QQQ",
+    "date": "2026-12-03",
+    "ticker": "QQQ",
+    "rank": 5,
+    "dossier_verdict": "NO-TRADE",
+    "dossier_score": 3.0,
+    "skeptic_action": "keep",
+    "killed_by": "dossier_floor",
+    "reason": "The flagged green sweeps got zero confirmation from dark-pool prints (empty 12/03 tape), so the +2 flow-confirmation item fails and the bull case is unsupported. Dated GEX shows spot (672.16) pinned on the gamma flip (67",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-03_SPY",
+    "date": "2026-12-03",
+    "ticker": "SPY",
+    "rank": 6,
+    "dossier_verdict": "BEARISH",
+    "dossier_score": 3.0,
+    "skeptic_action": "downgrade",
+    "killed_by": "dossier_floor",
+    "reason": "The dated GEX read (2026-12-03) is the bullish-killer/bearish-maker here: spot ~730 sits below the 743.25 gamma flip with call wall 740/magnet 740 overhead, so dealers are short gamma and hedge with the trend, aligning w",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-03_TSLA",
+    "date": "2026-12-03",
+    "ticker": "TSLA",
+    "rank": 7,
+    "dossier_verdict": "NO-TRADE",
+    "dossier_score": 2.0,
+    "skeptic_action": "kill",
+    "killed_by": "dossier_floor",
+    "reason": "The flow scout's green sweeps were NOT accompanied by dark-pool accumulation \u2014 the 2026-12-03 dark-pool tape shows only small extended-hours blocks (~$3.4M total), failing the key +2 confluence test. Dealer positioning o",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-03_IONQ",
+    "date": "2026-12-03",
+    "ticker": "IONQ",
+    "rank": 8,
+    "dossier_verdict": "NO-TRADE",
+    "dossier_score": 6.0,
+    "skeptic_action": "kill",
+    "killed_by": "dossier_floor",
+    "reason": "The bullish sweep flow failed the key confirmation test \u2014 zero dark-pool prints on the 2026-12-03 window \u2014 so no +2 confluence, and the insider tool gave no net figures (UNKNOWN). Structure is at odds with a long thesis:",
+    "outcome": null
   }
 ]
