@@ -168,7 +168,13 @@ Constants: `WIN_RATE_FLOOR = 0.30`, `MEAN_R_FLOOR = 0.05`,
 
 ## Deferred / explicitly not implemented
 
-- IB paper adapter activation (≥ 30 closed trades precondition).
+- ~~IB paper adapter~~ — **Phase 14: implemented on ib_insync** (see the
+  module map); dry-run validated against the live paper account
+  (qualification + conIds recorded; the what-if margin preview is refused
+  by the paper account's riskless-combination policy — error 201,
+  captured in `data/orders/dryrun_*.json`). Activation stays gated:
+  ≥ 30 closed trades plus `IB_TRANSMIT=1`; no order has ever been
+  transmitted.
 - bid/ask, theta decay, early exercise in the backtest (documented
   limitation).
 - Fixing `paper.SPEC_FILE` vs `crew.SPEC_FILE` styling — see

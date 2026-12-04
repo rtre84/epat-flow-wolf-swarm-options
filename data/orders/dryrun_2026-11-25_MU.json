@@ -1,0 +1,15 @@
+{
+  "trade_id": "2026-11-25_MU",
+  "structure": "MU 595/590P exp 2026-12-11",
+  "conids": [
+    948163132,
+    940452800
+  ],
+  "qualified": true,
+  "order": "SELL 1 BAG @ limit 2.30 (credit), DAY",
+  "transmitted": false,
+  "ib_init_margin_change": null,
+  "ib_whatif_error": "201: Order rejected - reason:Riskless combination orders are not allowed. You have reached the maximum limit of active<br>riskless/guaranteed-loss combination orders. Please wait for existing orders to com",
+  "expected_margin_note": "defined-risk margin = (width - credit) x 100 x qty = $270 per spread",
+  "account": "DUR235755"
+}

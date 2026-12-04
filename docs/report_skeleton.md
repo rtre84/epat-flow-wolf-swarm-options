@@ -142,10 +142,17 @@ records repaired (one fall counted once).
 
 ## 7. Limitations & Next Steps
 
-- **Execution is simulated, not real: the iBridgePy/Interactive Brokers
-  adapter is an unbuilt stub** — activation is gated on ≥30 closed paper
-  trades, which this project did not reach. No live orders were ever
-  placed.
+- **Execution is simulated, not real: the Interactive Brokers bridge is
+  implemented but transmission-gated.** The adapter (ib_insync, after
+  the gateway's minimum-version enforcement rejected IBridgePy
+  23.1.12 — error 977) is dry-run validated on the paper account: both
+  live structures' four legs qualified with recorded conIds, the BAG
+  combos constructed, zero orders transmitted. The what-if margin
+  preview was refused by the paper account's riskless-combination
+  policy (error 201, captured verbatim in `data/orders/dryrun_*.json`;
+  0 open orders — account policy, not construction failure). Activation
+  requires ≥ 30 closed paper trades (unreached) plus an explicit
+  operator flag. No live orders were ever placed.
 - Gate IV is a proxy (1.15× trailing realized vol; no smile/bid-ask/
   theta/early exercise) — directional-grade, and **now quantified: the
   proxy ran 56–85 IV points hot vs the real listed IV at the live

@@ -69,7 +69,7 @@ swarm/
   execute/
     paper.py         # fill engine → data/orders/
     tracker.py       # mark-to-market → data/pnl/summary.json
-    ib_adapter.py    # IB paper account bridge (staged, inactive)
+    ib_adapter.py    # IB bridge (ib_insync): paper-only, transmit-gated, dry-run
   market_calendar.py  # holiday guard: scans refuse market-closed dates
   paper.py           # CLI: execute approved specs / mark the book
 tests/               # unittest suite (121 tests: gate, executor, tracker,
@@ -161,7 +161,12 @@ cp .env.example .env              # then fill in:
   real listed IV** (see `data/study/listed_marks.json`).
 - Entry triggers are advisory; fills happen at latest close
 - No bid/ask spread, theta decay, or early-exercise modeling in the backtest
-- IB adapter is coded but **disabled** until the paper book has ≥ 30 closed trades
+- IB adapter is **implemented** (ib_insync bridge, Phase 14) and dry-run
+  validated against the IB paper account — qualification and combo
+  construction proven, no order ever transmitted. Activation is gated on
+  ≥ 30 closed paper trades plus an explicit env flag; the what-if margin
+  preview is refused by the paper account's riskless-combination policy
+  (documented in `data/orders/dryrun_*.json`)
 
 ## Roadmap (v2)
 

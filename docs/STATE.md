@@ -23,6 +23,7 @@ how it behaves. Any refactor must update it in the same change._
 | 11 | Mentor corrections: rejection-log dedupe + grouped analysis; baseline stale-row filters + tail-risk disclosure; confidence floor enforced in code; stop semantics + expiry convention corrected in docs | `1f82b2a` → `94a5899` | done |
 | 12 | Market-holiday guard (Massive calendar) + real listed IV on the reprice view (Advanced-tier entitlement verified) | `fc2b44a` | done |
 | 13 | Massive-native evidence tools: dated wall map / IV snapshot / open interest for the dossier stage (two declared non-PIT legs superseded) | `47a9c5c` | done |
+| 14 | IB bridge implemented (ib_insync): paper-only guard, transmit gate (≥30 closed + env flag), dry-run validated on the live paper account | (this change) | done |
 
 Test suite: `./.venv/bin/python -m unittest discover -s tests` — **121 tests, all green**
 (21 pre-existing + 20 specstore + 15 gate Phase 7/8 + 16 rejections +
@@ -103,8 +104,22 @@ with `test_paper.py` updated to the Phase 7 fill semantics).
   gate's close logic, closes on stop/expiry, writes `data/pnl/summary.json`
   with keys `tracked, open, closed, realized_pnl_usd, open_committed_risk_usd,
   win_rate, mean_r, records` (`win_rate`/`mean_r` are `None` until ≥ 1 closed).
-- `swarm/execute/ib_adapter.py` — IB paper bridge, **disabled** until ≥ 30
-  closed trades.
+- `swarm/execute/ib_adapter.py` — **Phase 14: implemented (was a stub).**
+  IB bridge on `ib_insync` (IBridgePy 23.1.12 rejected by the current
+  gateway's minimum-version enforcement, errorCode 977, observed
+  2026-12-03 — evidence in the IBridgePy Log; the integration contract
+  is unchanged). Safety model: `_connect()` refuses non-DU (non-paper)
+  accounts; `execute_real()` raises unless the activation gate holds
+  (≥ 30 closed paper trades **and** `IB_TRANSMIT=1`); the deliverable is
+  `dry-run`, which builds the chair's listed spread as a real BAG combo,
+  resolves both legs' conIds on IB, and requests a what-if margin check —
+  nothing is ever transmitted. Live evidence 2026-12-03 (paper account
+  DUR235755): all four legs qualified (MU 595/590 conIds 948163132 /
+  940452800; SMTC 90/85 744982703 / 744982653); the what-if margin call
+  was refused by the paper account's riskless-combination policy (error
+  201, captured verbatim in `data/orders/dryrun_*.json` — 0 open orders,
+  so an account policy, not a construction failure). CLI:
+  `python -m swarm.execute.ib_adapter status | dry-run <id> | orders`.
 - `swarm/backtest/gate.py` — `gate_spec`: approve only above
   `n ≥ 30, win_rate ≥ 0.30, mean_R ≥ 0.05`; hard-reject
   `net ≤ max(0.25 pt, 10% of width)` or `risk ≤ 0`. Entry IV ≈ 1.15×
