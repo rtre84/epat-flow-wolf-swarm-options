@@ -23,8 +23,8 @@ thresholds. LLMs never touch sizing, fills, or P&L.
 ≤8 candidates) → Stage B (dossier → skeptic) → Stage C (chair →
 `TradeSpec`) → BACKTEST GATE → EXECUTOR (paper fills) → TRACKER → LEARN.
 
-**Build history:** phase table from `docs/STATE.md` (Phases 1–11, commits
-`12909b4` → `abc0e3b`, 101/101 tests green).
+**Build history:** phase table from `docs/STATE.md` (Phases 1–13, commits
+`12909b4` → `47a9c5c`, 121/121 tests green).
 
 ## 2. Evidence Chain (every claim → artifact)
 
@@ -71,6 +71,13 @@ geometry and the real chain. **The proxy IV is now quantified: it ran
 assumption. Real historical IV (entitlement verified 2026-12-02) is
 documented as the post-submission fix.
 
+**Expected clean expiry:** as of Dec 2, MU has moved 601 → ~719 and
+SMTC 93 → ~107 (`listed_marks.json:underlying_now`) — both positions
+are deep in-the-money-safe, supporting the "expected to expire
+cleanly" line for the Mon Dec 7 close. (Residual risk: the tracker's
+stop fires only at full spread width, so a loss-close remains
+possible — check `exit_kind` on both Nov-25 orders after the mark.)
+
 **FILL (after Dec 7):** proxy-book realized P&L, win rate, mean R; listed
 view marked through its real expiries.
 
@@ -99,16 +106,18 @@ the mentor's 4.89-credit-on-a-5-wide example and 13 like it.
 
 ## 5. Rejection Log — the honest verdict (mentor-corrected)
 
-38 rejections across the scan history; 26 judged with forward 7-day
-outcomes; duplicate records repaired (one fall counted once).
+51 rejection records across the scan history (as of Dec 3; the Dec 1–3
+re-scans added 13); 26 judged with forward 7-day outcomes; duplicate
+records repaired (one fall counted once).
 
 - **Take-every-candidate win rate: 65.4%** — 17 of 26 rejected ideas
   would have won as budget-capped put spreads (strike-aware test: win =
   7-day close above the short strike).
 - Grouped by ticker × ISO week (the NVDA kills across Nov 2–11 are one
-  earnings-crash event, not seven independent vindications): NVDA's 6
-  kills are the only losing name; the other 20 grouped events carry 17
-  wins.
+  earnings-crash event, not seven independent vindications): **NVDA is
+  the only group with zero wins** (6 events); the other 20 grouped
+  events carry 17 wins — including TSM's Nov W46 group going 0-for-1
+  and MU's W46 group 1-of-2, so NVDA is not the only losing name.
 - **Verdict: we cannot yet say the filters work.** The evidence is
   consistent with *event avoidance* (dodging one earnings crash) rather
   than selection skill, and the sample of independent events is too
@@ -117,8 +126,10 @@ outcomes; duplicate records repaired (one fall counted once).
 ## 6. Code-Level Guarantees (mentor items, shipped)
 
 - **Risk-budget strikes** — width = min(% geometry, budget-derived);
-  gate backtests the exact fillable structure; fills went from
-  impossible ($2,113/contract) to routine ($195–$223 committed).
+  gate backtests the exact fillable structure. Artifact-backed contrast:
+  the legacy fixed-% geometry would have risked **$3,450/contract (MU)
+  and $464.7 (SMTC)** (gate audits' `risk_budget` blocks) vs the actual
+  committed **$206.01 and $201.15** (`data/orders:committed_risk_usd`).
 - **The chair's 6/10 confidence floor is enforced in code**
   (`fill_approved` rejects confidence < 6). The two live specs
   (4.0 / 4.5) predate the rule — noted, not rewritten.
@@ -146,7 +157,10 @@ outcomes; duplicate records repaired (one fall counted once).
   step.
 - The gate has approved every spec the chair emitted (4/4) — the
   *chair and skeptic* do the rejecting; the gate's discriminating power
-  is untested at n=4.
+  is untested at n=4. Concrete instance: SMTC's audit approved the
+  spec while its own recent-30d profile failed (`30d_recent_pass:
+  false`, win 0.409, mean R −0.01) — the recent-regime check is
+  advisory in v1 (documented limitation).
 - Learning loop: by design it stays passive under 10 closed trades
   ("insufficient data never drives the LLM").
 - Next steps: real historical IV in the gate (endpoint verified live on
@@ -176,11 +190,21 @@ reported marked-to-market, not settled.
 
 ### Compilation checklist (final week)
 
-- [ ] Run `swarm.paper mark` after Mon Dec 7; paste §3 View A numbers
-- [ ] Mark the listed view through its real expiries (MU settles Dec 11;
-      SMTC marked as-of the final day — it expires Dec 18, post-submission)
-- [ ] Re-run `swarm.rejections analyze` around Dec 8–9 once the recent
-      outcomes mature; update §5 counts
+- [ ] Run `swarm.paper mark` Mon Dec 7 evening; paste §3 View A numbers
+      from `data/pnl/summary.json` AND the per-position fields of the
+      two Nov-25 order records (`pnl_usd`, `pnl_r`, `exit_kind`,
+      `closed_date`, `exit_spot`) — position-once stats per the mentor;
+      the two back-dated MU records close too but are bookkeeping
+      duplicates only
+- [ ] Re-run `swarm.study.reprice` after Dec 7, after Dec 11 (MU's
+      listed expiry settles), and Dec 16 evening (SMTC final mark,
+      reported "unexpired at submission")
+- [ ] Re-run `swarm.rejections mark` + `analyze` TWICE: ~Dec 8–9 (Nov
+      25–27 kills mature) and ~Dec 14 (the Dec 1 and Dec 3 kills — 14
+      of the 23 unjudged — mature only then); update §5 counts and the
+      record total each time
+- [ ] Copy the build-history line from `docs/STATE.md` (Phases 1–13,
+      `12909b4`→`47a9c5c`, 121 tests)
 - [ ] Transcribe into the docx Dec 14–16; keep the three tables intact
 - [ ] Abstract = the headline: a carefully built pipeline, a null
       baseline, and too few live trades to judge
