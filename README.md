@@ -1,6 +1,6 @@
 # FlowWolf
 
-A multi-agent LLM swarm that mines, validates, and paper-trades options ideas from Unusual Whales market-flow data.
+A multi-agent LLM swarm that mines, validates, and paper-trades options ideas from Unusual Whales market-flow data, with dated dealer-positioning and IV evidence from Massive (Polygon) analytics.
 
 **Architecture thesis:** *The swarm proposes; code disposes.* LLM agents (CrewAI) generate and debate trade ideas from market-flow context, but every idea is rewritten into a strict, schema-validated `TradeSpec`, backtested by a deterministic Black–Scholes archetype simulator, and only filled on a paper book if it clears statistical gate thresholds. LLMs never touch sizing, fills, or P&L attribution.
 
@@ -12,6 +12,8 @@ UW MCP data
    ▼
 ┌─ Stage A ─ regime analyst → flow scout ──────────────→ 8 tickers max
 ├─ Stage B ─ per-ticker dossier → skeptic (antagonist) ─→ surviving ideas
+│            (killed candidates → data/rejections/rejections.json,
+│             later marked with forward 7-day outcomes)
 ├─ Stage C ─ chair → TradeSpec JSON (pydantic-validated) → data/specs/trade_specs.json
 │
 ├─ BACKTEST GATE (deterministic) ─ 5y closes + Black–Scholes legs
@@ -27,11 +29,13 @@ UW MCP data
 - [`docs/STATE.md`](docs/STATE.md) — current state: phase commits, module behavior, data artifacts, open items
 - [`docs/decisions.md`](docs/decisions.md) — locked design decisions, thresholds, and testing gotchas
 - [`docs/pit_audit.md`](docs/pit_audit.md) — point-in-time audit: which UW endpoints return as-of data, and the live-scan policy
-- [`docs/report_skeleton.md`](docs/report_skeleton.md) — EPAT final report working skeleton: evidence inventory + fill-in slots for the Dec 4 book close
+- [`docs/report_skeleton.md`](docs/report_skeleton.md) — EPAT final report working skeleton: evidence inventory + fill-in slots for the Mon Dec 7 book close
 
 ## Strategies
 
-Defined-risk only — 6 archetypes, 7-DTE weekly expiration, ≤ $300 max risk:
+Defined-risk only — 6 archetypes, ≤ $300 max risk; the paper book exits
+positions after `dte` **trading bars** (default 7). In practice the chair's
+flow thesis has so far emitted only `bull_put_spread`:
 
 | Strategy | Type | Profile |
 |---|---|---|
@@ -55,8 +59,8 @@ swarm/
   daily.py           # one-command day: run_scan → fill approved → mark book
   learn.py           # chair_calibration(): P&L facts → chair prompt directive
   study/             # baseline study: Polygon real quotes, flow vs ordinary days
-  prompts/             # all agent prompts as .md files (config, not code)
-  tools/    # CrewAI tool wrappers
+  prompts/           # all agent prompts as .md files (config, not code)
+  tools/             # CrewAI tool wrappers
     uw.py              # UW MCP client (rate-disciplined)
     uw_tools.py        # typed CrewAI tools over UW endpoints
     massive_tools.py   # dated wall-map / IV / OI tools (Advanced tier, PIT)
@@ -66,8 +70,10 @@ swarm/
     paper.py         # fill engine → data/orders/
     tracker.py       # mark-to-market → data/pnl/summary.json
     ib_adapter.py    # IB paper account bridge (staged, inactive)
+  market_calendar.py  # holiday guard: scans refuse market-closed dates
   paper.py           # CLI: execute approved specs / mark the book
-tests/               # unittest suite (gate + executor + tracker)
+tests/               # unittest suite (121 tests: gate, executor, tracker,
+                     #   spec store, rejections, tools, study, calendar)
 reports/raw/         # per-stage agent transcripts (auditable)
 data/                # specs, orders, pnl summary, price cache
 ```
@@ -76,15 +82,20 @@ data/                # specs, orders, pnl summary, price cache
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt   # crewai, pydantic, openai, httpx, etc.
+pip install -r requirements.txt   # pinned: crewai, litellm, pydantic, httpx, dotenv
 
 cp .env.example .env              # then fill in:
-#   UWMCP_*      Unusual Whales MCP server config
-#   SWARM_MODEL  e.g. openai/<model-id> (any OpenAI-compatible endpoint)
-#   OPENAI_* / provider keys
+#   UW_API_KEY        Unusual Whales (Basic tier)
+#   SWARM_MODEL       e.g. openai/<model-id> (any OpenAI-compatible endpoint)
+#   OPENCODE_API_KEY / OPENCODE_BASE_URL   the LLM endpoint
+#   POLYGON_API_KEY   Massive/Polygon — holiday guard + study + dated analytics
+#                     (analytics endpoints need the Advanced options tier)
 ```
 
-> **Required:** Unusual Whales API access (MCP server), and any OpenAI-compatible LLM endpoint. Secrets live in `.env` — never commit it.
+> **Required:** Unusual Whales API access, any OpenAI-compatible LLM
+> endpoint, and a Massive/Polygon key (the market-calendar guard and the
+> dated evidence tools call it on every scan; responses are cached).
+> Secrets live in `.env` — never commit it.
 
 ## Usage
 
@@ -98,7 +109,7 @@ cp .env.example .env              # then fill in:
 ./.venv/bin/python -m swarm.crew 2026-11-05   # explicit scan date
 
 # Daily flow (one command): scan → fill approved specs → mark the book → JSON report
-# (weekends skip the scan but still mark open paper positions)
+# (weekends and market-closed holidays skip the scan but still mark open positions)
 ./.venv/bin/python -m swarm.daily
 ./.venv/bin/python -m swarm.daily 2026-11-05   # explicit date
 
@@ -112,6 +123,7 @@ cp .env.example .env              # then fill in:
 ./.venv/bin/python -m swarm.rejections list      # view the log
 ./.venv/bin/python -m swarm.rejections mark      # fill pending outcomes (UW closes)
 ./.venv/bin/python -m swarm.rejections backfill  # rebuild from scan transcripts
+./.venv/bin/python -m swarm.rejections analyze   # grouped by ticker x week, strike-aware wins
 
 # Baseline study: mechanical flow rule vs ordinary days, real Polygon quotes
 ./.venv/bin/python -m swarm.study run --tickers SPY,QQQ,NVDA,TSLA,MU \
@@ -140,17 +152,27 @@ cp .env.example .env              # then fill in:
 
 ## Limitations (honest)
 
-- UW Basic tier: no SMA/RSI endpoints — computed locally; ~80–110 calls/scan budget
-  (8 candidates × dossier+skeptic verification + stage A; funnel widened in
-  Phase 6.1: $100k premium floor, non-sweep block pass)
-- IV model ignores vol risk premium/skew; directional, not tradable-grade
+- UW Basic tier: no SMA/RSI endpoints — computed locally; ~80–110 UW calls/scan
+  budget (8 candidates × dossier+skeptic verification + stage A; funnel widened
+  in Phase 6.1). The Massive analytics calls (walls/IV/OI) are cached, so
+  repeat scans cost nothing extra.
+- IV model ignores vol risk premium/skew; directional, not tradable-grade —
+  **quantified at the live entries: the proxy ran 56–85 IV points hot vs the
+  real listed IV** (see `data/study/listed_marks.json`).
 - Entry triggers are advisory; fills happen at latest close
 - No bid/ask spread, theta decay, or early-exercise modeling in the backtest
 - IB adapter is coded but **disabled** until the paper book has ≥ 30 closed trades
 
 ## Roadmap (v2)
 
-- Use UW per-ticker IV fields instead of the 1.15× realized-vol proxy
+- Real EOD IV in the gate, replacing the 1.15× realized-vol proxy — Massive's
+  historical Greeks & IV endpoint, entitlement verified 2026-12-02
+- A real 2×-premium stop (current exits are effectively hold-to-expiry)
+- Massive's exposure analytics and historical OI as study signal features
+  (verified on the Advanced tier); a volume/OI flow rule the current baseline
+  deliberately avoided
+- Point-in-time backdated re-scan variant (the November window) — needs the
+  PIT policy amendment signed off
 - Make entry triggers executable in the paper book (e.g. VWAP reclaim guards)
 - Activate the Interactive Brokers paper adapter once the book records ≥ 30 closed trades
 - ~~Wire the learning loop end-to-end~~ — shipped: after each mark, `swarm.learn.chair_calibration()` reads `data/pnl/summary.json` and appends a directive to the chair prompt (raise to 8/10 confidence when win_rate < 0.30 or mean_R < 0.05 with ≥ 10 closed trades)
@@ -161,7 +183,10 @@ cp .env.example .env              # then fill in:
 |---|---|
 | `data/specs/trade_specs.json` | accumulated ideas + gate verdicts (upserted by trade_id; approved records are never replaced) |
 | `data/rejections/rejections.json` | killed candidates: stage, score, reason, forward 7d outcome |
+| `data/rejections/analysis.json` | the grouped would-have-won analysis (ticker × week) |
 | `data/study/baseline.{json,md}` | flow-days vs ordinary-days baseline (Polygon real quotes) |
+| `data/study/baseline_4y.*` + raw dumps | the ~2-year qualifying-coverage merged baseline |
+| `data/study/listed_marks.json` | the chair's listed structures at real quotes + real IV vs proxy |
 | `data/orders/` | paper fill records |
 | `data/pnl/summary.json` | realized P&L, win rate, mean R |
 | `data/backtests/cache/` | 5y close series per ticker |
