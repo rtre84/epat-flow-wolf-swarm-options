@@ -95,10 +95,11 @@ the mentor's 4.89-credit-on-a-5-wide example and 13 like it.
 - **Result: no edge detected.** Flow 78 entries (mean R +0.118, median
   +0.316) vs ordinary 1,098 (mean +0.039, median +0.266) — a pooled gap
   of +0.079 R that is small relative to bucket dispersion. Per-ticker
-  gaps (now persisted as a committed artifact at
-  `data/study/baseline_4y.json:per_ticker` — SPY flow is n=1, listed for
-  completeness, not evidence) scatter (post-filter: TSLA +0.06,
-  NVDA +0.14, SPY/QQQ/MU pooled +0.05) and the stale rows had previously
+  edges (now persisted at `data/study/baseline_4y.json:per_ticker`):
+  **MU +0.137 (flow n=27), NVDA +0.144 (n=16), TSLA +0.060 (n=26),
+  QQQ −0.275 (n=8), SPY n=1 (listed for completeness, not evidence)** —
+  the scatter runs both directions with small flow buckets, which is
+  itself the honest reading. The stale rows had previously
   *manufactured* both the
   negative 1-year edge (ordinary mean inflated +0.409 → +0.106 after
   filtering) and TSLA's apparent +0.19 edge.
