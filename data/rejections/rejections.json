@@ -714,5 +714,89 @@
     "killed_by": "dossier_floor",
     "reason": "The bullish sweep flow failed the key confirmation test \u2014 zero dark-pool prints on the 2026-12-03 window \u2014 so no +2 confluence, and the insider tool gave no net figures (UNKNOWN). Structure is at odds with a long thesis:",
     "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-04_SMH",
+    "date": "2026-12-04",
+    "ticker": "SMH",
+    "rank": 1,
+    "dossier_verdict": "NO-TRADE",
+    "dossier_score": 3.0,
+    "skeptic_action": "keep",
+    "killed_by": "dossier_floor",
+    "reason": "The flagged green sweeps got zero corroboration \u2014 dark-pool prints (2026-12-04 window) were empty (+0 on the +2 confluence item) and insider activity was empty/neutral (+0), so per the regime advisory (\"size down where f",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-04_SNDK",
+    "date": "2026-12-04",
+    "ticker": "SNDK",
+    "rank": 2,
+    "dossier_verdict": "BEARISH",
+    "dossier_score": 3.0,
+    "skeptic_action": "keep",
+    "killed_by": "dossier_floor",
+    "reason": "The confirmed SNDK flow is actually a bearish 12/11 96.88 PUT sweep ($273.7K premium, 595 contracts, 30 trade count, vol/OI 5.68, IV ~127%), aligning with the regime's put-premium-led tape (~$9M semiconductor put sweeps)",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-04_IONQ",
+    "date": "2026-12-04",
+    "ticker": "IONQ",
+    "rank": 3,
+    "dossier_verdict": "BEARISH",
+    "dossier_score": 5.0,
+    "skeptic_action": "downgrade",
+    "killed_by": "dossier_floor",
+    "reason": "Flow alerts on 2026-12-04 confirm ~$10.7M of bearish PUT sweeps (headline $8.93M Jan-15 30-strike sweep, 20,067 contracts, flagged \"SweepsFollowedByFloor\", plus $1.54M and $252K 30-strike sweeps) \u2014 this is the confirmed-",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-04_MU",
+    "date": "2026-12-04",
+    "ticker": "MU",
+    "rank": 4,
+    "dossier_verdict": "NO-TRADE",
+    "dossier_score": 3.0,
+    "skeptic_action": "kill",
+    "killed_by": "dossier_floor",
+    "reason": "Dark-pool accumulation is genuinely large (~$63M+, incl. the 459K-share $103.20 block), but the flagged MU sweeps could not be verified (flow alerts empty on 2024-12-04), breaking the core flow-plus-dark-pool confluence.",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-04_NVDA",
+    "date": "2026-12-04",
+    "ticker": "NVDA",
+    "rank": 5,
+    "dossier_verdict": "NO-TRADE",
+    "dossier_score": 3.0,
+    "skeptic_action": "downgrade",
+    "killed_by": "dossier_floor",
+    "reason": "Scan-date flow alerts confirm the scout's flag (green call sweeps: ~$2.62M 150C 2/19, ~$2.59M 135C 1/8, ~$1.33M 210C 1/28, spot ~137\u2013139.5), but the +2 confirmation fails because dark-pool tape that day shows only small ",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-04_QQQ",
+    "date": "2026-12-04",
+    "ticker": "QQQ",
+    "rank": 6,
+    "dossier_verdict": "NO-TRADE",
+    "dossier_score": 2.0,
+    "skeptic_action": "keep",
+    "killed_by": "dossier_floor",
+    "reason": "The flagged sweeps were NOT accompanied by dark-pool accumulation (the 2026-12-04 dark-pool window returned zero prints) and there is no insider signal (empty 30d file, as expected for an ETF), so the +2 flow and +1 insi",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-04_SPXW",
+    "date": "2026-12-04",
+    "ticker": "SPXW",
+    "rank": 7,
+    "dossier_verdict": "NO-TRADE",
+    "dossier_score": 3.0,
+    "skeptic_action": "keep",
+    "killed_by": "dossier_floor",
+    "reason": "Flow was two-sided and unconfirmed \u2014 dated 2026-12-04 sweeps show $731K 7310P and $512K 7315P bought at ask against a $654K 7320C sold at bid and $508K/$474K 7325C/7340C bought, so the +2 dark-pool confirmation is absent",
+    "outcome": null
   }
 ]
