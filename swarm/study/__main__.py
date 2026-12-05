@@ -149,7 +149,9 @@ def merge(paths: list[str], z_thresh: float = DEFAULT_Z,
     """Combine raw entry dumps from several runs into one report. Buckets
     were assigned per-run, so entries merge directly; per-ticker ranges
     come from the entries themselves (split-affected names may start
-    later than the global range)."""
+    later than the global range). The payload carries a per_ticker block
+    (per-name flow/ordinary stats + edge) so the per-ticker analysis is
+    a committed artifact, not a raw-dump recomputation."""
     from types import SimpleNamespace
 
     entries = []
@@ -158,9 +160,9 @@ def merge(paths: list[str], z_thresh: float = DEFAULT_Z,
     if not entries:
         raise RuntimeError("no entries found in raw files")
 
-    flow = [SimpleNamespace(**e) for e in entries if e["bucket"] == "flow"]
-    ordinary = [SimpleNamespace(**e) for e in entries
-                if e["bucket"] == "ordinary"]
+    tagged_entries = [SimpleNamespace(**e) for e in entries]
+    flow = [e for e in tagged_entries if e.bucket == "flow"]
+    ordinary = [e for e in tagged_entries if e.bucket == "ordinary"]
     tickers = sorted({e["ticker"] for e in entries})
     per_ticker = {}
     for t in tickers:
@@ -171,7 +173,7 @@ def merge(paths: list[str], z_thresh: float = DEFAULT_Z,
 
     payload = report(flow, ordinary, z_thresh, tickers,
                      date.fromisoformat(lo), date.fromisoformat(hi),
-                     per_ticker=per_ticker)
+                     per_ticker=per_ticker, entries=tagged_entries)
     out_json = Path(f"{out_prefix}.json")
     out_md = Path(f"{out_prefix}.md")
     out_json.write_text(json.dumps(payload, indent=2))

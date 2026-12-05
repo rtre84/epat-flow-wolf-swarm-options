@@ -49,5 +49,102 @@
     "mean_credit": 0.64,
     "deep_loss_n": 245
   },
+  "per_ticker": {
+    "MU": {
+      "flow": {
+        "n": 27,
+        "win_rate": 0.815,
+        "mean_r": 0.272,
+        "median_r": 0.37,
+        "mean_credit": 0.85,
+        "deep_loss_n": 5
+      },
+      "ordinary": {
+        "n": 285,
+        "win_rate": 0.772,
+        "mean_r": 0.135,
+        "median_r": 0.299,
+        "mean_credit": 0.78,
+        "deep_loss_n": 57
+      },
+      "edge": 0.137
+    },
+    "NVDA": {
+      "flow": {
+        "n": 16,
+        "win_rate": 0.812,
+        "mean_r": 0.085,
+        "median_r": 0.307,
+        "mean_credit": 0.57,
+        "deep_loss_n": 3
+      },
+      "ordinary": {
+        "n": 239,
+        "win_rate": 0.715,
+        "mean_r": -0.059,
+        "median_r": 0.22,
+        "mean_credit": 0.49,
+        "deep_loss_n": 58
+      },
+      "edge": 0.144
+    },
+    "QQQ": {
+      "flow": {
+        "n": 8,
+        "win_rate": 0.625,
+        "mean_r": -0.233,
+        "median_r": 0.17,
+        "mean_credit": 0.41,
+        "deep_loss_n": 3
+      },
+      "ordinary": {
+        "n": 113,
+        "win_rate": 0.814,
+        "mean_r": 0.042,
+        "median_r": 0.19,
+        "mean_credit": 0.39,
+        "deep_loss_n": 18
+      },
+      "edge": -0.275
+    },
+    "SPY": {
+      "flow": {
+        "n": 1,
+        "win_rate": 1.0,
+        "mean_r": 0.149,
+        "median_r": 0.149,
+        "mean_credit": 0.26,
+        "deep_loss_n": 0
+      },
+      "ordinary": {
+        "n": 37,
+        "win_rate": 0.865,
+        "mean_r": 0.077,
+        "median_r": 0.17,
+        "mean_credit": 0.32,
+        "deep_loss_n": 3
+      },
+      "edge": 0.072
+    },
+    "TSLA": {
+      "flow": {
+        "n": 26,
+        "win_rate": 0.769,
+        "mean_r": 0.086,
+        "median_r": 0.351,
+        "mean_credit": 0.71,
+        "deep_loss_n": 6
+      },
+      "ordinary": {
+        "n": 424,
+        "win_rate": 0.722,
+        "mean_r": 0.026,
+        "median_r": 0.316,
+        "mean_credit": 0.71,
+        "deep_loss_n": 109
+      },
+      "edge": 0.06
+    }
+  },
   "edge": 0.079
 }

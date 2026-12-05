@@ -8,7 +8,8 @@ from swarm.study.contracts import (
     next_expiry, option_ticker, round_strike, spread_strikes, strike_step)
 from swarm.study.flow_rule import classify_days, zscore
 from swarm.study.replay import replay_entry, settle_put_spread, day_contracts
-from swarm.study.report import bucket_stats, markdown, report
+from swarm.study.report import (bucket_stats, markdown, per_ticker_stats,
+                                report)
 
 
 class ContractTests(unittest.TestCase):
@@ -197,8 +198,85 @@ class ReportTests(unittest.TestCase):
             self.assertEqual(payload["tickers"], ["NVDA", "SPY"])
             self.assertEqual(payload["per_ticker_ranges"]["SPY"][0],
                              "2026-01-02")
+            self.assertEqual(payload["per_ticker"]["SPY"]["flow"]["n"], 1)
+            self.assertEqual(payload["per_ticker"]["NVDA"]["ordinary"]["n"],
+                             1)
+            self.assertIsNone(payload["per_ticker"]["NVDA"]["edge"])
             self.assertTrue(out.with_suffix(".json").exists())
             self.assertTrue(P(str(out) + ".json").exists())
+
+
+class PerTickerStatsTests(unittest.TestCase):
+    """Pure tests for the per-ticker edge section of the merge artifact."""
+
+    def _entry(self, ticker: str, bucket: str, r: float,
+              credit: float = 1.0) -> object:
+        from types import SimpleNamespace
+        return SimpleNamespace(ticker=ticker, day="2026-01-01",
+                               expiry="2026-01-09", short_k=100.0,
+                               long_k=98.0, credit=credit, risk=credit,
+                               exit_spot=100.0, pnl=r * credit, r=r,
+                               bucket=bucket)
+
+    def test_two_tickers_two_buckets(self) -> None:
+        pt = per_ticker_stats([
+            self._entry("SPY", "flow", 0.5),
+            self._entry("SPY", "ordinary", -0.25),
+            self._entry("SPY", "ordinary", 0.25),
+            self._entry("MU", "flow", 1.0),
+            self._entry("MU", "ordinary", -0.5),
+        ])
+        self.assertEqual(sorted(pt), ["MU", "SPY"])
+        self.assertEqual(pt["SPY"]["flow"]["n"], 1)
+        self.assertEqual(pt["SPY"]["ordinary"]["n"], 2)
+        self.assertAlmostEqual(pt["SPY"]["flow"]["mean_r"], 0.5)
+        self.assertAlmostEqual(pt["SPY"]["ordinary"]["mean_r"], 0.0)
+        self.assertEqual(pt["MU"]["flow"]["n"], 1)
+        self.assertEqual(pt["MU"]["ordinary"]["n"], 1)
+
+    def test_edge_computation(self) -> None:
+        # edge = flow mean R - ordinary mean R, rounded like report()
+        pt = per_ticker_stats([
+            self._entry("MU", "flow", 0.2), self._entry("MU", "flow", 0.4),
+            self._entry("MU", "ordinary", -0.1),
+            self._entry("MU", "ordinary", 0.1),
+        ])
+        self.assertAlmostEqual(pt["MU"]["flow"]["mean_r"], 0.3)
+        self.assertAlmostEqual(pt["MU"]["ordinary"]["mean_r"], 0.0)
+        self.assertEqual(pt["MU"]["edge"], 0.3)
+
+    def test_single_entry_bucket(self) -> None:
+        # SPY's real flow bucket is n=1 — stats must exist, not crash
+        pt = per_ticker_stats([self._entry("SPY", "flow", -1.0)])
+        f = pt["SPY"]["flow"]
+        self.assertEqual(f["n"], 1)
+        self.assertEqual(f["mean_r"], -1.0)
+        self.assertEqual(f["median_r"], -1.0)
+        self.assertEqual(f["deep_loss_n"], 1)
+        self.assertEqual(pt["SPY"]["ordinary"]["n"], 0)
+
+    def test_zero_flow_ticker_edge_none(self) -> None:
+        # no flow entries -> no edge computable, but no crash either
+        pt = per_ticker_stats([self._entry("MU", "ordinary", 0.1)])
+        self.assertEqual(pt["MU"]["flow"]["n"], 0)
+        self.assertIsNone(pt["MU"]["flow"]["mean_r"])
+        self.assertIsNone(pt["MU"]["edge"])
+
+    def test_report_and_markdown_per_ticker_table(self) -> None:
+        entries = [
+            self._entry("SPY", "flow", 0.5),
+            self._entry("SPY", "ordinary", -0.5),
+            self._entry("QQQ", "ordinary", 0.1),  # zero-flow ticker
+        ]
+        payload = report([entries[0]], entries[1:], 2.0, ["QQQ", "SPY"],
+                         date(2026, 1, 1), date(2026, 6, 1),
+                         entries=entries)
+        self.assertEqual(payload["per_ticker"]["SPY"]["edge"], 1.0)
+        md = markdown(payload)
+        self.assertIn("| ticker | flow n | flow mean R | ordinary n | "
+                      "ordinary mean R | edge |", md)
+        self.assertIn("| SPY | 1 | +0.500 | 1 | -0.500 | +1.000 |", md)
+        self.assertIn("| QQQ | 0 | - | 1 | +0.100 | - |", md)
 
 
 class RepriceHelperTests(unittest.TestCase):

@@ -26,10 +26,34 @@ def bucket_stats(results: list[ReplayResult]) -> dict:
     }
 
 
+def per_ticker_stats(entries: list) -> dict:
+    """Per-ticker flow/ordinary bucket stats + edge, keyed by ticker.
+    Entries carry .ticker and .bucket tags (merge() passes the pooled raw
+    entries); bucket_stats already tolerates n=1 buckets (SPY's single
+    flow day) and empty buckets (edge becomes None, not a crash)."""
+    grouped: dict[str, dict[str, list]] = {}
+    for e in entries:
+        bucket = getattr(e, "bucket", None)
+        if bucket not in ("flow", "ordinary"):
+            continue
+        grouped.setdefault(e.ticker, {"flow": [], "ordinary": []})
+        grouped[e.ticker][bucket].append(e)
+    out: dict = {}
+    for t in sorted(grouped):
+        f, o = bucket_stats(grouped[t]["flow"]), bucket_stats(
+            grouped[t]["ordinary"])
+        edge = None
+        if f["mean_r"] is not None and o["mean_r"] is not None:
+            edge = round(f["mean_r"] - o["mean_r"], 3)
+        out[t] = {"flow": f, "ordinary": o, "edge": edge}
+    return out
+
+
 def report(flow: list[ReplayResult], ordinary: list[ReplayResult],
            z_thresh: float, tickers: list[str],
            day_from: date, day_to: date,
-           per_ticker: dict[str, list[str]] | None = None) -> dict:
+           per_ticker: dict[str, list[str]] | None = None,
+           entries: list | None = None) -> dict:
     payload = {
         "z_thresh": z_thresh,
         "tickers": tickers,
@@ -37,6 +61,8 @@ def report(flow: list[ReplayResult], ordinary: list[ReplayResult],
         "per_ticker_ranges": per_ticker,
         "flow": bucket_stats(flow),
         "ordinary": bucket_stats(ordinary),
+        "per_ticker": per_ticker_stats(entries) if entries is not None
+        else None,
         "edge": None,
     }
     f, o = payload["flow"], payload["ordinary"]
@@ -88,4 +114,24 @@ def markdown(payload: dict) -> str:
         out.append("Read near-zero edges as **no edge detected**: the point "
                    "estimate is small relative to bucket dispersion, so the "
                    "honest claim is absence of evidence, not a measured gap.")
+    per_ticker_block = payload.get("per_ticker")
+    if per_ticker_block:
+        out += [
+            "",
+            "Per-ticker breakdown (flow mean R minus ordinary mean R):",
+            "",
+            "| ticker | flow n | flow mean R | ordinary n | ordinary mean R | edge |",
+            "|---|---|---|---|---|---|",
+        ]
+        for t in sorted(per_ticker_block):
+            s = per_ticker_block[t]
+            f, o = s["flow"], s["ordinary"]
+            fmr = "-" if f["mean_r"] is None else f"{f['mean_r']:+.3f}"
+            omr = "-" if o["mean_r"] is None else f"{o['mean_r']:+.3f}"
+            ed = "-" if s["edge"] is None else f"{s['edge']:+.3f}"
+            out.append(f"| {t} | {f['n']} | {fmr} | {o['n']} | {omr} | "
+                       f"{ed} |")
+        out.append("")
+        out.append("Single-entry buckets are listed for completeness — "
+                   "they carry no standalone meaning.")
     return "\n".join(out)

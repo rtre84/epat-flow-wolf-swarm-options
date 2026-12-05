@@ -25,10 +25,11 @@ how it behaves. Any refactor must update it in the same change._
 | 13 | Massive-native evidence tools: dated wall map / IV snapshot / open interest for the dossier stage (two declared non-PIT legs superseded) | `47a9c5c` | done |
 | 14 | IB bridge implemented (ib_insync): paper-only guard, transmit gate (≥30 closed + env flag), dry-run validated on the live paper account | `31dbc64` | done |
 | 14.1 | Tracker hardening: `mark_all` tolerates foreign files in `data/orders/` (dry-run evidence regression); evidence moved to `data/orders/dryrun/` | `985453b` | done |
+| 15 | Baseline per-ticker edge persistence (analysis becomes a committed artifact) | (this change) | done |
 
-Test suite: `./.venv/bin/python -m unittest discover -s tests` — **121 tests, all green**
-(21 pre-existing + 20 specstore + 15 gate Phase 7/8 + 16 rejections +
-10 uw_tools + 8 massive_tools + 24 study + 7 market_calendar,
+Test suite: `./.venv/bin/python -m unittest discover -s tests` — **135 tests, all green**
+(19 pre-existing learn/paper + 20 specstore + 15 gate Phase 7/8 + 14 rejections +
+10 uw_tools + 8 massive_tools + 33 study + 8 market_calendar + 8 ib_adapter,
 with `test_paper.py` updated to the Phase 7 fill semantics).
 
 ## Module map (as of Phase 6)
@@ -174,7 +175,14 @@ with `test_paper.py` updated to the Phase 7 fill semantics).
     fund a $300 spread at all (real chains list no narrower strikes);
     entries concentrate on $1/$2.5-grid names.
   - `report.py` — flow vs ordinary buckets (n, win rate, mean R, median R,
-    deep-loss count) → `data/study/baseline.{json,md}`.
+    deep-loss count) → `data/study/baseline.{json,md}`. **Phase 15:**
+    `per_ticker_stats(entries)` (pure) splits bucket-tagged entries per
+    ticker × bucket; `report(..., entries=...)` adds a `per_ticker` block
+    (flow/ordinary stats + edge per name, edge None when a bucket is
+    empty) and `markdown()` renders it as a second table, so the merge
+    artifact `data/study/baseline_4y.{json,md}` persists the per-ticker
+    edge analysis as a committed artifact instead of a raw-dump
+    recomputation.
   - `reprice.py` — **Phase 12:** the chair's listed structures at real
     Polygon closes PLUS real entry/current IV and delta from the
     historical Greeks & IV endpoint, compared against the proxy book's
@@ -214,6 +222,7 @@ with `test_paper.py` updated to the Phase 7 fill semantics).
 | `data/orders/*.json` | paper fill records |
 | `data/rejections/rejections.json` | every killed candidate: stage, score, reason, forward 7d outcome |
 | `data/study/baseline.{json,md}` | flow-days vs ordinary-days baseline (Polygon real quotes) |
+| `data/study/baseline_4y.{json,md}` | merged multi-ticker baseline (all raw dumps pooled) incl. the per-ticker edge block `per_ticker` |
 | `data/study/cache/` | cached Polygon responses (resumable pulls) |
 | `data/pnl/summary.json` | tracker summary (learning-loop input) |
 | `data/backtests/cache/` | 5y close series per ticker |
