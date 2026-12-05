@@ -38,7 +38,11 @@ def mark_all(uw) -> dict:
     for path in sorted(ORDERS_DIR.glob("*.json")):
         rec = json.loads(path.read_text())
         if rec.get("status") != "open":
-            results.append({"trade_id": rec["trade_id"], "status": rec["status"], "changed": False})
+            # foreign files (e.g. dry-run evidence) may lack status/trade_id
+            # keys — record them, never crash the mark (Phase 14 regression:
+            # evidence files in data/orders/ crashed mark_all with KeyError)
+            results.append({"trade_id": rec.get("trade_id", path.name),
+                            "status": rec.get("status"), "changed": False})
             continue
 
         series = CloseSeries.from_uw(uw, rec["underlying"])

@@ -24,6 +24,7 @@ how it behaves. Any refactor must update it in the same change._
 | 12 | Market-holiday guard (Massive calendar) + real listed IV on the reprice view (Advanced-tier entitlement verified) | `fc2b44a` | done |
 | 13 | Massive-native evidence tools: dated wall map / IV snapshot / open interest for the dossier stage (two declared non-PIT legs superseded) | `47a9c5c` | done |
 | 14 | IB bridge implemented (ib_insync): paper-only guard, transmit gate (≥30 closed + env flag), dry-run validated on the live paper account | `31dbc64` | done |
+| 14.1 | Tracker hardening: `mark_all` tolerates foreign files in `data/orders/` (dry-run evidence regression); evidence moved to `data/orders/dryrun/` | (this change) | done |
 
 Test suite: `./.venv/bin/python -m unittest discover -s tests` — **121 tests, all green**
 (21 pre-existing + 20 specstore + 15 gate Phase 7/8 + 16 rejections +
@@ -118,7 +119,10 @@ with `test_paper.py` updated to the Phase 7 fill semantics).
   940452800; SMTC 90/85 744982703 / 744982653); the what-if margin call
   was refused by the paper account's riskless-combination policy (error
   201, captured verbatim in `data/orders/dryrun_*.json` — 0 open orders,
-  so an account policy, not a construction failure). CLI:
+  so an account policy, not a construction failure). **Phase 14.1:** the
+  evidence files live under `data/orders/dryrun/` (outside the tracker's
+  order glob) and `mark_all` tolerates foreign files — regression-tested.
+  CLI:
   `python -m swarm.execute.ib_adapter status | dry-run <id> | orders`.
 - `swarm/backtest/gate.py` — `gate_spec`: approve only above
   `n ≥ 30, win_rate ≥ 0.30, mean_R ≥ 0.05`; hard-reject

@@ -132,6 +132,20 @@ class PaperTests(unittest.TestCase):
         self.assertLessEqual(rec.qty, paper_mod.MAX_QTY)
         self.assertGreaterEqual(rec.qty, 1)
 
+    def test_mark_tolerates_foreign_files(self):
+        # Phase 14 regression: dry-run evidence json in data/orders/ crashed
+        # mark_all with KeyError: 'status'. Foreign files are recorded, never
+        # fatal.
+        (paper_mod.ORDERS_DIR / "dryrun_X.json").write_text(
+            json.dumps({"trade_id": "dryrun_X", "transmitted": False}))
+        spec = make_spec(Strategy.LONG_CALL)
+        execute_paper(spec, fake_uw())
+        summary = mark_all(fake_uw())  # must not raise
+        rows = {r["trade_id"]: r for r in summary["records"]}
+        self.assertIn("dryrun_X", rows)
+        self.assertIsNone(rows["dryrun_X"]["status"])  # foreign, not an order
+        self.assertIn(spec.trade_id, rows)            # the real order tracked
+
     def test_mark_closes_and_summarizes(self):
         spec = make_spec(Strategy.BEAR_PUT_SPREAD)
         rec = execute_paper(spec, fake_uw())
