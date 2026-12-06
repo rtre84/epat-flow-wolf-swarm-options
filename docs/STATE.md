@@ -26,7 +26,7 @@ how it behaves. Any refactor must update it in the same change._
 | 14 | IB bridge implemented (ib_insync): paper-only guard, transmit gate (≥30 closed + env flag), dry-run validated on the live paper account | `31dbc64` | done |
 | 14.1 | Tracker hardening: `mark_all` tolerates foreign files in `data/orders/` (dry-run evidence regression); evidence moved to `data/orders/dryrun/` | `985453b` | done |
 | 15 | Baseline per-ticker edge persistence (analysis becomes a committed artifact) | `72113ab` | done |
-| 16 | Real EOD IV as an opt-in gate mode; side-by-side audits for the live specs (proxy default unchanged) | (this change) | done |
+| 16 | Real EOD IV as an opt-in gate mode; side-by-side audits for the live specs (proxy default unchanged) | `923a474` | done |
 
 Test suite: `./.venv/bin/python -m unittest discover -s tests` — **148 tests, all green**
 (19 pre-existing learn/paper + 20 specstore + 15 gate Phase 7/8 + 14 rejections +

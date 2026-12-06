@@ -162,7 +162,14 @@ records repaired (one fall counted once).
   proxy ran 56–85 IV points hot vs the real listed IV at the live
   entries** (MU 153.9% proxy vs 97.5% real; SMTC 189.4% vs 104.2%). Real
   historical Greeks/IV (entitlement verified 2026-12-02) is the
-  post-submission fix.
+  post-submission fix — **and the opt-in mode is already built (Phase 16):
+  side-by-side audits at `data/backtests/2026-11-25_{MU,SMTC}_realiv.json`
+  price the same archetypes at ~88% real EOD IV. The honest finding: both
+  7-day profiles slip under the 0.05 mean_R bar at real IV (MU +0.047,
+  SMTC +0.040; MU 7d-recent −0.057) — the hot proxy was manufacturing
+  part of the weekly edge — while both gate approvals survive on the
+  30-day leg alone.** Flat-per-entry IV is still flat (no smile), just
+  now the right level.
 - The side-by-side real-IV audits exist at
   `data/backtests/2026-11-25_{MU,SMTC}_realiv.json` (opt-in Phase 16
   mode; per-entry proxy fallback counted in each report's `iv_source`)
