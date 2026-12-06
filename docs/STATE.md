@@ -1,6 +1,6 @@
 # FlowWolf — Current State
 
-_Last updated: 2026-12-02. This file is the source of truth for what exists and
+_Last updated: 2026-12-06. This file is the source of truth for what exists and
 how it behaves. Any refactor must update it in the same change._
 
 ## Phase status
@@ -26,11 +26,14 @@ how it behaves. Any refactor must update it in the same change._
 | 14 | IB bridge implemented (ib_insync): paper-only guard, transmit gate (≥30 closed + env flag), dry-run validated on the live paper account | `31dbc64` | done |
 | 14.1 | Tracker hardening: `mark_all` tolerates foreign files in `data/orders/` (dry-run evidence regression); evidence moved to `data/orders/dryrun/` | `985453b` | done |
 | 15 | Baseline per-ticker edge persistence (analysis becomes a committed artifact) | `72113ab` | done |
+| 16 | Real EOD IV as an opt-in gate mode; side-by-side audits for the live specs (proxy default unchanged) | (this change) | done |
 
-Test suite: `./.venv/bin/python -m unittest discover -s tests` — **135 tests, all green**
+Test suite: `./.venv/bin/python -m unittest discover -s tests` — **148 tests, all green**
 (19 pre-existing learn/paper + 20 specstore + 15 gate Phase 7/8 + 14 rejections +
-10 uw_tools + 8 massive_tools + 33 study + 8 market_calendar + 8 ib_adapter,
-with `test_paper.py` updated to the Phase 7 fill semantics).
+10 uw_tools + 8 massive_tools + 33 study + 8 market_calendar + 8 ib_adapter +
+13 real_iv Phase 16 — a NEW test file; no existing test was modified, which is
+itself the regression pin on the proxy default, with `test_paper.py` updated to
+the Phase 7 fill semantics).
 
 ## Module map (as of Phase 6)
 
@@ -143,7 +146,30 @@ with `test_paper.py` updated to the Phase 7 fill semantics).
   cache refreshes when its newest bar is more than one calendar day old
   (`_should_refresh`) — the MU cache written 2026-11-07 had silently
   frozen fills and marks at the 11-06 close; the three corrupt MU fills
-  were re-executed at the true 11-25 close after the fix.
+  were re-executed at the true 11-25 close after the fix. **Phase 16
+  (opt-in):** `simulate_archetype / evaluate / run_gate / gate_spec`
+  accept `iv_lookup` — real EOD ATM IV per entry with per-entry proxy
+  fallback, tallied in the report's `iv_source {real, proxy_fallback}`
+  ONLY when a lookup is given (no lookup → no key, byte-identical
+  default), and `gate_spec(..., audit_suffix=...)` writes side-by-side
+  audits (`<trade_id>_realiv.json`) without overwriting the originals.
+- `swarm/backtest/real_iv.py` — **new (Phase 16).** Real EOD IV as an
+  OPT-IN gate mode: `build_iv_map(ticker, days, dte_list, contract_type)`
+  pulls Massive's historical Greeks & IV endpoint (`/options/v1/analytics`)
+  ONCE PER DISTINCT expiry (`next_expiry(day, dte)` across the days —
+  batched, never per-day; every response cached through the shared study
+  client) and reduces each response to the per-date ATM row's
+  `implied_volatility`, keyed `(iso_day, iso_expiry)`;
+  `iv_lookup_for(...)` wraps the map into the `iv_lookup(day, dte) ->
+  float | None` callable the gate consumes. Days with no rows
+  (pre-2022-09 coverage, thin expiries, and long-listed monthlies whose
+  single-expiry response hits Massive's 50k-row cap — e.g. the 2026-12-18
+  monthly, truncated past 2026-09-02) simply return None — the gate
+  falls back per-entry to the realized-vol proxy and counts it in
+  `iv_source`. Demo artifacts: the side-by-side live audits
+  `data/backtests/2026-11-25_{MU,SMTC}_realiv.json` (written via
+  `gate_spec(..., iv_lookup=..., audit_suffix="_realiv")`; the original
+  audits are untouched and approved records immutable).
 - `swarm/prompts/` — `chair.md`, `regime_analyst.md`, `flow_scout.md`,
   `dossier_analyst.md`, `skeptic.md` loaded via `prompts.load(name)`
   (`resources.files("swarm.prompts")`).

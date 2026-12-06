@@ -163,6 +163,11 @@ records repaired (one fall counted once).
   entries** (MU 153.9% proxy vs 97.5% real; SMTC 189.4% vs 104.2%). Real
   historical Greeks/IV (entitlement verified 2026-12-02) is the
   post-submission fix.
+- The side-by-side real-IV audits exist at
+  `data/backtests/2026-11-25_{MU,SMTC}_realiv.json` (opt-in Phase 16
+  mode; per-entry proxy fallback counted in each report's `iv_source`)
+  — closing the loop on the quantified proxy error; the proxy stays the
+  submitted default.
 - Study exits are expiry-only; the live book's stop fires only at full
   width — both effectively hold-to-expiry; a 2×-premium stop is a next
   step.
@@ -174,8 +179,9 @@ records repaired (one fall counted once).
   advisory in v1 (documented limitation).
 - Learning loop: by design it stays passive under 10 closed trades
   ("insufficient data never drives the LLM").
-- Next steps: real historical IV in the gate (endpoint verified live on
-  the Advanced tier, 2026-12-02); 2×-premium stop; point-in-time exposure
+- Next steps: real historical IV as the gate default (the OPT-IN mode is
+  SHIPPED — Phase 16, side-by-side audits; the default flip is
+  post-submission); 2×-premium stop; point-in-time exposure
   analytics (GEX/max-pain — endpoint verified); volume/OI flow rule
   (historical OI — endpoint verified); executable entry triggers; the
   holiday-calendar guard is SHIPPED (Phase 12); IB adapter after 30

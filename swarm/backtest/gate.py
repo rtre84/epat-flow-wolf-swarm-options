@@ -4,6 +4,10 @@ Fidelity contract (documented limitation):
 - Underlying bars: UW daily closes (5Y pull), not intraday.
 - Option legs: Black–Scholes marks with entry IV = realized 20d vol * 1.15
   (premium-rich) and no smile; spread structure and time decay are exact.
+  That proxy is the submitted DEFAULT; an opt-in real-IV mode (Phase 16)
+  threads `iv_lookup` (swarm.backtest.real_iv) so each entry prices at
+  Massive's real EOD ATM IV where a row exists, falling back per-entry
+  to the proxy otherwise (counted in the report's `iv_source`).
 - Entry: every `step_days` trading days, both 7d (weekly) and 30d (monthly)
   holds simulated independently.
 - Exit: at expiry. A credit position's stop fires only when the spread
@@ -22,6 +26,7 @@ import math
 from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
+from typing import Callable
 
 from swarm.tools.uw import UWMCPClient
 
@@ -271,22 +276,35 @@ def position_outcome(
 
 
 def simulate_archetype(series: CloseSeries, strategy: str, dte: int,
-                       max_risk_usd: float | None = None) -> list[float]:
+                       max_risk_usd: float | None = None,
+                       iv_lookup: Callable[[date, int], float | None] | None = None,
+                       iv_counts: dict | None = None) -> list[float]:
     """Enter archetype every ENTRY_STEP_DAYS; returns list of R-multiples (pnl/risk).
     With max_risk_usd, every historical entry uses budget-capped strikes —
-    the exact structure the paper executor would fill for this spec."""
+    the exact structure the paper executor would fill for this spec.
+    iv_lookup (OPT-IN, Phase 16) supplies real EOD IV per (entry day,
+    dte); entries where it returns None fall back to the realized-vol
+    proxy. iv_counts, when given, tallies which source priced the
+    surviving entries — {"real": n, "proxy_fallback": m}, n + m ==
+    len(results) — so the report can state its own coverage honestly."""
     direction = _direction(strategy)
     is_call = direction not in ("put_credit", "put_debit")
     results: list[float] = []
     for i in range(20, len(series.dates) - 1, ENTRY_STEP_DAYS):
         spot = series.closes[i]
-        iv0 = series.realized_vol_20(i) * IV_BLOAT
+        iv0 = iv_lookup(series.dates[i], dte) if iv_lookup else None
+        used_real = iv0 is not None
+        if iv0 is None:
+            iv0 = series.realized_vol_20(i) * IV_BLOAT
         short_k, long_k = _pick_strikes(spot, direction, dte, max_risk_usd)
         t0 = dte / DAYS_PER_YEAR
         try:
             net, risk = metrics_for_direction(spot, short_k, long_k, t0, iv0, is_call, direction)
         except ValueError:
             continue
+        if iv_counts is not None:
+            key = "real" if used_real else "proxy_fallback"
+            iv_counts[key] = iv_counts.get(key, 0) + 1
         out = position_outcome(series, i, direction, short_k, long_k, iv0, net, risk, dte)
         if out["kind"] == "open":
             # backtest keeps the entry even if series ends mid-hold;
@@ -300,8 +318,11 @@ def simulate_archetype(series: CloseSeries, strategy: str, dte: int,
 
 
 def evaluate(series: CloseSeries, strategy: str, dte: int,
-             max_risk_usd: float | None = None) -> dict:
-    rs = simulate_archetype(series, strategy, dte, max_risk_usd)
+             max_risk_usd: float | None = None,
+             iv_lookup: Callable[[date, int], float | None] | None = None,
+             iv_counts: dict | None = None) -> dict:
+    rs = simulate_archetype(series, strategy, dte, max_risk_usd,
+                            iv_lookup, iv_counts)
     if not rs:
         return {"dte": dte, "n": 0, "win_rate": 0.0, "mean_r": 0.0, "median_r": 0.0, "max_r": 0.0, "min_r": 0.0}
     rs.sort()
@@ -318,19 +339,26 @@ def evaluate(series: CloseSeries, strategy: str, dte: int,
 
 
 def run_gate(ticker: str, strategy: str, uws: UWMCPClient | None = None,
-             max_risk_usd: float | None = None) -> dict:
+             max_risk_usd: float | None = None,
+             iv_lookup: Callable[[date, int], float | None] | None = None) -> dict:
     """Full archetype gate: both 7d and 30d holds; pass requires one hold profile
     to clear n>=30, win_rate>=0.30, mean_r>=0.05. With max_risk_usd, entries
     are simulated with budget-capped strikes (Phase 7) and the report records
     the budget the legacy geometry would have required (mentor's
-    'increase the budget and check' sensitivity)."""
+    'increase the budget and check' sensitivity).
+    iv_lookup (OPT-IN, Phase 16) prices entries at real EOD IV where
+    available — across all four profile simulations — and the report
+    gains an "iv_source" tally {"real": n, "proxy_fallback": m}.
+    Without a lookup the report carries NO iv_source key: the proxy
+    default is byte-identical to pre-Phase-16 behavior."""
     uw = uws or UWMCPClient()
     uw.initialize()
     series = CloseSeries.from_uw(uw, ticker)
     report = {"ticker": ticker, "strategy": strategy, "profiles": {}}
+    iv_counts = {"real": 0, "proxy_fallback": 0} if iv_lookup is not None else None
     best = None
     for dte in (7, 30):
-        m = evaluate(series, strategy, dte, max_risk_usd)
+        m = evaluate(series, strategy, dte, max_risk_usd, iv_lookup, iv_counts)
         report["profiles"][f"{dte}d"] = m
         candidate = m["n"] >= 30 and m["win_rate"] >= 0.30 and m["mean_r"] >= 0.05
         report[f"{dte}d_pass"] = candidate
@@ -340,11 +368,13 @@ def run_gate(ticker: str, strategy: str, uws: UWMCPClient | None = None,
     months = 128  # ~6 months of bars
     recent = CloseSeries(series.dates[-months:], series.closes[-months:])
     for dte in (7, 30):
-        m = evaluate(recent, strategy, dte, max_risk_usd)
+        m = evaluate(recent, strategy, dte, max_risk_usd, iv_lookup, iv_counts)
         report["profiles"][f"{dte}d_recent"] = m
         report[f"{dte}d_recent_pass"] = (
             m["n"] >= 8 and m["win_rate"] >= 0.25 and m["mean_r"] >= 0.0
         )
+    if iv_lookup is not None:
+        report["iv_source"] = iv_counts
     if max_risk_usd is not None:
         latest = series.closes[-1]
         direction = _direction(strategy)
@@ -359,14 +389,20 @@ def run_gate(ticker: str, strategy: str, uws: UWMCPClient | None = None,
     return report
 
 
-def gate_spec(spec: dict, uws: UWMCPClient | None = None) -> dict:
-    """Backtest-gate one spec dict — writes report under data/backtests/."""
+def gate_spec(spec: dict, uws: UWMCPClient | None = None,
+              iv_lookup: Callable[[date, int], float | None] | None = None,
+              audit_suffix: str = "") -> dict:
+    """Backtest-gate one spec dict — writes report under data/backtests/.
+    audit_suffix (Phase 16) writes a SIDE-BY-SIDE audit file
+    <trade_id><audit_suffix>.json — e.g. the real-IV replay of a live
+    spec lands next to the original without touching it; the default ""
+    writes exactly today's filename."""
     out_dir = Path("data/backtests")
     out_dir.mkdir(parents=True, exist_ok=True)
     report = run_gate(spec["underlying"], spec["strategy"], uws,
-                      max_risk_usd=spec.get("max_risk_usd"))
+                      max_risk_usd=spec.get("max_risk_usd"), iv_lookup=iv_lookup)
     report["trade_id"] = spec["trade_id"]
-    (out_dir / f"{spec['trade_id']}.json").write_text(json.dumps(report, indent=2))
+    (out_dir / f"{spec['trade_id']}{audit_suffix}.json").write_text(json.dumps(report, indent=2))
     spec = dict(spec)
     # recent-regime sanity is advisory in v1 (documented limitation)
     spec["backtest_gate"] = "approved" if report["gate_pass"] else "rejected"

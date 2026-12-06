@@ -111,6 +111,11 @@ re-derive behavior.
   by the executor's `max_risk_usd` check.
 - Entry IV ≈ 1.15× trailing 20-day realized vol (UW Basic tier has no IV
   endpoints); documented as a v2 upgrade, not a bug.
+- **Real EOD IV is an OPT-IN gate mode (Phase 16): the 1.15× realized-vol
+  proxy remains the default through submission; real-IV audits are written
+  side-by-side (`<trade_id>_realiv.json`) and never overwrite the
+  originals; per-entry fallback to the proxy when a day has no greeks row
+  (pre-2022-09 coverage), counted in `iv_source`.**
 
 ## Learning loop (`swarm/learn.py`)
 

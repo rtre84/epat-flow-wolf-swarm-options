@@ -135,7 +135,12 @@ cp .env.example .env              # then fill in:
 
 ## Gate math (v1)
 
-- Entry IV ≈ 1.15 × trailing 20-day realized vol (`realized_vol_20`)
+- Entry IV ≈ 1.15 × trailing 20-day realized vol (`realized_vol_20`) — the
+  submitted default; **opt-in (Phase 16):** an `iv_lookup`
+  (`swarm/backtest.real_iv`, Massive's real EOD ATM IV) can be threaded
+  through `run_gate`/`gate_spec`, falling back per-entry to the proxy and
+  writing side-by-side audits (`<trade_id>_realiv.json`) that never
+  overwrite the originals
 - Price legs vectorized Black–Scholes; strikes from spot geometry with
   **risk-budget width** (Phase 7): spread width =
   `min(5%/4% of spot, floor(max_risk_usd × 0.8 / 100))` pts, minimum 1 pt
