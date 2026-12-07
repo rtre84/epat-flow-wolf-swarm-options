@@ -1,30 +1,30 @@
 {
   "tracked": 4,
-  "open": 4,
-  "closed": 0,
-  "realized_pnl_usd": 0,
-  "open_committed_risk_usd": 819.18,
-  "win_rate": null,
-  "mean_r": null,
+  "open": 0,
+  "closed": 4,
+  "realized_pnl_usd": 780.78,
+  "open_committed_risk_usd": 0.0,
+  "win_rate": 1.0,
+  "mean_r": 0.954,
   "records": [
     {
       "trade_id": "2026-11-03_MU",
-      "status": "open",
+      "status": "closed",
       "changed": true
     },
     {
       "trade_id": "2026-11-06_MU",
-      "status": "open",
+      "status": "closed",
       "changed": true
     },
     {
       "trade_id": "2026-11-25_MU",
-      "status": "open",
+      "status": "closed",
       "changed": true
     },
     {
       "trade_id": "2026-11-25_SMTC",
-      "status": "open",
+      "status": "closed",
       "changed": true
     }
   ]

@@ -1,7 +1,7 @@
 {
-  "judged": 26,
-  "would_have_won": 17,
-  "take_every_candidate_win_rate": 0.654,
+  "judged": 31,
+  "would_have_won": 20,
+  "take_every_candidate_win_rate": 0.645,
   "groups": [
     {
       "ticker": "AVGO",
@@ -10,8 +10,20 @@
       "wins": 2
     },
     {
+      "ticker": "CRDO",
+      "week": "2026-W48",
+      "events": 1,
+      "wins": 0
+    },
+    {
       "ticker": "CRWV",
       "week": "2026-W43",
+      "events": 1,
+      "wins": 1
+    },
+    {
+      "ticker": "GPN",
+      "week": "2026-W48",
       "events": 1,
       "wins": 1
     },
@@ -40,6 +52,12 @@
       "wins": 0
     },
     {
+      "ticker": "NVDA",
+      "week": "2026-W48",
+      "events": 1,
+      "wins": 0
+    },
+    {
       "ticker": "QQQ",
       "week": "2026-W43",
       "events": 1,
@@ -58,8 +76,20 @@
       "wins": 1
     },
     {
+      "ticker": "QQQ",
+      "week": "2026-W48",
+      "events": 1,
+      "wins": 1
+    },
+    {
       "ticker": "SPY",
       "week": "2026-W45",
+      "events": 1,
+      "wins": 1
+    },
+    {
+      "ticker": "SPY",
+      "week": "2026-W48",
       "events": 1,
       "wins": 1
     },

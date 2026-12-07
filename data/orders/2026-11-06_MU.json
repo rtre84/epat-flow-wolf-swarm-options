@@ -29,11 +29,11 @@
       "fill_price": 4788.39
     }
   ],
-  "status": "open",
-  "closed_date": null,
-  "exit_kind": null,
-  "exit_spot": null,
+  "status": "closed",
+  "closed_date": "2026-12-07",
+  "exit_kind": "expiry",
+  "exit_spot": 678.12,
   "unrealized_usd": 184.02,
-  "pnl_usd": null,
-  "pnl_r": null
+  "pnl_usd": 193.98,
+  "pnl_r": 0.942
 }
