@@ -166,12 +166,14 @@ cp .env.example .env              # then fill in:
   real listed IV** (see `data/study/listed_marks.json`).
 - Entry triggers are advisory; fills happen at latest close
 - No bid/ask spread, theta decay, or early-exercise modeling in the backtest
-- IB adapter is **implemented** (ib_insync bridge, Phase 14) and dry-run
-  validated against the IB paper account — qualification and combo
-  construction proven, no order ever transmitted. Activation is gated on
-  ≥ 30 closed paper trades plus an explicit env flag; the what-if margin
-  preview is refused by the paper account's riskless-combination policy
-  (documented in `data/orders/dryrun_*.json`)
+- IB adapter is **built but not yet verified** (ib_insync bridge,
+  Phase 14; direction-corrected Phase 17 after the mentor diagnosed the
+  Dec 3 what-if rejection — a SELL order over sell-structured legs nets
+  to a guaranteed-loss structure — as our construction bug). Contract
+  qualification proven (conIds recorded), no order ever transmitted.
+  Verification bar: the paper account accepting the what-if retry.
+  Activation remains gated on ≥ 30 closed paper trades plus an explicit
+  env flag.
 
 ## Roadmap (v2)
 

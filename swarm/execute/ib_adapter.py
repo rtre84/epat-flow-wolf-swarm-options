@@ -18,6 +18,14 @@ Safety model:
   spread as a real BAG combo, resolves both legs' conIds on IB, and asks
   the paper account for a what-if margin check — no order is ever
   transmitted. The margin answer is IB's own defined-risk confirmation.
+  WHAT-IF STATUS (mentor-corrected Dec 8): the Dec 3 rejection (error
+  201, 'riskless/guaranteed-loss combination') was a CONSTRUCTION BUG —
+  the SELL order applied on top of sell-structured legs, netting to a
+  guaranteed-loss structure — not an account policy as first believed.
+  Legs are now the TWS debit-mirror convention (BUY higher / SELL
+  lower) with the SELL order netting to the intended credit spread.
+  Until a retry is accepted by the paper account, the bridge is
+  BUILT BUT NOT YET VERIFIED (the mentor's bar).
 
 Env (optional): IB_HOST (127.0.0.1), IB_PORT (7496), IB_CLIENT_ID (10).
 """
@@ -82,14 +90,23 @@ def activation_state(pnl_path: Path = PNL_SUMMARY) -> dict:
 
 
 def build_combo_legs(short_conid: int, long_conid: int) -> list:
-    """BAG combo legs for a bull put spread: SELL the short put,
-    BUY the long put, atomic — never legged in as two orders."""
+    """BAG combo legs for a bull put spread SOLD for a credit.
+
+    TWS combo convention (mentor-corrected, Dec 8): the ORDER action
+    applies on top of each leg's action. With legs (SELL 595 / BUY 590)
+    AND a SELL order — the Dec 3 construction — IB nets to BUY 595 /
+    SELL 590, a guaranteed-loss structure, which is exactly what error
+    201 ('riskless/guaranteed-loss combination orders') rejected: a
+    construction bug, not an account policy. The correct construction
+    defines the combo as the debit mirror (BUY the higher strike /
+    SELL the lower) and places a SELL order at the positive credit
+    limit — netting to SELL 595 / BUY 590, the intended credit spread."""
     from ib_insync import ComboLeg
 
     return [
-        ComboLeg(conId=short_conid, ratio=1, action="SELL",
+        ComboLeg(conId=short_conid, ratio=1, action="BUY",
                  exchange="SMART", openClose=0),
-        ComboLeg(conId=long_conid, ratio=1, action="BUY",
+        ComboLeg(conId=long_conid, ratio=1, action="SELL",
                  exchange="SMART", openClose=0),
     ]
 

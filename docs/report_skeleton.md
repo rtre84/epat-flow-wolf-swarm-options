@@ -174,14 +174,16 @@ records repaired (one fall counted once).
 ## 7. Limitations & Next Steps
 
 - **Execution is simulated, not real: the Interactive Brokers bridge is
-  implemented but transmission-gated.** The adapter (ib_insync, after
-  the gateway's minimum-version enforcement rejected IBridgePy
-  23.1.12 — error 977) is dry-run validated on the paper account: both
-  live structures' four legs qualified with recorded conIds, the BAG
-  combos constructed, zero orders transmitted. The what-if margin
-  preview was refused by the paper account's riskless-combination
-  policy (error 201, captured verbatim in `data/orders/dryrun_*.json`;
-  0 open orders — account policy, not construction failure). Activation
+  built but not yet verified.** The adapter (ib_insync, after the
+  gateway's minimum-version enforcement rejected IBridgePy 23.1.12 —
+  error 977) proved contract qualification on the paper account: both
+  live structures' four legs resolved with recorded conIds, zero orders
+  transmitted. The Dec 3 what-if margin check was rejected for a
+  construction bug the mentor diagnosed: a SELL order on top of
+  sell-structured legs nets to a *guaranteed-loss* structure — exactly
+  what IB's error 201 names — not an account policy as first recorded.
+  Fixed Dec 8 (TWS debit-mirror legs + SELL order); **the retry's
+  acceptance is the verification bar, still pending.** Activation
   requires ≥ 30 closed paper trades (unreached) plus an explicit
   operator flag. No live orders were ever placed.
 - Gate IV is a proxy (1.15× trailing realized vol; no smile/bid-ask/

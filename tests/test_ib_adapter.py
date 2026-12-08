@@ -60,15 +60,19 @@ class SafetyTests(unittest.TestCase):
 
 
 class ComboTests(unittest.TestCase):
-    def test_legs_sell_short_buy_long(self) -> None:
+    def test_legs_are_the_debit_mirror_for_a_sell_order(self) -> None:
+        # TWS combo convention (mentor-corrected Dec 8): a SELL order
+        # applies on top of the leg actions. For the order to net to
+        # SELL-short / BUY-long (the credit spread), the legs must be
+        # the debit mirror: BUY the higher strike, SELL the lower.
         class Leg:
             def __init__(self, **kw):
                 self.__dict__.update(kw)
         with mock.patch("ib_insync.ComboLeg", Leg):
-            legs = ib.build_combo_legs(111, 222)
-        self.assertEqual(legs[0].action, "SELL")
+            legs = ib.build_combo_legs(111, 222)  # 111=short(595), 222=long(590)
+        self.assertEqual(legs[0].action, "BUY")   # order SELL x BUY 595 -> sell 595
         self.assertEqual(legs[0].conId, 111)
-        self.assertEqual(legs[1].action, "BUY")
+        self.assertEqual(legs[1].action, "SELL")  # order SELL x SELL 590 -> buy 590
         self.assertEqual(legs[1].conId, 222)
         self.assertEqual(legs[0].ratio, 1)
 
