@@ -33,7 +33,7 @@ thresholds. LLMs never touch sizing, fills, or P&L.
 | Schema-valid ideas accumulate without loss | `data/specs/trade_specs.json` (4 approved specs; upsert by trade_id; approved records immutable) |
 | Approved specs were backtested with budget-capped strikes | `data/backtests/*.json` gate audits incl. `risk_budget` sensitivity |
 | Approved specs filled inside the $300 cap | `data/orders/*.json` |
-| Marked / closed with realized P&L | `data/pnl/summary.json` — **FILL after Dec 7 close** |
+| Marked / closed with realized P&L | `data/pnl/summary.json` — closed Dec 7: +$780.78 book-level, 2/2 position-once winners |
 | Killed ideas logged and judged | `data/rejections/rejections.json` + `analysis.json` |
 | Backtests used real historical quotes | `data/study/baseline_4y.*`, raw dumps, `listed_marks.json` |
 | No look-ahead bias in live claims | `docs/pit_audit.md` |
@@ -44,9 +44,9 @@ thresholds. LLMs never touch sizing, fills, or P&L.
 (2026-11-25 @ 601.25) and one strike set — economically one position
 (×6 contracts); two of its three specs come from the back-dated scans the
 PIT policy excludes. The book = **MU bull put spread + SMTC bull put
-spread**, both entered Nov 25. Total committed risk $819 (all six MU
-contracts counted; **FILL: performance stats count the position once,
-excluding the two back-dated spec records**).
+spread**, both entered Nov 25, both **closed Dec 7 as expiry winners**.
+Total committed risk $819 book-level; the performance claim counts the
+position once: +$392.82 on $407.16 (see the CLOSED block below).
 
 **View A — proxy book** (what the code trades): geometry strikes
 (MU 577.2/575.2, SMTC 89.2/87.2) at 1.15× realized vol, exits after 7
@@ -78,8 +78,35 @@ cleanly" line for the Mon Dec 7 close. (Residual risk: the tracker's
 stop fires only at full spread width, so a loss-close remains
 possible — check `exit_kind` on both Nov-25 orders after the mark.)
 
-**FILL (after Dec 7):** proxy-book realized P&L, win rate, mean R; listed
-view marked through its real expiries.
+**CLOSED (book close, Mon Dec 7, 2026) — position-once, the performance
+claim: 2 trades, both expiry winners.**
+
+| Trade | Entry (Nov 25) | Committed | Exit | P&L | R |
+|---|---|---|---|---|---|
+| MU bull put spread | 601.25 → 678.12 | $206.01 | expiry, Dec 7 | **+$193.98** | **+0.942** |
+| SMTC bull put spread | 92.93 → 101.16 | $201.15 | expiry, Dec 7 | **+$198.84** | **+0.988** |
+
+- Position-once aggregate: **+$392.82 realized on $407.16 committed
+  (≈ +0.97 R), 2/2 winners** — both expired comfortably in-the-money-safe
+  (MU +13% past entry, SMTC +9%), confirming the deep-ITM-safe
+  expectation above.
+- Book-level accounting (`data/pnl/summary.json`): closed 4, realized
+  **+$780.78**, win_rate 100%, mean_r 0.954 — the two backdated MU
+  records are bookkeeping duplicates of the MU position (identical entry
+  economics, +$193.98 / +0.942R each), EXCLUDED from the performance
+  claim per the point-in-time policy.
+- **Learning loop: stayed passive by design** — 4 closed < 10 required;
+  no directive emitted ("insufficient data never drives the LLM").
+- Listed view as of Dec 7: MU 595/590 Dec-11 marked 0.65 →
+  **+1.65 pts/contract unrealized** (settles Fri Dec 11); SMTC 90/85
+  Dec-18 marked 1.25 → +0.15 pts/contract (final mark as-of at
+  submission; expires Dec 18, post-deadline).
+- Rejection log after the Dec 7 refresh: **31 judged / 20
+  would-have-won / 64.5% take-every-candidate** (final refresh ~Dec 14
+  for the Dec 1–3 kills).
+- Baseline comparison: the two live trades' +0.94/+0.99 R sit above the
+  ordinary-day median (+0.27 R pooled) — consistent with the null
+  reading, not evidence against it (n=2, labeled as such).
 
 ## 4. Baseline Study — no edge detected (mentor-corrected)
 
@@ -214,21 +241,18 @@ reported marked-to-market, not settled.
 
 ### Compilation checklist (final week)
 
-- [ ] Run `swarm.paper mark` Mon Dec 7 evening; paste §3 View A numbers
-      from `data/pnl/summary.json` AND the per-position fields of the
-      two Nov-25 order records (`pnl_usd`, `pnl_r`, `exit_kind`,
-      `closed_date`, `exit_spot`) — position-once stats per the mentor;
-      the two back-dated MU records close too but are bookkeeping
-      duplicates only
-- [ ] Re-run `swarm.study.reprice` after Dec 7, after Dec 11 (MU's
-      listed expiry settles), and Dec 16 evening (SMTC final mark,
-      reported "unexpired at submission")
-- [ ] Re-run `swarm.rejections mark` + `analyze` TWICE: ~Dec 8–9 (Nov
-      25–27 kills mature) and ~Dec 14 (the Dec 1 and Dec 3 kills — 14
-      of the 23 unjudged — mature only then); update §5 counts and the
-      record total each time
-- [ ] Copy the build-history line from `docs/STATE.md` (Phases 1–13,
-      `12909b4`→`47a9c5c`, 121 tests)
+- [x] Run `swarm.paper mark` Mon Dec 7 evening — DONE: all 4 closed as
+      expiry winners; position-once +$392.82 on $407.16 (MU +0.942R,
+      SMTC +0.988R); book-level +$780.78, the two back-dated records
+      noted as bookkeeping duplicates. §3 CLOSED block carries the table
+- [x] Reprice after Dec 7 — DONE (MU +1.65 pts/contract, SMTC +0.15);
+      REMAINING: after Dec 11 (MU's listed expiry settles) and Dec 16
+      evening (SMTC final mark, reported "unexpired at submission")
+- [x] First `swarm.rejections mark` + `analyze` — DONE: 31 judged /
+      20 would-have-won / 64.5%; REMAINING: ~Dec 14 for the Dec 1 and
+      Dec 3 kills; update §5 counts and the record total then
+- [ ] Copy the build-history line from `docs/STATE.md` (Phases 1–16,
+      `12909b4`→`923a474`, 148 tests)
 - [ ] Transcribe into the docx Dec 14–16; keep the three tables intact
 - [ ] Abstract = the headline: a carefully built pipeline, a null
       baseline, and too few live trades to judge
