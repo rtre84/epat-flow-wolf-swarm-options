@@ -27,7 +27,7 @@ how it behaves. Any refactor must update it in the same change._
 | 14.1 | Tracker hardening: `mark_all` tolerates foreign files in `data/orders/` (dry-run evidence regression); evidence moved to `data/orders/dryrun/` | `985453b` | done |
 | 15 | Baseline per-ticker edge persistence (analysis becomes a committed artifact) | `72113ab` | done |
 | 16 | Real EOD IV as an opt-in gate mode; side-by-side audits for the live specs (proxy default unchanged) | `923a474` | done |
-| 17 | Mentor round 2: IB combo-direction fix (debit-mirror legs + SELL order — the 201 was our construction bug, not account policy); docs relabeled built-not-yet-verified pending the what-if retry | (this change) | done |
+| 17 | Mentor round 2: IB combo-direction fix (debit-mirror legs + SELL order — the 201 was our construction bug, not account policy); docs relabeled built-not-yet-verified pending the what-if retry | `3d001cd` | done |
 
 Test suite: `./.venv/bin/python -m unittest discover -s tests` — **148 tests, all green**
 (19 pre-existing learn/paper + 20 specstore + 15 gate Phase 7/8 + 14 rejections +
