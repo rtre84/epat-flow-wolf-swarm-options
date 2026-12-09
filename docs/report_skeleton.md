@@ -71,12 +71,18 @@ geometry and the real chain. **The proxy IV is now quantified: it ran
 assumption. Real historical IV (entitlement verified 2026-12-02) is
 documented as the post-submission fix.
 
-**Expected clean expiry:** as of Dec 2, MU has moved 601 → ~719 and
-SMTC 93 → ~107 (`listed_marks.json:underlying_now`) — both positions
-are deep in-the-money-safe, supporting the "expected to expire
-cleanly" line for the Mon Dec 7 close. (Residual risk: the tracker's
-stop fires only at full spread width, so a loss-close remains
-possible — check `exit_kind` on both Nov-25 orders after the mark.)
+**Cap flag (mentor):** the chair's SMTC structure risks **$360 — over
+the $300 cap** ((5 − 1.40) × 100). The spec's `max_risk_usd` field read
+300, but the prose strikes were never cap-checked — an enforcement gap:
+the schema validates the field, not the structure the prose describes.
+The MU structure ($270) fits. Post-submission fix: validate the prose
+strikes' risk against the cap at spec time.
+
+**Expected clean expiry:** as of Dec 2, MU had moved 601 → ~719 and
+SMTC 93 → ~107 (`listed_marks.json:underlying_now`) — both short
+strikes were far OUT of the money (the options profit by expiring
+worthless with spot safely above them), supporting the expected clean
+close on Mon Dec 7.
 
 **CLOSED (book close, Mon Dec 7, 2026) — position-once, the performance
 claim: 2 trades, both expiry winners.**
@@ -87,9 +93,9 @@ claim: 2 trades, both expiry winners.**
 | SMTC bull put spread | 92.93 → 101.16 | $201.15 | expiry, Dec 7 | **+$198.84** | **+0.988** |
 
 - Position-once aggregate: **+$392.82 realized on $407.16 committed
-  (≈ +0.97 R), 2/2 winners** — both expired comfortably in-the-money-safe
-  (MU +13% past entry, SMTC +9%), confirming the deep-ITM-safe
-  expectation above.
+  (≈ +0.97 R), 2/2 winners** — both expired with the short strikes far
+  out of the money (spot finished 13% / 9% above entry, well above the
+  sold puts), confirming the pre-close expectation above.
 - Book-level accounting (`data/pnl/summary.json`): closed 4, realized
   **+$780.78**, win_rate 100%, mean_r 0.954 — the two backdated MU
   records are bookkeeping duplicates of the MU position (identical entry
@@ -107,6 +113,18 @@ claim: 2 trades, both expiry winners.**
 - Baseline comparison: the two live trades' +0.94/+0.99 R sit above the
   ordinary-day median (+0.27 R pooled) — consistent with the null
   reading, not evidence against it (n=2, labeled as such).
+- **The conclusion, stated plainly: under today's rules, neither trade
+  would have been taken.** Both ideas carry confidence below the 6.0
+  chair floor (4.0 / 4.5) — enforced at fill time since Phase 11 — and
+  both fail the 7-day profile at real IV (Phase 16). The two winners
+  were taken under rules the project has since tightened; the report
+  presents them as the book's outcome, not as validation of today's
+  pipeline.
+- **Named gate-design flaw (mentor):** the gate passes on EITHER the
+  7-day or 30-day profile while the paper book trades the 7-day hold —
+  it should test the holding period actually traded. Both live
+  approvals rode the 30-day leg; requiring the traded period (with real
+  IV) would have refused both. Listed as a post-submission fix.
 
 ## 4. Baseline Study — no edge detected (mentor-corrected)
 
@@ -121,7 +139,9 @@ the mentor's 4.89-credit-on-a-5-wide example and 13 like it.
   floor skips low-vol years).
 - **Result: no edge detected.** Flow 78 entries (mean R +0.118, median
   +0.316) vs ordinary 1,098 (mean +0.039, median +0.266) — a pooled gap
-  of +0.079 R that is small relative to bucket dispersion. Per-ticker
+  of +0.079 R with a **95% range of −0.07 to +0.23** (Welch; bootstrap
+  agrees, −0.08 to +0.22) — the interval contains zero, which is the
+  statistically honest form of "no edge detected." Per-ticker
   edges (now persisted at `data/study/baseline_4y.json:per_ticker`):
   **MU +0.137 (flow n=27), NVDA +0.144 (n=16), TSLA +0.060 (n=26),
   QQQ −0.275 (n=8), SPY n=1 (listed for completeness, not evidence)** —
@@ -145,10 +165,10 @@ records repaired (one fall counted once).
   would have won as budget-capped put spreads (strike-aware test: win =
   7-day close above the short strike).
 - Grouped by ticker × ISO week (the NVDA kills across Nov 2–11 are one
-  earnings-crash event, not seven independent vindications): **NVDA is
-  the only group with zero wins** (6 events); the other 20 grouped
-  events carry 17 wins — including TSM's Nov W46 group going 0-for-1
-  and MU's W46 group 1-of-2, so NVDA is not the only losing name.
+  earnings-crash event, not seven independent vindications): **the
+  zero-win groups are NVDA (6 events) and TSM's Nov W46 group (1
+  event); NVDA is the only multi-event one.** The other grouped events
+  carry 17 wins (MU's W46 group, for instance, went 1-of-2).
 - **Verdict: we cannot yet say the filters work.** The evidence is
   consistent with *event avoidance* (dodging one earnings crash) rather
   than selection skill, and the sample of independent events is too
@@ -202,8 +222,10 @@ records repaired (one fall counted once).
   7-day profiles slip under the 0.05 mean_R bar at real IV (MU +0.047,
   SMTC +0.040; MU 7d-recent −0.057) — the hot proxy was manufacturing
   part of the weekly edge — while both gate approvals survive on the
-  30-day leg alone.** Flat-per-entry IV is still flat (no smile), just
-  now the right level.
+  30-day leg alone.** A stated limit of the real-IV audit (mentor): it
+  uses AT-THE-MONEY vol for a short strike ~4% below spot — the level
+  is now real, but the skew between ATM and the traded strike remains
+  unmodeled. Flat-per-entry IV is still flat, just now the right level.
 - The side-by-side real-IV audits exist at
   `data/backtests/2026-11-25_{MU,SMTC}_realiv.json` (opt-in Phase 16
   mode; per-entry proxy fallback counted in each report's `iv_source`)
