@@ -26,6 +26,15 @@ Safety model:
   lower) with the SELL order netting to the intended credit spread.
   Until a retry is accepted by the paper account, the bridge is
   BUILT BUT NOT YET VERIFIED (the mentor's bar).
+  RETRY RESULT (Dec 8, gateway up): the corrected combos' what-ifs were
+  ACCEPTED (ib_whatif_error null on both; error 201 gone — the
+  construction fix is confirmed live). IB's margin preview returns its
+  DBL_MAX sentinel for the combos AND a plain stock control what-if
+  returns nothing — the paper account's what-if engine is not producing
+  margin figures account-wide, so the defined-risk margin is stated
+  from the structure instead ($270 MU / $360 SMTC per spread).
+  Construction: VERIFIED per the mentor's bar; margin figure:
+  unavailable from the preview, documented as an account state.
 
 Env (optional): IB_HOST (127.0.0.1), IB_PORT (7496), IB_CLIENT_ID (10).
 """

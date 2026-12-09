@@ -174,18 +174,23 @@ records repaired (one fall counted once).
 ## 7. Limitations & Next Steps
 
 - **Execution is simulated, not real: the Interactive Brokers bridge is
-  built but not yet verified.** The adapter (ib_insync, after the
-  gateway's minimum-version enforcement rejected IBridgePy 23.1.12 —
-  error 977) proved contract qualification on the paper account: both
-  live structures' four legs resolved with recorded conIds, zero orders
-  transmitted. The Dec 3 what-if margin check was rejected for a
+  built, and its construction is verified.** The adapter (ib_insync,
+  after the gateway's minimum-version enforcement rejected IBridgePy
+  23.1.12 — error 977) proved contract qualification on the paper
+  account: both live structures' four legs resolved with recorded
+  conIds, zero orders transmitted. The Dec 3 what-if rejection was a
   construction bug the mentor diagnosed: a SELL order on top of
   sell-structured legs nets to a *guaranteed-loss* structure — exactly
   what IB's error 201 names — not an account policy as first recorded.
-  Fixed Dec 8 (TWS debit-mirror legs + SELL order); **the retry's
-  acceptance is the verification bar, still pending.** Activation
-  requires ≥ 30 closed paper trades (unreached) plus an explicit
-  operator flag. No live orders were ever placed.
+  Fixed Dec 8 (TWS debit-mirror legs + SELL order); **the Dec 8 retry
+  was accepted by the paper account — construction verified per the
+  mentor's bar.** IB's what-if margin preview returns no usable figure
+  on this account (DBL_MAX for the combos; a plain stock control also
+  returns nothing — an account-wide engine state, documented), so the
+  defined-risk margin is stated from the structure: $270 (MU) / $360
+  (SMTC) per spread. Activation still requires ≥ 30 closed paper trades
+  (unreached) plus an explicit operator flag. No live orders were ever
+  placed.
 - Gate IV is a proxy (1.15× trailing realized vol; no smile/bid-ask/
   theta/early exercise) — directional-grade, and **now quantified: the
   proxy ran 56–85 IV points hot vs the real listed IV at the live
