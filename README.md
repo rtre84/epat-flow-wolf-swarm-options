@@ -17,7 +17,8 @@ UW MCP data
 ├─ Stage C ─ chair → TradeSpec JSON (pydantic-validated) → data/specs/trade_specs.json
 │
 ├─ BACKTEST GATE (deterministic) ─ 5y closes + Black–Scholes legs
-│            approved only if: n ≥ 30, win_rate ≥ 0.30, mean_R ≥ 0.05
+│            approved only on the TRADED 7d profile: n ≥ 30, win_rate ≥ 0.30, mean_R ≥ 0.05
+│            (real EOD IV, strike-anchored, is the default — GATE_REAL_IV=0 reverts)
 │
 ├─ EXECUTOR (deterministic) ── paper fills → data/orders/*.json
 ├─ TRACKER ─────────────────── mark-to-market → data/pnl/summary.json
@@ -66,6 +67,8 @@ swarm/
     massive_tools.py   # dated wall-map / IV / OI tools (Advanced tier, PIT)
   backtest/
     gate.py          # CloseSeries, Black–Scholes legs, archetype simulator, gate
+    real_iv.py       # Phase 19: strike-aware real EOD IV (3-rung ladder,
+                     #   single-entry fill resolver, GATE_REAL_IV flag, audit CLI)
   execute/
     paper.py         # fill engine → data/orders/
     tracker.py       # mark-to-market → data/pnl/summary.json
@@ -88,8 +91,10 @@ cp .env.example .env              # then fill in:
 #   UW_API_KEY        Unusual Whales (Basic tier)
 #   SWARM_MODEL       e.g. openai/<model-id> (any OpenAI-compatible endpoint)
 #   OPENCODE_API_KEY / OPENCODE_BASE_URL   the LLM endpoint
-#   POLYGON_API_KEY   Massive/Polygon — holiday guard + study + dated analytics
-#                     (analytics endpoints need the Advanced options tier)
+#   POLYGON_API_KEY   Massive/Polygon — holiday guard + study + dated
+#                     analytics + (Phase 19 default) the gate's and fills'
+#                     real EOD IV (analytics endpoints need the Advanced
+#                     options tier)
 ```
 
 > **Required:** Unusual Whales API access, any OpenAI-compatible LLM
@@ -125,6 +130,10 @@ cp .env.example .env              # then fill in:
 ./.venv/bin/python -m swarm.rejections backfill  # rebuild from scan transcripts
 ./.venv/bin/python -m swarm.rejections analyze   # grouped by ticker x week, strike-aware wins
 
+# Side-by-side skew audits: stored specs re-gated at strike-anchored real IV
+# (writes data/backtests/<id>_skewiv.json; originals never touched)
+./.venv/bin/python -m swarm.backtest.real_iv 2026-11-25_MU   # or --all
+
 # Baseline study: mechanical flow rule vs ordinary days, real Polygon quotes
 ./.venv/bin/python -m swarm.study run --tickers SPY,QQQ,NVDA,TSLA,MU \
     --start 2025-11-01 --end 2026-11-25          # → data/study/baseline.{json,md}
@@ -135,12 +144,20 @@ cp .env.example .env              # then fill in:
 
 ## Gate math (v1)
 
-- Entry IV ≈ 1.15 × trailing 20-day realized vol (`realized_vol_20`) — the
-  submitted default; **opt-in (Phase 16):** an `iv_lookup`
-  (`swarm/backtest.real_iv`, Massive's real EOD ATM IV) can be threaded
-  through `run_gate`/`gate_spec`, falling back per-entry to the proxy and
-  writing side-by-side audits (`<trade_id>_realiv.json`) that never
-  overwrite the originals
+- Entry IV = Massive's real EOD IV for the traded strike (**Phase 19
+  default**): each entry resolves through a 3-rung ladder —
+  `strike_real` (nearest analytics row to the short strike, within
+  2 strike-grid steps) → `atm_real` (the day's ATM row, Phase 16's
+  anchor) → the legacy proxy `1.15 × trailing 20-day realized vol`.
+  Every report tallies its own coverage (`iv_source`) and warns when
+  >20% of priced entries fell back past the traded strike;
+  `GATE_REAL_IV=0` restores the proxy default byte-identically. The
+  fill engine prices through the same ladder (`fill_approved` wires
+  `entry_iv_for`; order records carry `iv_source`). IV is still flat
+  per entry — no term structure through the hold, no smile beyond the
+  anchored row. Side-by-side audits: Phase 16 ATM-only
+  (`<trade_id>_realiv.json`), Phase 19 strike-anchored
+  (`<trade_id>_skewiv.json`).
 - Price legs vectorized Black–Scholes; strikes from spot geometry with
   **risk-budget width** (Phase 7): spread width =
   `min(5%/4% of spot, floor(max_risk_usd × 0.8 / 100))` pts, minimum 1 pt
@@ -152,18 +169,32 @@ cp .env.example .env              # then fill in:
   expiry — the credit stop fires only if the spread reaches full width
   (total-loss territory), so positions are effectively held to expiry; a
   2×-premium stop is a documented next step, not current behavior.
-- Approve only above `n ≥ 30`, `win_rate ≥ 0.30`, `mean_R ≥ 0.05`;
-  hard-reject `net ≤ max(0.25 pt, 10% of width)` or `risk ≤ 0`
+- Approve only on the **traded holding period** (Phase 18): the 7d profile
+  must clear `n ≥ 30, win_rate ≥ 0.30, mean_R ≥ 0.05` — the 30d profile
+  stays in the report as a diagnostic and approves nothing (the
+  mentor-flagged either-leg flaw, fixed). Hard-reject
+  `net ≤ max(0.25 pt, 10% of width)` or `risk ≤ 0`
 
 ## Limitations (honest)
 
 - UW Basic tier: no SMA/RSI endpoints — computed locally; ~80–110 UW calls/scan
   budget (8 candidates × dossier+skeptic verification + stage A; funnel widened
   in Phase 6.1). The Massive analytics calls (walls/IV/OI) are cached, so
-  repeat scans cost nothing extra.
-- IV model ignores vol risk premium/skew; directional, not tradable-grade —
-  **quantified at the live entries: the proxy ran 56–85 IV points hot vs the
-  real listed IV** (see `data/study/listed_marks.json`).
+  repeat scans cost nothing extra — but every gate run now also pulls the
+  real-IV history per ticker (batched per expiry, cached/resumable; first run
+  after a close-cache refresh is the heavy one).
+- Entry IV is real and strike-anchored (Phase 19) but **flat through the
+  hold** — no term structure, no smile beyond the anchored row, no bid/ask
+  spread, theta is only the Black–Scholes time term, and early exercise is
+  unmodeled. The old proxy's error is quantified: it ran 56–85 IV points
+  hot vs the real listed IV at the live entries
+  (`data/study/listed_marks.json`). The 7-day verdict at real IV is
+  anchor-dependent, now measured both ways: at the Phase 16 ATM anchor
+  both live profiles slipped under the 0.05 mean_R bar (0.047 / 0.040,
+  `_realiv.json`); at the Phase 19 strike anchor (the shipped default)
+  the put skew restores the premium and both clear again (0.126 / 0.061,
+  `_skewiv.json`) — with SMTC's audit warning that only 8/483 entries
+  found a strike row (effectively ATM-basis).
 - Entry triggers are advisory; fills happen at latest close
 - No bid/ask spread, theta decay, or early-exercise modeling in the backtest
 - IB adapter is **built but not yet verified** (ib_insync bridge,
@@ -177,8 +208,12 @@ cp .env.example .env              # then fill in:
 
 ## Roadmap (v2)
 
-- Real EOD IV in the gate, replacing the 1.15× realized-vol proxy — Massive's
-  historical Greeks & IV endpoint, entitlement verified 2026-12-02
+- ~~Real EOD IV in the gate, replacing the 1.15× realized-vol proxy~~ —
+  **shipped (Phase 19):** strike-anchored real EOD IV is the default for
+  the gate AND the fill engine through a 3-rung ladder
+  (`GATE_REAL_IV=0` reverts to the proxy; the Phase 16 ATM-only audits
+  remain as before/after evidence). The gate's 7d/30d either-leg flaw is
+  also fixed (Phase 18): approval requires the traded 7-day profile.
 - A real 2×-premium stop (current exits are effectively hold-to-expiry)
 - Massive's exposure analytics and historical OI as study signal features
   (verified on the Advanced tier); a volume/OI flow rule the current baseline
@@ -202,4 +237,5 @@ cp .env.example .env              # then fill in:
 | `data/orders/` | paper fill records |
 | `data/pnl/summary.json` | realized P&L, win rate, mean R |
 | `data/backtests/cache/` | 5y close series per ticker |
+| `data/backtests/*.json` | gate audits: originals + Phase 16 `_realiv` (ATM-only) + Phase 19 `_skewiv` (strike-anchored) side-by-sides |
 | `reports/raw/` | agent transcripts per stage |

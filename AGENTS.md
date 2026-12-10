@@ -13,7 +13,7 @@ in this order before doing anything non-trivial:
 ## Hard rules (do not re-derive these)
 
 - **Test framework is unittest** (pytest is not installed):
-  `./.venv/bin/python -m unittest discover -s tests` — 148 tests, all green.
+  `./.venv/bin/python -m unittest discover -s tests` — 168 tests, all green.
 - **Tests must not import `swarm.crew`** — it spawns the UW MCP server at
   import time. Spec-store and rejection logic live in import-light modules
   (`specstore.py`, `rejections.py`) for exactly this reason.
@@ -35,12 +35,26 @@ in this order before doing anything non-trivial:
   position (same entry date/price/strikes); two of its specs are from
   back-dated scans excluded by the PIT policy — bookkeeping duplicates,
   never counted in performance claims.
-- **The 1.15× realized-vol proxy IV is the gate's default** — real EOD IV
-  is opt-in (Phase 16, side-by-side `_realiv` audits); do not swap the
-  default without re-litigating every number.
-- **The gate passes on either the 7d or 30d profile while the book trades
-  the 7-day hold** — a named design flaw (mentor-flagged, deliberately
-  unfixed through submission).
+- **Real strike-anchored EOD IV is the gate's AND the fills' default
+  (Phase 19)** — a 3-rung ladder (strike_real → atm_real → the 1.15×
+  realized-vol proxy), every report tallying its own coverage
+  (`iv_source`) and warning when >20% of entries fall back past the
+  traded strike. `GATE_REAL_IV=0` is the byte-identical proxy escape
+  hatch. Do not re-litigate the ladder without new side-by-side audits
+  (`_realiv.json` = Phase 16 ATM-only, `_skewiv.json` = Phase 19
+  strike-anchored; originals immutable).
+- **The gate approves on the TRADED 7d profile only (Phase 18)** — the
+  30d profile is a diagnostic. Empirical re-litigation (the `_skewiv`
+  audits, Phase 19): under the shipped strike-anchored real-IV default
+  both live specs STILL PASS 7d (MU mean_R 0.126, SMTC 0.061 — the put
+  skew at the traded strike restores the premium the ATM anchor
+  understated; the "would have refused both" claim held only under the
+  Phase 16 ATM anchor: 0.047 / 0.040). The binding rule that would
+  have refused both live ideas remains the chair confidence floor
+  (4.0 / 4.5 < 6.0) — the report's conclusion keeps that basis.
+  SMTC's skewiv audit carries a `coverage_warning` (8/483
+  strike_real — effectively ATM-basis): read it as mixed-basis, never
+  as silently strike-anchored.
 - **The IB bridge is construction-verified, transmit-gated** (≥30 closed
   trades + `IB_TRANSMIT=1`, currently 0/30). Never transmit without both.
 - If a GitHub-Actions sandbox is ever built: it must be the **single
@@ -54,7 +68,9 @@ in this order before doing anything non-trivial:
 - `.env` (gitignored, never committed) holds: `UW_API_KEY`,
   `SWARM_MODEL`, `OPENCODE_API_KEY`/`OPENCODE_BASE_URL`,
   `POLYGON_API_KEY` (Advanced options tier — analytics endpoints,
-  holiday calendar, study quotes). See `.env.example`.
+  holiday calendar, study quotes, and — Phase 19 default — the gate's
+  and the fills' real EOD IV). See `.env.example`. `GATE_REAL_IV=0`
+  (optional) reverts gate and fills to the 1.15× realized-vol proxy.
 - **IB gateway (optional):** TWS/Gateway paper account, port 7496,
   DU-prefixed account (the bridge refuses non-paper accounts in code).
   The paper account's what-if margin engine returns no usable figure
@@ -68,11 +84,12 @@ in this order before doing anything non-trivial:
 ## Commands
 
 ```bash
-./.venv/bin/python -m unittest discover -s tests   # the suite (148)
+./.venv/bin/python -m unittest discover -s tests   # the suite (168)
 ./.venv/bin/python -m swarm.main                   # connectivity smoke
 ./.venv/bin/python -m swarm.daily [date]           # scan -> fill -> mark
 ./.venv/bin/python -m swarm.paper mark             # mark the book
-./.venv/bin/python -m swarm.study reprice          # listed-view refresh
-./.venv/bin/python -m swarm.rejections analyze     # grouped kill analysis
+./.venv/bin/python -m swarm.study reprice         # listed-view refresh
+./.venv/bin/python -m swarm.rejections analyze    # grouped kill analysis
+./.venv/bin/python -m swarm.backtest.real_iv --all  # Phase 19 skew audits
 ./.venv/bin/python -m swarm.execute.ib_adapter status   # the transmit gate
 ```

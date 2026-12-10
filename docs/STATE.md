@@ -8,8 +8,11 @@ how it behaves. Any refactor must update it in the same change._
 **Status:** both mentor review rounds are fully addressed (Phases 11–17);
 the paper book is CLOSED — 2 trades, 2 expiry winners (position-once
 +$392.82 on $407.16, ~+0.97 R; book-level +$780.78 with the backdated
-duplicates noted). Test suite 148/148 green. Repo pushed through
-`5256399`. Submission deadline: **Dec 17–18, 2026.**
+duplicates noted). Test suite 168/168 green. Repo pushed through
+`5256399` — **Phases 18–19 (Dec 9, user-directed, roadmap items pulled
+forward): the gate now approves on the traded 7d profile only, and real
+strike-anchored EOD IV is the gate+fill default; implemented and tested
+but NOT yet committed.** Submission deadline: **Dec 17–18, 2026.**
 
 **Remaining calendar (nothing else needs building):**
 
@@ -50,13 +53,16 @@ must not be lost" section is binding.
 | 15 | Baseline per-ticker edge persistence (analysis becomes a committed artifact) | `72113ab` | done |
 | 16 | Real EOD IV as an opt-in gate mode; side-by-side audits for the live specs (proxy default unchanged) | `923a474` | done |
 | 17 | Mentor round 2: IB combo-direction fix (debit-mirror legs + SELL order — the 201 was our construction bug, not account policy); what-if retry ACCEPTED Dec 8 (construction verified; margin preview unavailable account-wide, sentinel documented) | `3d001cd` | done |
+| 18 | Gate approves on the TRADED 7d profile only (mentor-flagged either-leg flaw closed); the 30d profile becomes a diagnostic; re-litigation under the proxy: both live specs still pass 7d (0.133 / 0.059) | *(uncommitted)* | done |
+| 19 | Real strike-anchored EOD IV as gate AND fill default: 3-rung ladder (`strike_real` → `atm_real` → `proxy_fallback`), ±2-grid-step anchor tolerance (study's `strike_step`), strikes picked before the IV lookup, 3-key `iv_source` + `coverage_warning` >20%, `GATE_REAL_IV=0` proxy escape hatch, executor threading (`OrderRecord.iv_source`, `fill_approved` wires `entry_iv_for`), audit CLI `python -m swarm.backtest.real_iv <id>\|--all` → `<id>_skewiv.json`. Skew audits (Dec 9): at the strike anchor both live specs pass 7d again — MU 0.126 / SMTC 0.061 (vs 0.047 / 0.040 at the Phase 16 ATM anchor) — the 7d verdict at real IV is anchor-dependent and stated with audit numbers, not argued; SMTC carries `coverage_warning` (8/483 strike_real, effectively ATM-basis) | *(uncommitted)* | done |
 
-Test suite: `./.venv/bin/python -m unittest discover -s tests` — **148 tests, all green**
-(19 pre-existing learn/paper + 20 specstore + 15 gate Phase 7/8 + 14 rejections +
-10 uw_tools + 8 massive_tools + 33 study + 8 market_calendar + 8 ib_adapter +
-13 real_iv Phase 16 — a NEW test file; no existing test was modified, which is
-itself the regression pin on the proxy default, with `test_paper.py` updated to
-the Phase 7 fill semantics).
+Test suite: `./.venv/bin/python -m unittest discover -s tests` — **168 tests, all green**
+(25 learn/paper [19 + 6 Phase 19 resolver pins] + 20 specstore + 18 gate
+[15 + 3 Phase 18 hold-period pins] + 14 rejections + 10 uw_tools + 8
+massive_tools + 33 study + 8 market_calendar + 8 ib_adapter + 24 real_iv
+[Phases 16→19: the Phase 16 2-key `iv_source` pins were superseded by the
+3-rung ladder, like test_paper.py moved in Phase 7; every other
+pre-existing test is unmodified]).
 
 ## Module map (as of Phase 6)
 
@@ -105,11 +111,19 @@ the Phase 7 fill semantics).
   `specstore.SPEC_FILE` (same absolute path; `daily.py` reads `crew.SPEC_FILE`);
   scan-only CLI `main(argv)` accepts an optional `YYYY-MM-DD` date
   (`python -m swarm.crew [date]`) and prints `total_specs` (accumulated count).
+  **Phase 19 note:** the `gate_spec(sp, uw)` call now defaults to real
+  strike-anchored IV (env flag) — a scan that produces specs spends the
+  batched, cached Massive analytics pulls per ticker; heavy only on the
+  first run after a close-cache refresh, free afterwards.
 - `swarm/paper.py` — CLI (`execute`, `mark`). **Phase 5 change:** the fill loop
   was extracted into `fill_approved(specs, uw) -> (filled_ids, skipped_entries)`
   which validates each approved spec via `TradeSpec.model_validate`, stamps
   `sp["status"] = "executed"` on success, and catches per-spec failures so one
   bad fill cannot abort the rest. `cmd_execute` is now a thin wrapper.
+  **Phase 19:** `fill_approved(specs, uw, iv_resolver=None)` wires
+  `real_iv.entry_iv_for` when no resolver is given and the mode is active
+  (`GATE_REAL_IV != "0"`, the default) — fills price at the gate's own IV
+  basis; mode off keeps the legacy proxy fills byte-identically.
   Note: `paper.SPEC_FILE` is cwd-relative (`data/specs/trade_specs.json`),
   identical to `crew.SPEC_FILE` when run from the repo root.
 - `swarm/daily.py` — `run_day(day)` = `run_scan` → read
@@ -128,6 +142,14 @@ the Phase 7 fill semantics).
   budget-capped geometry as the gate's simulation — and the degenerate-net
   floor is the gate's width-scaled default (no local override), so a
   gate-approved structure always funds inside the spec's cap.
+  **Phase 19:** `execute_paper(spec, uw, dte=7, iv_resolver=None)` —
+  with a resolver, the fill prices at Massive's real EOD IV through the
+  gate's own ladder (one cached call; a miss prices the proxy and says
+  so); without one the legacy proxy fill is byte-identical.
+  `OrderRecord` gains `iv_source` (null = legacy proxy basis — the four
+  closed records stay null and proxy-priced, noted not rewritten);
+  `entry_iv` always stores the resolved level; the tracker keeps marking
+  at the stored `entry_iv`, unchanged.
 - `swarm/execute/tracker.py` — `mark_all(uw)` re-marks open records using the
   gate's close logic, closes on stop/expiry, writes `data/pnl/summary.json`
   with keys `tracked, open, closed, realized_pnl_usd, open_committed_risk_usd,
@@ -151,10 +173,20 @@ the Phase 7 fill semantics).
   order glob) and `mark_all` tolerates foreign files — regression-tested.
   CLI:
   `python -m swarm.execute.ib_adapter status | dry-run <id> | orders`.
-- `swarm/backtest/gate.py` — `gate_spec`: approve only above
-  `n ≥ 30, win_rate ≥ 0.30, mean_R ≥ 0.05`; hard-reject
-  `net ≤ max(0.25 pt, 10% of width)` or `risk ≤ 0`. Entry IV ≈ 1.15×
-  trailing 20-day realized vol. **Exits (mentor-corrected, Phase 11):**
+- `swarm/backtest/gate.py` — `gate_spec`: **Phase 18 — approval requires
+  the TRADED 7d profile** (`gate_pass == 7d_pass`: `n ≥ 30, win_rate ≥
+  0.30, mean_R ≥ 0.05`); the 30d profile stays in the report as a
+  diagnostic and approves nothing. Hard-reject `net ≤ max(0.25 pt, 10%
+  of width)` or `risk ≤ 0`. **Phase 19 — real strike-anchored EOD IV is
+  the DEFAULT:** `run_gate` builds the `real_iv` lookup itself when none
+  is passed and `GATE_REAL_IV != "0"` (contract_type follows the
+  strategy's direction), `simulate_archetype` picks strikes BEFORE the
+  IV lookup so the anchor is the traded short strike (the long strike
+  for longs), and reports carry the 3-key `iv_source` tally plus a
+  `coverage_warning` when >20% of priced entries fall back past the
+  strike. Without a lookup (escape hatch) the report has NO `iv_source`
+  key: byte-identical to the pre-Phase-19 proxy default. **Exits
+  (mentor-corrected, Phase 11):**
   credits are effectively held to expiry — the stop fires only when
   the spread reaches full width (total-loss territory); the earlier
   "2× premium stop" wording was wrong about the code, and a real 2×
@@ -176,23 +208,33 @@ the Phase 7 fill semantics).
   ONLY when a lookup is given (no lookup → no key, byte-identical
   default), and `gate_spec(..., audit_suffix=...)` writes side-by-side
   audits (`<trade_id>_realiv.json`) without overwriting the originals.
-- `swarm/backtest/real_iv.py` — **new (Phase 16).** Real EOD IV as an
-  OPT-IN gate mode: `build_iv_map(ticker, days, dte_list, contract_type)`
-  pulls Massive's historical Greeks & IV endpoint (`/options/v1/analytics`)
-  ONCE PER DISTINCT expiry (`next_expiry(day, dte)` across the days —
-  batched, never per-day; every response cached through the shared study
-  client) and reduces each response to the per-date ATM row's
-  `implied_volatility`, keyed `(iso_day, iso_expiry)`;
-  `iv_lookup_for(...)` wraps the map into the `iv_lookup(day, dte) ->
-  float | None` callable the gate consumes. Days with no rows
-  (pre-2022-09 coverage, thin expiries, and long-listed monthlies whose
-  single-expiry response hits Massive's 50k-row cap — e.g. the 2026-12-18
-  monthly, truncated past 2026-09-02) simply return None — the gate
-  falls back per-entry to the realized-vol proxy and counts it in
-  `iv_source`. Demo artifacts: the side-by-side live audits
-  `data/backtests/2026-11-25_{MU,SMTC}_realiv.json` (written via
-  `gate_spec(..., iv_lookup=..., audit_suffix="_realiv")`; the original
-  audits are untouched and approved records immutable).
+- `swarm/backtest/real_iv.py` — **new (Phase 16), REWORKED (Phase 19) into
+  the pricing basis of record.** `mode_active()`: `GATE_REAL_IV=0` is the
+  byte-identical proxy escape hatch; anything else (incl. unset) keeps
+  real IV on. `build_iv_map(ticker, days, dte_list, contract_type)` pulls
+  Massive's historical Greeks & IV endpoint (`/options/v1/analytics`) ONCE
+  PER DISTINCT expiry (`next_expiry(day, dte)` across the days — batched,
+  never per-day; every response cached through the shared study client)
+  and reduces each date to `{"atm": iv, "strikes": {strike: iv}}` — the
+  ATM row (over ALL usable rows) plus every usable row inside the
+  `[0.90, 1.10] × underlying` band the traded geometry lives in.
+  `resolve_ladder(entry, ticker, strike)` is the pure 3-rung reducer:
+  nearest band row within `ANCHOR_GRID_STEPS=2` grid steps (grid from the
+  study's `contracts.strike_step`) → `strike_real`; else the ATM row →
+  `atm_real`; no data → None (the gate/fill prices the proxy and records
+  `proxy_fallback`). `iv_lookup_for(...)` wraps the map into the gate's
+  strike-aware `lookup(day, dte, strike)`; `entry_iv_for(...)` is the
+  fill engine's single-entry resolver (one cached call per fill, the same
+  ladder). Days with no rows (pre-2022-09 coverage, thin expiries, and
+  long-listed monthlies whose single-expiry response hits Massive's 50k
+  -row cap — e.g. the 2026-12-18 monthly, truncated past 2026-09-02)
+  fall back per-entry, tallied in `iv_source`, warned past 20%
+  (`coverage_warning`) — never silently. Audit CLI: `python -m
+  swarm.backtest.real_iv <id>|--all` re-gates stored specs with an
+  explicit strike-aware lookup and writes `<id>_skewiv.json` side-by-side
+  (spec store untouched). Evidence: `2026-11-25_{MU,SMTC}_realiv.json`
+  (Phase 16 ATM-only) and `2026-11-25_{MU,SMTC}_skewiv.json` (Phase 19
+  strike-anchored); originals and approved records immutable.
 - `swarm/prompts/` — `chair.md`, `regime_analyst.md`, `flow_scout.md`,
   `dossier_analyst.md`, `skeptic.md` loaded via `prompts.load(name)`
   (`resources.files("swarm.prompts")`).
@@ -268,13 +310,14 @@ the Phase 7 fill semantics).
 | Path | Contents |
 |---|---|
 | `data/specs/trade_specs.json` | accumulated gated ideas, upserted by `trade_id` (`backtest_gate`: `approved` / `pending_backtest` / reject, plus `status`); scans never overwrite history |
-| `data/orders/*.json` | paper fill records |
+| `data/orders/*.json` | paper fill records (Phase 19: `iv_source` names the pricing basis — strike_real / atm_real / proxy_fallback; null = legacy proxy fill) |
 | `data/rejections/rejections.json` | every killed candidate: stage, score, reason, forward 7d outcome |
 | `data/study/baseline.{json,md}` | flow-days vs ordinary-days baseline (Polygon real quotes) |
 | `data/study/baseline_4y.{json,md}` | merged multi-ticker baseline (all raw dumps pooled) incl. the per-ticker edge block `per_ticker` |
 | `data/study/cache/` | cached Polygon responses (resumable pulls) |
 | `data/pnl/summary.json` | tracker summary (learning-loop input) |
 | `data/backtests/cache/` | 5y close series per ticker |
+| `data/backtests/*.json` | gate audits: originals + Phase 16 `_realiv` (ATM-only) + Phase 19 `_skewiv` (strike-anchored) side-by-sides |
 | `reports/raw/` | per-stage agent transcripts |
 
 ## Known open items
@@ -292,6 +335,9 @@ the Phase 7 fill semantics).
 
 ## Next planned work (do not start before documenting)
 
-- First real `swarm.daily` run (costs LLM + UW calls; run on a weekday).
+- First real `swarm.daily` run under the Phase 19 default (costs LLM + UW +
+  the batched Massive IV pulls; run on a weekday — analytics responses
+  cache, so repeat scans are cheap).
 - IB adapter activation policy after ≥ 30 closed trades.
-- README roadmap remainder: UW per-ticker IV, executable entry triggers.
+- README roadmap remainder: a real 2×-premium stop, executable entry
+  triggers, the volume/OI flow rule.

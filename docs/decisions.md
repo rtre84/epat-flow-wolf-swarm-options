@@ -94,7 +94,12 @@ re-derive behavior.
 
 ## Gate (deterministic)
 
-- Approve above `n ≥ 30, win_rate ≥ 0.30, mean_R ≥ 0.05`; hard-reject
+- **Phase 18 — approval requires the TRADED holding period.** The 7d
+  profile must clear `n ≥ 30, win_rate ≥ 0.30, mean_R ≥ 0.05`; the 30d
+  profile stays in the report as a diagnostic and approves nothing
+  (`gate_pass == 7d_pass`). This closes the mentor-flagged either-leg
+  flaw: the paper book exits after `dte` trading bars (default 7), so
+  the gate now tests the period actually traded. Hard-reject
   `net ≤ max(0.25 pt, 10% of spread width)` (Phase 7 width-scaled floor;
   replaces the flat 1.0-pt floor, which auto-rejected every budget-capped
   narrow spread) or `risk ≤ 0`. Thresholds chosen so a losing archetype can
@@ -109,13 +114,28 @@ re-derive behavior.
   latest close (the mentor's "increase the budget and check" sensitivity).
   Long (single-leg) strategies are unchanged: their premium risk is capped
   by the executor's `max_risk_usd` check.
-- Entry IV ≈ 1.15× trailing 20-day realized vol (UW Basic tier has no IV
-  endpoints); documented as a v2 upgrade, not a bug.
-- **Real EOD IV is an OPT-IN gate mode (Phase 16): the 1.15× realized-vol
-  proxy remains the default through submission; real-IV audits are written
-  side-by-side (`<trade_id>_realiv.json`) and never overwrite the
-  originals; per-entry fallback to the proxy when a day has no greeks row
-  (pre-2022-09 coverage), counted in `iv_source`.**
+- **Phase 19 — real strike-anchored EOD IV is the DEFAULT for gate and
+  fills.** Every entry prices through a 3-rung ladder: `strike_real`
+  (nearest analytics row to the traded anchor strike — the short strike,
+  the long strike for longs — within `ANCHOR_GRID_STEPS=2` strike-grid
+  steps, the grid from the study's `contracts.strike_step` so gate and
+  study agree on the listed chain's granularity) → `atm_real` (the day's
+  ATM row, Phase 16's anchor) → the legacy proxy
+  `1.15 × trailing 20-day realized vol`. Reports carry a 3-key
+  `iv_source` tally and a `coverage_warning` when more than 20% of
+  priced entries fell back past the traded strike — a report states its
+  own basis, never silently reverts. `GATE_REAL_IV=0` is the proxy
+  escape hatch: byte-identical pre-Phase-19 behavior, no `iv_source`
+  key. Map pulls stay batched per expiry (Phase 16) and cached; the map
+  keeps the ATM row plus every usable row in the
+  `[0.90, 1.10] × underlying` band — the traded geometry never leaves
+  it, and banding bounds memory across a 5y sweep. Audit trail: Phase 16
+  `_realiv.json` (ATM-only) and Phase 19 `_skewiv.json`
+  (strike-anchored) side-by-sides, originals never touched; the audit
+  CLI is `python -m swarm.backtest.real_iv <id>|--all`. Kept honest:
+  IV is still flat per entry — the level is now the traded strike's,
+  but term structure through the hold and smile beyond the row remain
+  unmodeled.
 
 ## Learning loop (`swarm/learn.py`)
 
@@ -136,6 +156,21 @@ Constants: `WIN_RATE_FLOOR = 0.30`, `MEAN_R_FLOOR = 0.05`,
 
 - Defined-risk only, 6 archetypes, ≤ $300 max risk, cash-settled
   Black–Scholes simulation of the gate; fills at latest close.
+- **Phase 19 — fills price at the gate's IV basis.** With the real-IV
+  mode on (the default), `fill_approved` wires `real_iv.entry_iv_for`:
+  one cached Massive call per fill, reduced through the SAME 3-rung
+  ladder the gate backtested — a paper fill never prices at a basis the
+  gate refused to test. Order records carry `iv_source`
+  (`strike_real` / `atm_real` / `proxy_fallback`); a resolver miss
+  prices the proxy and the record says so. Mode off
+  (`GATE_REAL_IV=0`), or a pre-Phase-19 record: `iv_source` is null —
+  the record self-describes its basis. The four closed records stay
+  proxy-priced (they predate the rule — noted, not rewritten, the same
+  convention as the confidence floor); the tracker still marks at each
+  record's stored `entry_iv`, unchanged. Cutover note: the closed book
+  is proxy-basis, future fills are real-basis — `data/pnl/summary.json`
+  aggregates a mixed-basis book from here on, a documented convention
+  like position-once.
 - **Expiry is `dte` TRADING BARS from entry, not calendar days** (Phase 11,
   mentor-corrected): the Nov-25 entries close **Mon Dec 7** (Thanksgiving
   shifts the bar count), while the chair's listed-structure view uses the

@@ -33,6 +33,15 @@ fully dated. The current-only residue is three legs: `get_market_state`,
 gex/max-pain/chain tools remain available only as current-state
 cross-checks.
 
+**Phase 19 addition (gate/fill pricing IV):** the gate's and the paper
+fills' real EOD IV (`swarm/backtest/real_iv.py`) reads the SAME dated
+analytics endpoint, reduced per (day, expiry) to the traded strike's row
+— as-of by construction, no new current-only leg. Coverage limits
+(pre-2022-09 rows, thin expiries, the 50k-row cap on long-listed
+monthlies) are per-entry proxy fallbacks, never silent: each report
+tallies its own `iv_source` and warns past 20% fallback
+(`coverage_warning`).
+
 ## How as-of calling is enforced
 
 - Every agent's task description carries the point-in-time discipline

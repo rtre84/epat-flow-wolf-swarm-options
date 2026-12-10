@@ -1,0 +1,60 @@
+{
+  "ticker": "SMTC",
+  "strategy": "bull_put_spread",
+  "profiles": {
+    "7d": {
+      "dte": 7,
+      "n": 198,
+      "win_rate": 0.732,
+      "mean_r": 0.061,
+      "median_r": 0.292,
+      "max_r": 0.755,
+      "min_r": -1.0
+    },
+    "30d": {
+      "dte": 30,
+      "n": 241,
+      "win_rate": 0.622,
+      "mean_r": 0.066,
+      "median_r": 0.523,
+      "max_r": 1.056,
+      "min_r": -1.0
+    },
+    "7d_recent": {
+      "dte": 7,
+      "n": 22,
+      "win_rate": 0.636,
+      "mean_r": 0.011,
+      "median_r": 0.446,
+      "max_r": 0.74,
+      "min_r": -1.0
+    },
+    "30d_recent": {
+      "dte": 30,
+      "n": 22,
+      "win_rate": 0.545,
+      "mean_r": -0.039,
+      "median_r": 0.088,
+      "max_r": 1.037,
+      "min_r": -1.0
+    }
+  },
+  "7d_pass": true,
+  "30d_pass": true,
+  "gate_pass": true,
+  "7d_recent_pass": true,
+  "30d_recent_pass": false,
+  "iv_source": {
+    "strike_real": 8,
+    "atm_real": 421,
+    "proxy_fallback": 54
+  },
+  "coverage_warning": "98% of priced entries fell back past the traded strike (atm_real + proxy_fallback) \u2014 mixed-basis gate numbers; see iv_source",
+  "risk_budget": {
+    "cap_usd": 300,
+    "width_rule": "min(geometric, floor(cap*0.8/100)) pts, min 1 pt",
+    "legacy_geometry_width_risk_usd": 520.2,
+    "legacy_note": "width-only upper bound at the latest close; the budget the old fixed-% geometry would have required"
+  },
+  "trade_id": "2026-11-25_SMTC"
+}

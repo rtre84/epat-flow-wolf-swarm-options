@@ -1,7 +1,9 @@
 """Gate unit tests with synthetic price series — no network."""
 import math
+import os
 import unittest
 from datetime import date, timedelta
+from unittest import mock
 
 from swarm.backtest.gate import (
     CloseSeries,
@@ -11,6 +13,7 @@ from swarm.backtest.gate import (
     bs_price,
     evaluate,
     metrics_for_direction,
+    run_gate,
     simulate_archetype,
 )
 
@@ -123,6 +126,56 @@ class RiskBudgetStrikeTests(unittest.TestCase):
             rs = simulate_archetype(s, strat, 7, max_risk_usd=300.0)
             self.assertTrue(rs, strat)
             self.assertTrue(all(r >= -1.5 and math.isfinite(r) for r in rs), strat)
+
+
+class HoldingPeriodGateTests(unittest.TestCase):
+    """Phase 18: the gate approves on the TRADED holding period only —
+    gate_pass == 7d_pass (the book exits after dte=7 trading bars); the
+    30d profile stays in the report as a diagnostic and approves
+    nothing. The mentor-flagged either-leg flaw is closed."""
+
+    def _gate(self, eval_results=None):
+        s = _series()
+        with mock.patch.dict(os.environ, {"GATE_REAL_IV": "0"}), \
+                mock.patch("swarm.backtest.gate.UWMCPClient"), \
+                mock.patch.object(CloseSeries, "from_uw", return_value=s):
+            if not eval_results:
+                return run_gate("MU", "bull_put_spread")
+
+            def fake_eval(series, strategy, dte, max_risk_usd=None,
+                          iv_lookup=None, iv_counts=None):
+                return dict(eval_results[dte])
+
+            with mock.patch("swarm.backtest.gate.evaluate",
+                            side_effect=fake_eval):
+                return run_gate("MU", "bull_put_spread")
+
+    def test_gate_pass_equals_7d_pass(self):
+        rep = self._gate()
+        self.assertEqual(rep["gate_pass"], rep["7d_pass"])
+        # the 30d profile survives as a diagnostic, never as approval
+        self.assertIn("30d_pass", rep)
+        self.assertIn("30d", rep["profiles"])
+
+    def test_30d_pass_alone_cannot_approve(self):
+        passing = {"dte": 30, "n": 40, "win_rate": 0.5, "mean_r": 0.2,
+                   "median_r": 0.3, "max_r": 1.0, "min_r": -1.0}
+        failing = {"dte": 7, "n": 40, "win_rate": 0.2, "mean_r": 0.01,
+                   "median_r": 0.1, "max_r": 0.8, "min_r": -1.0}
+        rep = self._gate({7: failing, 30: passing})
+        self.assertTrue(rep["30d_pass"])
+        self.assertFalse(rep["7d_pass"])
+        self.assertFalse(rep["gate_pass"])   # the traded period decides
+
+    def test_7d_pass_alone_approves(self):
+        passing = {"dte": 7, "n": 40, "win_rate": 0.5, "mean_r": 0.2,
+                   "median_r": 0.3, "max_r": 1.0, "min_r": -1.0}
+        failing = {"dte": 30, "n": 40, "win_rate": 0.2, "mean_r": 0.01,
+                   "median_r": 0.1, "max_r": 0.8, "min_r": -1.0}
+        rep = self._gate({7: passing, 30: failing})
+        self.assertTrue(rep["7d_pass"])
+        self.assertFalse(rep["30d_pass"])
+        self.assertTrue(rep["gate_pass"])
 
 
 class CacheRefreshTests(unittest.TestCase):

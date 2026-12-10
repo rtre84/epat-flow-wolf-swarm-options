@@ -37,13 +37,25 @@ def save_specs(specs: list[dict]) -> None:
     SPEC_FILE.write_text(json.dumps(specs, indent=2))
 
 
-def fill_approved(specs: list[dict], uw: UWMCPClient) -> tuple[list[str], list[dict]]:
+def fill_approved(specs: list[dict], uw: UWMCPClient,
+                  iv_resolver=None) -> tuple[list[str], list[dict]]:
     """Fill every approved, not-yet-executed spec in-place (stamps status).
 
     Returns (filled trade_ids, skipped entries with the failure reason).
     Per-spec failures never abort the remaining fills.
+
+    Phase 19: when no resolver is given and the real-IV mode is active
+    (GATE_REAL_IV != "0", the default), fills price at Massive's real
+    EOD IV through the gate's own ladder — one cached analytics call per
+    fill, the same basis the gate backtested; a miss prices the proxy
+    and the order records proxy_fallback. Mode off keeps the legacy
+    proxy fills byte-identically (iv_source stays null).
     """
     from swarm.models import TradeSpec
+    if iv_resolver is None:
+        from swarm.backtest.real_iv import entry_iv_for, mode_active
+        if mode_active():
+            iv_resolver = entry_iv_for
     filled: list[str] = []
     skipped: list[dict] = []
     for sp in specs:
@@ -61,7 +73,7 @@ def fill_approved(specs: list[dict], uw: UWMCPClient) -> tuple[list[str], list[d
             continue
         spec = TradeSpec.model_validate(sp)
         try:
-            rec = execute_paper(spec, uw)
+            rec = execute_paper(spec, uw, iv_resolver=iv_resolver)
             sp["status"] = "executed"
             filled.append(rec.trade_id)
             print(f"[fill] {rec.trade_id} {rec.strategy} qty={rec.qty} "

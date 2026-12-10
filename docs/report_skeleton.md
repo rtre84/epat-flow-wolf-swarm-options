@@ -115,16 +115,30 @@ claim: 2 trades, both expiry winners.**
   reading, not evidence against it (n=2, labeled as such).
 - **The conclusion, stated plainly: under today's rules, neither trade
   would have been taken.** Both ideas carry confidence below the 6.0
-  chair floor (4.0 / 4.5) — enforced at fill time since Phase 11 — and
-  both fail the 7-day profile at real IV (Phase 16). The two winners
-  were taken under rules the project has since tightened; the report
-  presents them as the book's outcome, not as validation of today's
-  pipeline.
-- **Named gate-design flaw (mentor):** the gate passes on EITHER the
-  7-day or 30-day profile while the paper book trades the 7-day hold —
-  it should test the holding period actually traded. Both live
-  approvals rode the 30-day leg; requiring the traded period (with real
-  IV) would have refused both. Listed as a post-submission fix.
+  chair floor (4.0 / 4.5) — enforced in code at fill time since
+  Phase 11 — and that floor is the binding refusal. The real-IV
+  evidence is basis-dependent and now measured three ways: at the
+  Phase 16 ATM anchor both 7-day profiles failed (0.047 / 0.040 <
+  0.05); at the Phase 19 strike-anchored default (the more faithful
+  one — the traded strike's own row, where put skew prices richer)
+  both clear it again (MU 0.126, SMTC 0.061, `_skewiv` audits) — with
+  SMTC's audit carrying a `coverage_warning` (8/483 strike_real,
+  effectively ATM-basis). The honest reading: the gate's 7d verdict at
+  real IV sits within a few hundredths of the 0.05 bar in both
+  directions depending on the anchor — too close to claim either
+  refusal or validation at n=4. The two winners were taken under
+  rules the project has since tightened; the report presents them as
+  the book's outcome, not as validation of today's pipeline.
+- **Named gate-design flaw (mentor): FIXED pre-submission (Phase 18,
+  Dec 9).** The gate used to pass on EITHER the 7-day or 30-day profile
+  while the paper book trades the 7-day hold — it now requires the
+  traded period (`gate_pass == 7d_pass`; the 30d profile is a
+  diagnostic). Both live approvals rode the 30-day leg. Re-litigation
+  under the proxy default alone: both live specs still pass 7d
+  (0.133 / 0.059) — the holding-period fix by itself does not refuse
+  them; whether real IV refuses them depends on the anchor (above),
+  which the report now states with the audit numbers instead of an
+  argument.
 
 ## 4. Baseline Study — no edge detected (mentor-corrected)
 
@@ -211,21 +225,31 @@ records repaired (one fall counted once).
   (SMTC) per spread. Activation still requires ≥ 30 closed paper trades
   (unreached) plus an explicit operator flag. No live orders were ever
   placed.
-- Gate IV is a proxy (1.15× trailing realized vol; no smile/bid-ask/
-  theta/early exercise) — directional-grade, and **now quantified: the
-  proxy ran 56–85 IV points hot vs the real listed IV at the live
-  entries** (MU 153.9% proxy vs 97.5% real; SMTC 189.4% vs 104.2%). Real
-  historical Greeks/IV (entitlement verified 2026-12-02) is the
-  post-submission fix — **and the opt-in mode is already built (Phase 16):
-  side-by-side audits at `data/backtests/2026-11-25_{MU,SMTC}_realiv.json`
-  price the same archetypes at ~88% real EOD IV. The honest finding: both
-  7-day profiles slip under the 0.05 mean_R bar at real IV (MU +0.047,
-  SMTC +0.040; MU 7d-recent −0.057) — the hot proxy was manufacturing
-  part of the weekly edge — while both gate approvals survive on the
-  30-day leg alone.** A stated limit of the real-IV audit (mentor): it
-  uses AT-THE-MONEY vol for a short strike ~4% below spot — the level
-  is now real, but the skew between ATM and the traded strike remains
-  unmodeled. Flat-per-entry IV is still flat, just now the right level.
+- Gate IV is a proxy no longer: **real strike-anchored EOD IV is the
+  gate's and the fill engine's DEFAULT since Phase 19 (Dec 9)** — a
+  3-rung ladder (strike_real → atm_real → the 1.15× realized-vol
+  proxy), every report tallying its own coverage (`iv_source`,
+  `coverage_warning` past 20% fallback); `GATE_REAL_IV=0` reverts
+  byte-identically. The old proxy's error stands quantified: it ran
+  56–85 IV points hot vs the real listed IV at the live entries (MU
+  153.9% proxy vs 97.5% real; SMTC 189.4% vs 104.2%). The 7-day
+  verdict at real IV is now measured at BOTH anchors, and it is
+  anchor-dependent: ATM-anchored (Phase 16 `_realiv` audits) both
+  profiles slip under the 0.05 mean_R bar (MU +0.047, SMTC +0.040;
+  MU 7d-recent −0.057) — the ATM level understates a short strike
+  ~4% OTM; strike-anchored (Phase 19 `_skewiv` audits, the shipped
+  default) the put skew restores the premium and both clear again
+  (MU 0.126, SMTC 0.061). Honest reading: the 7d verdict at real IV
+  sits within a few hundredths of the 0.05 bar in either direction
+  — neither refusal nor validation is claimable at n=4. **Two stated
+  limits of the ladder (mentor):** IV is still flat through the hold
+  and per-entry — no term structure, no smile beyond the anchored row
+  (flat-per-entry IV is still flat, now at the right strike) — and
+  SMTC's anchor coverage is poor (8/483 strike_real; the audit
+  carries its `coverage_warning` and must be read as effectively
+  ATM-basis). The side-by-side audits remain the evidence:
+  `data/backtests/2026-11-25_{MU,SMTC}_realiv.json` (ATM-anchored)
+  and `_skewiv.json` (strike-anchored, Phase 19).
 - The side-by-side real-IV audits exist at
   `data/backtests/2026-11-25_{MU,SMTC}_realiv.json` (opt-in Phase 16
   mode; per-entry proxy fallback counted in each report's `iv_source`)
@@ -242,11 +266,12 @@ records repaired (one fall counted once).
   advisory in v1 (documented limitation).
 - Learning loop: by design it stays passive under 10 closed trades
   ("insufficient data never drives the LLM").
-- Next steps: real historical IV as the gate default (the OPT-IN mode is
-  SHIPPED — Phase 16, side-by-side audits; the default flip is
-  post-submission); 2×-premium stop; point-in-time exposure
-  analytics (GEX/max-pain — endpoint verified); volume/OI flow rule
-  (historical OI — endpoint verified); executable entry triggers; the
+- Next steps: ~~real historical IV as the gate default~~ — SHIPPED
+  pre-submission (Phases 18+19, Dec 9: traded-period approval +
+  strike-anchored real IV as the gate/fill default; `GATE_REAL_IV=0`
+  reverts); 2×-premium stop; point-in-time exposure analytics
+  (GEX/max-pain — endpoint verified); volume/OI flow rule (historical
+  OI — endpoint verified); executable entry triggers; the
   holiday-calendar guard is SHIPPED (Phase 12); IB adapter after 30
   closed trades.
 
@@ -280,8 +305,9 @@ reported marked-to-market, not settled.
 - [x] First `swarm.rejections mark` + `analyze` — DONE: 31 judged /
       20 would-have-won / 64.5%; REMAINING: ~Dec 14 for the Dec 1 and
       Dec 3 kills; update §5 counts and the record total then
-- [ ] Copy the build-history line from `docs/STATE.md` (Phases 1–16,
-      `12909b4`→`923a474`, 148 tests)
+- [ ] Copy the build-history line from `docs/STATE.md` (Phases 1–17
+      committed through `3d001cd`, 148 tests; Phases 18–19 implemented
+      Dec 9 — 168 tests — pending commit at transcription time)
 - [ ] Transcribe into the docx Dec 14–16; keep the three tables intact
 - [ ] Abstract = the headline: a carefully built pipeline, a null
       baseline, and too few live trades to judge

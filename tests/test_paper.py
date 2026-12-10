@@ -3,6 +3,7 @@ a deterministic high-vol random walk so weekly option marks clear the
 degenerate-net filters for every direction."""
 import json
 import math
+import os
 import shutil
 import tempfile
 import unittest
@@ -10,7 +11,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from unittest import mock
 
-from swarm.backtest.gate import CloseSeries
+from swarm.backtest.gate import CloseSeries, IV_BLOAT
 from swarm.execute import paper as paper_mod
 from swarm.execute import tracker as tracker_mod
 from swarm.execute.paper import ORDERS_DIR, execute_paper
@@ -65,8 +66,14 @@ class PaperTests(unittest.TestCase):
         self._patcher = mock.patch.object(CloseSeries, "from_uw", classmethod(
             lambda cls, uw, tk: self.series))
         self._patcher.start()
+        # Phase 19: the real-IV mode is ON by default in production; the
+        # suite pins the legacy proxy path unless a test opts in — a
+        # resolver is only ever built when a test wires a mock itself.
+        self._env = mock.patch.dict(os.environ, {"GATE_REAL_IV": "0"})
+        self._env.start()
 
     def tearDown(self):
+        self._env.stop()
         self._patcher.stop()
         paper_mod.ORDERS_DIR = self._tmp_orders
         tracker_mod.ORDERS_DIR = self._tmp_orders
@@ -131,6 +138,78 @@ class PaperTests(unittest.TestCase):
         rec = execute_paper(spec, fake_uw())
         self.assertLessEqual(rec.qty, paper_mod.MAX_QTY)
         self.assertGreaterEqual(rec.qty, 1)
+
+    # ---- Phase 19: real-IV resolver threading ---------------------------
+
+    def test_resolver_prices_the_fill(self):
+        spec = make_spec(Strategy.BULL_PUT_SPREAD)
+        rec = execute_paper(spec, fake_uw(),
+                            iv_resolver=lambda *a: (0.55, "strike_real"))
+        self.assertEqual(rec.entry_iv, 0.55)
+        self.assertEqual(rec.iv_source, "strike_real")
+
+    def test_resolver_miss_prices_proxy_and_records_fallback(self):
+        spec = make_spec(Strategy.BULL_PUT_SPREAD)
+        rec = execute_paper(spec, fake_uw(), iv_resolver=lambda *a: None)
+        i = len(self.series.closes) - 1
+        self.assertAlmostEqual(
+            rec.entry_iv, round(self.series.realized_vol_20(i) * IV_BLOAT, 4))
+        self.assertEqual(rec.iv_source, "proxy_fallback")
+
+    def test_legacy_fill_leaves_iv_source_null(self):
+        # no resolver (mode off / pre-Phase-19): proxy fill, iv_source null —
+        # the record self-describes its basis as the legacy path
+        spec = make_spec(Strategy.LONG_CALL)
+        rec = execute_paper(spec, fake_uw())
+        self.assertIsNone(rec.iv_source)
+
+    def test_resolver_receives_anchor_and_contract_type(self):
+        seen = []
+
+        def resolver(ticker, day, dte, strike, ct):
+            seen.append((ticker, day, dte, strike, ct))
+            return (0.5, "strike_real")
+
+        i = len(self.series.closes) - 1
+        spot = self.series.closes[i]
+        spec = make_spec(Strategy.BULL_PUT_SPREAD)
+        execute_paper(spec, fake_uw(), iv_resolver=resolver)
+        self.assertEqual(seen[0][0], spec.underlying)
+        self.assertEqual(seen[0][1], self.series.dates[i])
+        self.assertEqual(seen[0][2], 7)
+        self.assertAlmostEqual(seen[0][3], spot * 0.96)   # the traded short strike
+        self.assertEqual(seen[0][4], "put")
+        seen.clear()
+        spec2 = make_spec(Strategy.BEAR_CALL_SPREAD)
+        execute_paper(spec2, fake_uw(), iv_resolver=resolver)
+        self.assertAlmostEqual(seen[0][3], spot * 1.04)    # call credit short strike
+        self.assertEqual(seen[0][4], "call")
+
+    def test_fill_approved_wires_resolver_when_mode_on(self):
+        from swarm.paper import fill_approved
+        spec = make_spec(Strategy.BULL_PUT_SPREAD)
+        as_dict = json.loads(spec.model_dump_json())
+        with mock.patch.dict(os.environ, {"GATE_REAL_IV": "1"}), \
+                mock.patch("swarm.backtest.real_iv.entry_iv_for",
+                           return_value=(0.55, "strike_real")) as entry:
+            filled, skipped = fill_approved([as_dict], fake_uw())
+        self.assertEqual(filled, [spec.trade_id])
+        self.assertTrue(entry.called)
+        order = json.loads(
+            (paper_mod.ORDERS_DIR / f"{spec.trade_id}.json").read_text())
+        self.assertEqual(order["iv_source"], "strike_real")
+        self.assertEqual(order["entry_iv"], 0.55)
+
+    def test_fill_approved_mode_off_stays_proxy(self):
+        from swarm.paper import fill_approved
+        spec = make_spec(Strategy.BULL_PUT_SPREAD)
+        as_dict = json.loads(spec.model_dump_json())
+        with mock.patch.dict(os.environ, {"GATE_REAL_IV": "0"}):
+            filled, skipped = fill_approved([as_dict], fake_uw())
+        self.assertEqual(filled, [spec.trade_id])
+        order = json.loads(
+            (paper_mod.ORDERS_DIR / f"{spec.trade_id}.json").read_text())
+        self.assertIsNone(order["iv_source"])
 
     def test_mark_tolerates_foreign_files(self):
         # Phase 14 regression: dry-run evidence json in data/orders/ crashed
