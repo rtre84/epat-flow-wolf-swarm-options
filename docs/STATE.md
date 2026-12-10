@@ -8,10 +8,13 @@ how it behaves. Any refactor must update it in the same change._
 **Status:** both mentor review rounds are fully addressed (Phases 11–17);
 the paper book is CLOSED — 2 trades, 2 expiry winners (position-once
 +$392.82 on $407.16, ~+0.97 R; book-level +$780.78 with the backdated
-duplicates noted). Test suite 168/168 green. Phases 18–19 (Dec 9, user-directed, roadmap
-items pulled forward) committed and pushed `81aa3ed` — the gate now
-approves the traded 7d profile only, and real strike-anchored EOD IV is
-the gate+fill default; `_skewiv` audits committed as evidence.
+duplicates noted). Test suite 176/176 green. Phases 18–19 (Dec 9) committed and pushed
+`81aa3ed` — the gate approves the traded 7d profile only, and real
+strike-anchored EOD IV is the gate+fill default. **Phase 20 (Dec 10,
+user-directed): the 2×-premium stop shipped — credit exits at
+min(2× entry credit, full width), evidence in `<id>_stop2x.json`
+audits (tail clipped, mean_R up, both live specs still approved);
+implemented and tested but NOT yet committed.**
 Submission deadline: **Dec 17–18, 2026.**
 
 **Remaining calendar (nothing else needs building):**
@@ -55,10 +58,12 @@ must not be lost" section is binding.
 | 17 | Mentor round 2: IB combo-direction fix (debit-mirror legs + SELL order — the 201 was our construction bug, not account policy); what-if retry ACCEPTED Dec 8 (construction verified; margin preview unavailable account-wide, sentinel documented) | `3d001cd` | done |
 | 18 | Gate approves on the TRADED 7d profile only (mentor-flagged either-leg flaw closed); the 30d profile becomes a diagnostic; re-litigation under the proxy: both live specs still pass 7d (0.133 / 0.059) | `81aa3ed` | done |
 | 19 | Real strike-anchored EOD IV as gate AND fill default: 3-rung ladder (`strike_real` → `atm_real` → `proxy_fallback`), ±2-grid-step anchor tolerance (study's `strike_step`), strikes picked before the IV lookup, 3-key `iv_source` + `coverage_warning` >20%, `GATE_REAL_IV=0` proxy escape hatch, executor threading (`OrderRecord.iv_source`, `fill_approved` wires `entry_iv_for`), audit CLI `python -m swarm.backtest.real_iv <id>\|--all` → `<id>_skewiv.json`. Skew audits (Dec 9): at the strike anchor both live specs pass 7d again — MU 0.126 / SMTC 0.061 (vs 0.047 / 0.040 at the Phase 16 ATM anchor) — the 7d verdict at real IV is anchor-dependent and stated with audit numbers, not argued; SMTC carries `coverage_warning` (8/483 strike_real, effectively ATM-basis) | `81aa3ed` | done |
+| 20 | The 2×-premium stop shipped: credit stop at `min(2× entry net, full width)` — thin credits exit at −1× credit, rich credits keep the width stop; level-based pnl, split kinds `stopped_2x`/`stopped_width` into `exit_kind`, `stop_mult=None` legacy pin (no env flag), `stop_rule` key in every gate report, audit CLI `--suffix` (`<id>_stop2x.json` evidence). Stop audits (Dec 10): the tail clips (min_r −0.895/−0.799 off −1.0), win_rate gives back ~10pts, mean_R RISES on every profile (MU 7d 0.126→0.133, SMTC 0.061→0.110) — both live specs remain approved | *(pending)* | done |
 
-Test suite: `./.venv/bin/python -m unittest discover -s tests` — **168 tests, all green**
-(25 learn/paper [19 + 6 Phase 19 resolver pins] + 20 specstore + 18 gate
-[15 + 3 Phase 18 hold-period pins] + 14 rejections + 10 uw_tools + 8
+Test suite: `./.venv/bin/python -m unittest discover -s tests` — **176 tests, all green**
+(26 learn/paper [19 + 6 Phase 19 resolver pins + 1 Phase 20 stopped_2x
+tracker pin] + 25 gate [15 + 3 Phase 18 hold-period pins + 7 Phase 20
+stop-semantics pins] + 20 specstore + 14 rejections + 10 uw_tools + 8
 massive_tools + 33 study + 8 market_calendar + 8 ib_adapter + 24 real_iv
 [Phases 16→19: the Phase 16 2-key `iv_source` pins were superseded by the
 3-rung ladder, like test_paper.py moved in Phase 7; every other
@@ -154,6 +159,10 @@ pre-existing test is unmodified]).
   gate's close logic, closes on stop/expiry, writes `data/pnl/summary.json`
   with keys `tracked, open, closed, realized_pnl_usd, open_committed_risk_usd,
   win_rate, mean_r, records` (`win_rate`/`mean_r` are `None` until ≥ 1 closed).
+  **Phase 20:** the close-membership tuple takes the split credit-stop
+  kinds — `stopped_2x` / `stopped_width` flow verbatim into `exit_kind`
+  (debits keep the plain `stopped`); the four closed records are all
+  `expiry`, so no historical record is touched.
 - `swarm/execute/ib_adapter.py` — **Phase 14: implemented (was a stub).**
   IB bridge on `ib_insync` (IBridgePy 23.1.12 rejected by the current
   gateway's minimum-version enforcement, errorCode 977, observed
@@ -186,11 +195,21 @@ pre-existing test is unmodified]).
   `coverage_warning` when >20% of priced entries fall back past the
   strike. Without a lookup (escape hatch) the report has NO `iv_source`
   key: byte-identical to the pre-Phase-19 proxy default. **Exits
-  (mentor-corrected, Phase 11):**
-  credits are effectively held to expiry — the stop fires only when
-  the spread reaches full width (total-loss territory); the earlier
-  "2× premium stop" wording was wrong about the code, and a real 2×
-  stop is a documented next step. **Phase 7:** strikes are
+  (Phase 20 — the 2× premium stop shipped):** a credit position stops
+  when the close-out cost reaches `min(CREDIT_STOP_MULT × entry net,
+  full width)` — a thin credit exits at −1× its credit, a rich credit
+  (2× net ≥ width) keeps the total-loss width stop; pnl books at the
+  LEVEL, never the overshooting bar; split kinds `stopped_2x` /
+  `stopped_width` flow into `exit_kind` (debits keep the plain
+  `stopped` and their 2%-of-entry rule); `stop_mult=None` restores the
+  legacy width-only rule (pre-Phase-20 the stop fired only at full
+  width — effectively hold-to-expiry, the Phase 11 mentor correction
+  this resolves); every gate report carries a `stop_rule` key stating
+  its own exit semantics. Evidence: `<id>_stop2x.json` side-by-sides —
+  the stop CLIPS THE TAIL (min_r off −1.0: MU 7d −0.895, SMTC −0.799)
+  at the cost of ~10pts of win_rate, and on net RAISES mean_R on every
+  profile (MU 7d 0.126 → 0.133, SMTC 0.061 → 0.110); both live specs
+  remain approved. **Phase 7:** strikes are
   risk-budget-aware — `_pick_strikes(spot, direction, dte, max_risk_usd)`
   sizes width `min(geometric, floor(cap×0.8/100))` pts, min 1 pt;
   `gate_spec` threads the spec's `max_risk_usd` through `run_gate →
@@ -230,11 +249,14 @@ pre-existing test is unmodified]).
   -row cap — e.g. the 2026-12-18 monthly, truncated past 2026-09-02)
   fall back per-entry, tallied in `iv_source`, warned past 20%
   (`coverage_warning`) — never silently. Audit CLI: `python -m
-  swarm.backtest.real_iv <id>|--all` re-gates stored specs with an
-  explicit strike-aware lookup and writes `<id>_skewiv.json` side-by-side
-  (spec store untouched). Evidence: `2026-11-25_{MU,SMTC}_realiv.json`
-  (Phase 16 ATM-only) and `2026-11-25_{MU,SMTC}_skewiv.json` (Phase 19
-  strike-anchored); originals and approved records immutable.
+  swarm.backtest.real_iv <id>|--all [--suffix S]` re-gates stored specs
+  with an explicit strike-aware lookup and the current-default exit
+  rule, writing `<id><S>.json` side-by-side (spec store untouched);
+  default suffix `_skewiv` (Phase 19), `_stop2x` the Phase 20
+  convention. Evidence: `2026-11-25_{MU,SMTC}_realiv.json` (Phase 16
+  ATM-only), `_skewiv.json` (Phase 19 strike-anchored), `_stop2x.json`
+  (Phase 20, the 2× stop on top); originals and approved records
+  immutable.
 - `swarm/prompts/` — `chair.md`, `regime_analyst.md`, `flow_scout.md`,
   `dossier_analyst.md`, `skeptic.md` loaded via `prompts.load(name)`
   (`resources.files("swarm.prompts")`).
@@ -317,7 +339,7 @@ pre-existing test is unmodified]).
 | `data/study/cache/` | cached Polygon responses (resumable pulls) |
 | `data/pnl/summary.json` | tracker summary (learning-loop input) |
 | `data/backtests/cache/` | 5y close series per ticker |
-| `data/backtests/*.json` | gate audits: originals + Phase 16 `_realiv` (ATM-only) + Phase 19 `_skewiv` (strike-anchored) side-by-sides |
+| `data/backtests/*.json` | gate audits: originals + Phase 16 `_realiv` (ATM-only) + Phase 19 `_skewiv` (strike-anchored) + Phase 20 `_stop2x` (the 2× stop on top) side-by-sides |
 | `reports/raw/` | per-stage agent transcripts |
 
 ## Known open items

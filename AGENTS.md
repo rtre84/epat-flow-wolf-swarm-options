@@ -13,7 +13,7 @@ in this order before doing anything non-trivial:
 ## Hard rules (do not re-derive these)
 
 - **Test framework is unittest** (pytest is not installed):
-  `./.venv/bin/python -m unittest discover -s tests` — 168 tests, all green.
+  `./.venv/bin/python -m unittest discover -s tests` — 176 tests, all green.
 - **Tests must not import `swarm.crew`** — it spawns the UW MCP server at
   import time. Spec-store and rejection logic live in import-light modules
   (`specstore.py`, `rejections.py`) for exactly this reason.
@@ -55,6 +55,14 @@ in this order before doing anything non-trivial:
   SMTC's skewiv audit carries a `coverage_warning` (8/483
   strike_real — effectively ATM-basis): read it as mixed-basis, never
   as silently strike-anchored.
+- **Credit exits stop at min(2× entry credit, full width) (Phase 20)**
+  — thin credits exit at −1× credit, rich credits keep the width stop;
+  pnl books at the level; `stopped_2x`/`stopped_width` flow into
+  `exit_kind`. Every gate report carries its own `stop_rule` key. The
+  `_stop2x` audits quantify it: tail clipped (min_r off −1.0),
+  ~10pts of win_rate traded away, mean_R UP on every profile — both
+  live specs still approved. Do not restate exit behavior from memory;
+  read the report's `stop_rule`.
 - **The IB bridge is construction-verified, transmit-gated** (≥30 closed
   trades + `IB_TRANSMIT=1`, currently 0/30). Never transmit without both.
 - If a GitHub-Actions sandbox is ever built: it must be the **single
@@ -84,7 +92,7 @@ in this order before doing anything non-trivial:
 ## Commands
 
 ```bash
-./.venv/bin/python -m unittest discover -s tests   # the suite (168)
+./.venv/bin/python -m unittest discover -s tests   # the suite (176)
 ./.venv/bin/python -m swarm.main                   # connectivity smoke
 ./.venv/bin/python -m swarm.daily [date]           # scan -> fill -> mark
 ./.venv/bin/python -m swarm.paper mark             # mark the book

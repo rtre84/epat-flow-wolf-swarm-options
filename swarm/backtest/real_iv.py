@@ -187,17 +187,30 @@ def entry_iv_for(ticker: str, day: date, dte: int, strike: float | None,
 
 
 def main(argv: list[str]) -> int:
-    """Side-by-side skew audits for stored specs — the Phase 19 evidence:
+    """Side-by-side audits for stored specs — the evidence CLI (Phases 19-20):
 
       ./.venv/bin/python -m swarm.backtest.real_iv <trade_id> [more ids]
       ./.venv/bin/python -m swarm.backtest.real_iv --all
+      ./.venv/bin/python -m swarm.backtest.real_iv --all --suffix _stop2x
 
-    Replays gate_spec with an explicit strike-aware lookup and writes
-    data/backtests/<trade_id>_skewiv.json NEXT TO the original audit and
-    the Phase 16 <id>_realiv.json — neither is ever touched (Phase 6.3
-    immutability extends to evidence). The spec store is never modified:
-    audits re-gate nothing live. Prints each verdict with its iv_source
-    tally; exits 2 on usage errors. Run from the repo root."""
+    Replays gate_spec with an explicit strike-aware lookup — and the
+    current-default exit rule, so a --suffix _stop2x run is the Phase 20
+    evidence (the 2x premium stop) — writing
+    data/backtests/<trade_id><suffix>.json NEXT TO the original audit
+    and every earlier side-by-side: nothing is ever touched (Phase 6.3
+    immutability extends to evidence). Default suffix _skewiv (Phase
+    19, strike-anchored IV); _stop2x is the Phase 20 convention. The
+    spec store is never modified: audits re-gate nothing live. Prints
+    each verdict with its iv_source tally; exits 2 on usage errors.
+    Run from the repo root."""
+    suffix = "_skewiv"
+    if "--suffix" in argv:
+        i = argv.index("--suffix")
+        if i + 1 >= len(argv):
+            print("--suffix needs a value", file=sys.stderr)
+            return 2
+        suffix = argv[i + 1]
+        argv = argv[:i] + argv[i + 2:]
     if not argv:
         print(__doc__)
         return 2
@@ -225,9 +238,9 @@ def main(argv: list[str]) -> int:
         ct = "call" if direction not in ("put_credit", "put_debit") else "put"
         series = CloseSeries.from_uw(uw, sp["underlying"])
         lookup = iv_lookup_for(sp["underlying"], series.dates, contract_type=ct)
-        gated = gate_spec(sp, uw, iv_lookup=lookup, audit_suffix="_skewiv")
+        gated = gate_spec(sp, uw, iv_lookup=lookup, audit_suffix=suffix)
         audit = json.loads(
-            (Path("data/backtests") / f"{sp['trade_id']}_skewiv.json").read_text())
+            (Path("data/backtests") / f"{sp['trade_id']}{suffix}.json").read_text())
         print(f"{sp['trade_id']}: {gated['backtest_gate']} "
               f"gate_pass={audit.get('gate_pass')} "
               f"iv_source={json.dumps(audit.get('iv_source'))}")

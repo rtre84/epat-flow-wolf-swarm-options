@@ -130,9 +130,10 @@ cp .env.example .env              # then fill in:
 ./.venv/bin/python -m swarm.rejections backfill  # rebuild from scan transcripts
 ./.venv/bin/python -m swarm.rejections analyze   # grouped by ticker x week, strike-aware wins
 
-# Side-by-side skew audits: stored specs re-gated at strike-anchored real IV
-# (writes data/backtests/<id>_skewiv.json; originals never touched)
-./.venv/bin/python -m swarm.backtest.real_iv 2026-11-25_MU   # or --all
+# Side-by-side audits: stored specs re-gated at strike-anchored real IV
+# (writes data/backtests/<id>_skewiv.json; originals never touched;
+#  --suffix _stop2x re-runs under the Phase 20 stop, etc.)
+./.venv/bin/python -m swarm.backtest.real_iv 2026-11-25_MU   # or --all [--suffix S]
 
 # Baseline study: mechanical flow rule vs ordinary days, real Polygon quotes
 ./.venv/bin/python -m swarm.study run --tickers SPY,QQQ,NVDA,TSLA,MU \
@@ -165,10 +166,15 @@ cp .env.example .env              # then fill in:
   0.96/1.04×spot offset). The gate backtests the exact structure the
   executor can fill, and its report logs the budget the legacy fixed-%
   geometry would have needed.
-- Simulate every eligible historical entry (5-day stepping). Exits are at
-  expiry — the credit stop fires only if the spread reaches full width
-  (total-loss territory), so positions are effectively held to expiry; a
-  2×-premium stop is a documented next step, not current behavior.
+- Simulate every eligible historical entry (5-day stepping). Exits carry
+  the **2×-premium stop (Phase 20)**: a credit position stops when the
+  close-out cost reaches `min(2 × entry credit, full width)` — a thin
+  credit exits at −1× its credit; a rich credit (2× credit ≥ width)
+  keeps the total-loss width stop. P&L books at the level, never the
+  overshooting bar; winners ride to expiry. Debits keep their
+  2%-of-entry stop. Audit evidence (`_stop2x.json`): the tail clips
+  (min_r off −1.0) at ~10pts of win_rate, and mean_R rises on every
+  profile — both live specs remain approved.
 - Approve only on the **traded holding period** (Phase 18): the 7d profile
   must clear `n ≥ 30, win_rate ≥ 0.30, mean_R ≥ 0.05` — the 30d profile
   stays in the report as a diagnostic and approves nothing (the
@@ -214,7 +220,12 @@ cp .env.example .env              # then fill in:
   (`GATE_REAL_IV=0` reverts to the proxy; the Phase 16 ATM-only audits
   remain as before/after evidence). The gate's 7d/30d either-leg flaw is
   also fixed (Phase 18): approval requires the traded 7-day profile.
-- A real 2×-premium stop (current exits are effectively hold-to-expiry)
+- ~~A real 2×-premium stop~~ — **shipped (Phase 20):** credit stops at
+  `min(2 × entry credit, full width)`, split exit kinds
+  (`stopped_2x` / `stopped_width`) recorded per close, every gate
+  report carrying its own `stop_rule`; `_stop2x.json` audits quantify
+  the tail clip (mean_R up on every profile, both live specs still
+  approved).
 - Massive's exposure analytics and historical OI as study signal features
   (verified on the Advanced tier); a volume/OI flow rule the current baseline
   deliberately avoided
@@ -237,5 +248,5 @@ cp .env.example .env              # then fill in:
 | `data/orders/` | paper fill records |
 | `data/pnl/summary.json` | realized P&L, win rate, mean R |
 | `data/backtests/cache/` | 5y close series per ticker |
-| `data/backtests/*.json` | gate audits: originals + Phase 16 `_realiv` (ATM-only) + Phase 19 `_skewiv` (strike-anchored) side-by-sides |
+| `data/backtests/*.json` | gate audits: originals + Phase 16 `_realiv` (ATM-only) + Phase 19 `_skewiv` (strike-anchored) + Phase 20 `_stop2x` (2× stop) side-by-sides |
 | `reports/raw/` | agent transcripts per stage |

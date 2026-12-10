@@ -51,9 +51,13 @@ position once: +$392.82 on $407.16 (see the CLOSED block below).
 **View A — proxy book** (what the code trades): geometry strikes
 (MU 577.2/575.2, SMTC 89.2/87.2) at 1.15× realized vol, exits after 7
 *trading bars* — **closes Mon Dec 7** (Thanksgiving shifts the count; not
-calendar Dec 4). Exits are effectively hold-to-expiry: the credit stop
-fires only at full spread width; a 2×-premium stop is a documented next
-step, not current behavior.
+calendar Dec 4). Exits ran effectively hold-to-expiry — the pre-Phase-20
+credit stop fired only at full spread width, and BOTH positions actually
+closed under that rule. The 2×-premium stop has since shipped (Phase 20,
+Dec 10): credit exits at min(2× entry credit, full width); the
+`_stop2x.json` audits quantify it (tail clipped, mean_R up, both live
+specs still approved) — it governs future positions only, never the
+closed book.
 
 **View B — listed structures** (what the chair wrote, priced at real
 Polygon closes, `data/study/listed_marks.json`):
@@ -255,9 +259,11 @@ records repaired (one fall counted once).
   mode; per-entry proxy fallback counted in each report's `iv_source`)
   — closing the loop on the quantified proxy error; the proxy stays the
   submitted default.
-- Study exits are expiry-only; the live book's stop fires only at full
-  width — both effectively hold-to-expiry; a 2×-premium stop is a next
-  step.
+- Study exits are expiry-only; the live book's stop is the Phase 20
+  2×-premium rule (min(2× entry credit, full width), shipped Dec 10) —
+  a real, stated fidelity gap between the two engines, replacing the
+  earlier misnomer where the docs claimed the stop before the code
+  had it.
 - The gate has approved every spec the chair emitted (4/4) — the
   *chair and skeptic* do the rejecting; the gate's discriminating power
   is untested at n=4. Concrete instance: SMTC's audit approved the
@@ -269,7 +275,10 @@ records repaired (one fall counted once).
 - Next steps: ~~real historical IV as the gate default~~ — SHIPPED
   pre-submission (Phases 18+19, Dec 9: traded-period approval +
   strike-anchored real IV as the gate/fill default; `GATE_REAL_IV=0`
-  reverts); 2×-premium stop; point-in-time exposure analytics
+  reverts); ~~2×-premium stop~~ — SHIPPED pre-submission (Phase 20,
+  Dec 10: credit stops at min(2× entry credit, full width),
+  `_stop2x.json` audits committed as evidence); point-in-time
+  exposure analytics
   (GEX/max-pain — endpoint verified); volume/OI flow rule (historical
   OI — endpoint verified); executable entry triggers; the
   holiday-calendar guard is SHIPPED (Phase 12); IB adapter after 30

@@ -252,6 +252,40 @@ class PaperTests(unittest.TestCase):
         self.assertEqual(before, after)
         self.assertGreaterEqual(summary["tracked"], 1)
 
+    def test_mark_closes_stopped_2x(self):
+        # Phase 20: a credit whose close-out cost doubles closes at the 2x
+        # level — the split kind flows verbatim into exit_kind, and pnl
+        # books at the level (-1x the entry credit), never the overshoot.
+        closes = [100.0] * 12
+        closes[2] = 50.0                       # bar 2: the crash
+        dts = [T0 + timedelta(days=i) for i in range(12)]
+        dip = CloseSeries(dts, closes)
+        rec = {
+            "trade_id": "2099-01-01_DIP", "underlying": "DIP",
+            "strategy": "bull_put_spread", "expiry": "weekly",
+            "direction": "put_credit", "max_risk_usd": 300.0,
+            "entry_date": T0.isoformat(), "entry_spot": 100.0,
+            "entry_iv": 0.5, "dte": 7,
+            "net_usd": 60.0, "risk_usd_one": 140.0, "qty": 2,
+            "committed_risk_usd": 280.0,
+            "legs": [{"action": "sell", "right": "P", "strike": 96.0,
+                      "qty": 2, "fill_price": 0.0},
+                     {"action": "buy", "right": "P", "strike": 94.0,
+                      "qty": 2, "fill_price": 0.0}],
+            "status": "open",
+        }
+        (paper_mod.ORDERS_DIR / "2099-01-01_DIP.json").write_text(json.dumps(rec))
+        with mock.patch.object(CloseSeries, "from_uw", classmethod(
+                lambda cls, uw, tk: dip)):
+            summary = mark_all(fake_uw())      # must not raise, must close
+        order = json.loads(
+            (paper_mod.ORDERS_DIR / "2099-01-01_DIP.json").read_text())
+        self.assertEqual(order["status"], "closed")
+        self.assertEqual(order["exit_kind"], "stopped_2x")
+        self.assertAlmostEqual(order["pnl_usd"], -120.0, places=6)  # -0.6 pts x 100 x 2
+        self.assertAlmostEqual(order["pnl_r"], -0.6 / 1.4, places=3)
+        self.assertGreaterEqual(summary["closed"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

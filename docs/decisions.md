@@ -74,8 +74,11 @@ re-derive behavior.
    volume-only by design). Flow days are compared against
    ordinary days over the same range, so the swarm's live results are
    judged against a mechanical baseline. Fidelity notes, both documented:
-   the study settles at expiry only (the live book also stops at 2×
-   premium), and the real chain grid means high-priced names cannot fund
+   the study settles at expiry only, while the live book stops at
+   min(2× premium, full width) since Phase 20 — before that the book's
+   stop fired only at full width and this very note claimed the 2×
+   stop anyway (the Phase 11 misnomer, now resolved); and the real
+   chain grid means high-priced names cannot fund
    $300 spreads (narrower strikes are not listed) — a real-world
    constraint the live book's synthetic raw-float strikes mask.
 10. **Dealer-positioning and IV evidence is dated (Phase 13).** The
@@ -171,15 +174,33 @@ Constants: `WIN_RATE_FLOOR = 0.30`, `MEAN_R_FLOOR = 0.05`,
   is proxy-basis, future fills are real-basis — `data/pnl/summary.json`
   aggregates a mixed-basis book from here on, a documented convention
   like position-once.
+- **Phase 20 — the 2×-premium stop shipped.** A credit position stops when
+  the close-out cost reaches `min(2 × entry net, full width)`: a thin
+  credit (2× net < width) exits at −1× its credit; a rich credit
+  (2× net ≥ width) can never trigger it and keeps the total-loss width
+  stop. P&L books at the LEVEL, never the overshooting bar's value.
+  `stop_mult=None` on `position_outcome` restores the legacy width-only
+  rule (test/audit pin — no env flag, the Phase 18 precedent). The
+  split kinds `stopped_2x` / `stopped_width` flow verbatim into
+  `exit_kind`; debits keep the plain `stopped` kind and the
+  2%-of-entry rule unchanged. Gate and tracker share
+  `position_outcome`, so the backtest and the live book always close
+  identically, and every gate report carries a `stop_rule` key stating
+  its own exit semantics. This resolves the Phase 11 mentor
+  correction: the pre-Phase-20 stop fired only at full width
+  (effectively hold-to-expiry) — the earlier docs' "2× premium"
+  wording described a stop the code never had, and now it does.
 - **Expiry is `dte` TRADING BARS from entry, not calendar days** (Phase 11,
   mentor-corrected): the Nov-25 entries close **Mon Dec 7** (Thanksgiving
   shifts the bar count), while the chair's listed-structure view uses the
   real expiry dates (Dec 11 / Dec 18). Each view is labeled; do not mix
   them.
-- **Exits are effectively hold-to-expiry** (mentor-corrected): the credit
-  stop fires only when the spread reaches its full width (total-loss
-  territory), NOT at 2× premium as earlier docs claimed. A 2×-premium
-  stop is a documented next step.
+- **Exits are at the 2×-premium level (Phase 20, mentor-corrected
+  history):** the credit stop is now `min(2 × entry net, full width)` —
+  the pre-Phase-20 code fired only at full width (effectively
+  hold-to-expiry), and the earlier docs' "2× premium stop" wording had
+  described a stop the code never had; Phase 20 makes the wording true.
+  Debit stops (2% of entry) are unchanged.
 - **The chair's 6/10 confidence floor is enforced in code** (Phase 11,
   mentor item): `fill_approved` rejects any spec with confidence < 6 —
   the two live specs (4.0 / 4.5) predate the rule and are noted, not

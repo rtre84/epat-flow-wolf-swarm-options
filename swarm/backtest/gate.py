@@ -15,10 +15,14 @@ Fidelity contract (documented limitation):
   holds simulated; approval requires the TRADED 7d profile (Phase 18) —
   the 30d profile stays in the report as a diagnostic and approves
   nothing (the mentor-flagged either-leg flaw, fixed).
-- Exit: at expiry. A credit position's stop fires only when the spread
-  reaches its full width (total-loss territory) — effectively hold to
-  expiry; a 2x-premium stop is a documented next step, not current
-  behavior (mentor-corrected).
+- Exit: at expiry, with a credit stop (Phase 20 — the 2x premium stop
+  shipped): a credit position stops when the close-out cost reaches
+  min(CREDIT_STOP_MULT x entry net, full spread width) — a thin credit
+  exits at -1x its credit when the cost doubles; a rich credit
+  (2x net >= width) can never trigger it and keeps the total-loss
+  width stop. Debit positions stop at ~2% of entry (unchanged). All
+  exits are close-based daily bars; pnl books at the stop level, never
+  the overshooting bar's value.
 
 This validates the *archetype on this ticker* (population stats), not one
 hand-picked contract. The chair's prose triggers stay unverifiable math on
@@ -43,6 +47,7 @@ IV_BLOAT = 1.15
 ENTRY_STEP_DAYS = 5
 RISK_WIDTH_BUFFER = 0.8  # fraction of max_risk_usd a single contract's width may consume
 COVERAGE_WARN_SHARE = 0.20  # Phase 19: warn when this share of priced entries fell back past the traded strike
+CREDIT_STOP_MULT = 2.0  # Phase 20: credit stop level, in entry credits (the "2x premium" stop); capped at full width
 STRATEGIES = (
     "long_call", "long_put",
     "bull_put_spread", "bear_call_spread",
@@ -211,21 +216,25 @@ def position_outcome(
     net: float,
     risk: float,
     dte: int,
+    stop_mult: float | None = CREDIT_STOP_MULT,
 ) -> dict:
     """Walk one position bar-by-bar from entry_i; identical close logic for
     the backtest and the live paper book.
 
-    Stop semantics (mentor-corrected): a credit position stops only when
-    the close-out cost reaches net + risk — i.e. the spread is worth its
-    full width, total-loss territory. In practice positions are HELD TO
-    EXPIRY; the documented '2x premium' stop was never the code's
-    behavior and is listed as a next step. Debit positions stop if the
-    spread value falls to ~2% of entry. dte is TRADING BARS from entry
-    (with Thanksgiving, a Nov-25 entry closes on Mon Dec 7, not Dec 4
-    calendar).
+    Stop semantics (Phase 20 — the 2x premium stop shipped): a credit
+    position stops when the close-out cost reaches min(stop_mult * net,
+    net + risk) — at the default 2.0 that is 2x the entry credit: exit
+    P&L = -1x credit (give the credit back once more). A rich credit
+    (stop_mult * net >= width) can never trigger it and keeps the
+    full-width stop (total loss). stop_mult=None restores the legacy
+    width-only behavior (pre-Phase-20 pins/audits). Debit positions
+    stop if the spread value falls to ~2% of entry — unchanged. All
+    exits are close-based (daily bars) and pnl books at the LEVEL, never
+    the overshooting bar's value. dte is TRADING BARS from entry.
 
     Returns:
-      stopped:  {"kind": "stopped", "exit_i", "exit_date", "exit_spot", "pnl"}
+      stopped_2x / stopped_width (credits) / stopped (debits):
+                 {"kind", "exit_i", "exit_date", "exit_spot", "pnl"}
       expiry:   {"kind": "expiry", ...}
       unresolved: {"kind": "open", "mark_i", "mark_date", "mark_spot",
                    "value"}  — value is position worth at last bar (∓ sign-of-net
@@ -236,6 +245,12 @@ def position_outcome(
     n = len(series.dates)
     expiry_i = min(entry_i + dte, n - 1)
     credit = direction.endswith("credit")
+    # Phase 20: the credit stop level — 2x entry credit, capped at the
+    # spread's full width (the close-out cost cannot exceed it, so rich
+    # credits keep the legacy total-loss stop).
+    if credit:
+        width = net + risk
+        stop_level = width if stop_mult is None else min(stop_mult * net, width)
     mark_i = entry_i
     while mark_i < expiry_i and mark_i < n - 1:
         mark_i += 1
@@ -244,11 +259,12 @@ def position_outcome(
         short_m, long_m = bs_legs(cur_spot, short_k, long_k, t_left, iv, is_call)
         if credit:
             value = short_m - long_m  # cost to close
-            if value >= net + risk:
+            if value >= stop_level:
+                kind = ("stopped_width" if stop_level >= width else "stopped_2x")
                 return {
-                    "kind": "stopped", "exit_i": mark_i,
+                    "kind": kind, "exit_i": mark_i,
                     "exit_date": series.dates[mark_i].isoformat(),
-                    "exit_spot": cur_spot, "pnl": net - (net + risk),
+                    "exit_spot": cur_spot, "pnl": net - stop_level,
                 }
         else:
             value = long_m - short_m  # position worth
@@ -383,7 +399,12 @@ def run_gate(ticker: str, strategy: str, uws: UWMCPClient | None = None,
             iv_lookup = iv_lookup_for(
                 ticker, series.dates, dte_list=(7, 30),
                 contract_type="call" if direction not in ("put_credit", "put_debit") else "put")
-    report = {"ticker": ticker, "strategy": strategy, "profiles": {}}
+    report = {"ticker": ticker, "strategy": strategy, "profiles": {},
+              # Phase 20 provenance: a report states its own exit rule, so
+              # post-Phase-20 audits are distinguishable from the hold-to-
+              # expiry originals at a glance.
+              "stop_rule": "credit stop at min(2x entry net, full width); "
+                           "debit stop at 2% of entry net"}
     iv_counts = None
     if iv_lookup is not None:
         from swarm.backtest.real_iv import IV_SOURCE_KEYS

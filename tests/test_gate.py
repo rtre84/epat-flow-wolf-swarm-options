@@ -6,6 +6,7 @@ from datetime import date, timedelta
 from unittest import mock
 
 from swarm.backtest.gate import (
+    CREDIT_STOP_MULT,
     CloseSeries,
     _direction,
     _pick_strikes,
@@ -13,6 +14,7 @@ from swarm.backtest.gate import (
     bs_price,
     evaluate,
     metrics_for_direction,
+    position_outcome,
     run_gate,
     simulate_archetype,
 )
@@ -176,6 +178,86 @@ class HoldingPeriodGateTests(unittest.TestCase):
         self.assertTrue(rep["7d_pass"])
         self.assertFalse(rep["30d_pass"])
         self.assertTrue(rep["gate_pass"])
+
+
+class StopSemanticsTests(unittest.TestCase):
+    """Phase 20: the 2x premium stop. A credit position stops when the
+    close-out cost reaches min(2x entry net, full width) — a thin credit
+    exits at -1x its credit; a rich credit (2x net >= width) keeps the
+    total-loss width stop; pnl books at the LEVEL, never the overshooting
+    bar's value. stop_mult=None restores the legacy width-only rule."""
+
+    WIDTH = 2.0  # short 96 / long 94 on spot 100
+
+    def _series(self, dip_at=2, dip_to=50.0, n=12):
+        closes, dates = [], []
+        d = date(2026, 12, 1)
+        for i in range(n):
+            closes.append(dip_to if i == dip_at else 100.0)
+            dates.append(d)
+            d += timedelta(days=1)
+        return CloseSeries(dates, closes)
+
+    def _credit_outcome(self, net, risk, stop_mult=..., series=None):
+        # net + risk == width for every case (the credit-spread identity)
+        # (named _credit_outcome: unittest's TestCase reserves the
+        # self._outcome attribute internally)
+        s = series if series is not None else self._series()
+        if stop_mult is ...:
+            return position_outcome(s, 0, "put_credit", 96.0, 94.0, 0.5,
+                                    net, risk, 7)
+        return position_outcome(s, 0, "put_credit", 96.0, 94.0, 0.5,
+                                net, risk, 7, stop_mult)
+
+    def test_2x_stop_fires_and_books_at_the_level(self):
+        # thin credit: 2x net = 1.2 < width -> the stop level is 1.2.
+        # The crash bar's cost (~2.0) OVERSHOOTS the level, but pnl books
+        # at the level: -1x credit, never the overshoot.
+        out = self._credit_outcome(net=0.6, risk=1.4)
+        self.assertEqual(out["kind"], "stopped_2x")
+        self.assertAlmostEqual(out["pnl"], -0.6, places=6)   # net - 2*net
+        self.assertEqual(out["exit_i"], 2)
+        self.assertEqual(out["exit_spot"], 50.0)
+
+    def test_rich_credit_keeps_the_width_stop(self):
+        # rich credit: 2x net = 2.4 >= width -> level is the full width;
+        # the 2x stop can never fire for this structure
+        out = self._credit_outcome(net=1.2, risk=0.8)
+        self.assertEqual(out["kind"], "stopped_width")
+        self.assertAlmostEqual(out["pnl"], -0.8, places=6)   # -risk
+
+    def test_stop_mult_none_restores_the_legacy_rule(self):
+        # width-only: the same thin-credit crash now loses the full risk
+        out = self._credit_outcome(net=0.6, risk=1.4, stop_mult=None)
+        self.assertEqual(out["kind"], "stopped_width")
+        self.assertAlmostEqual(out["pnl"], -1.4, places=6)   # -risk
+
+    def test_general_multiplier_books_at_its_level(self):
+        out = self._credit_outcome(net=0.6, risk=1.4, stop_mult=1.5)
+        self.assertEqual(out["kind"], "stopped_2x")
+        self.assertAlmostEqual(out["pnl"], -0.3, places=6)   # net - 1.5*net
+
+    def test_riding_series_expires_with_the_full_credit(self):
+        # winners never stop: a flat series expires worthless, credit kept
+        out = self._credit_outcome(net=0.6, risk=1.4, series=self._series(dip_at=-1))
+        self.assertEqual(out["kind"], "expiry")
+        self.assertAlmostEqual(out["pnl"], 0.6, places=6)
+
+    def test_debit_stop_kind_unchanged(self):
+        # debits keep their plain "stopped" kind and the 2%-of-entry rule
+        s = self._series()
+        out = position_outcome(s, 0, "long", None, 100.0, 0.3, 5.0, 5.0, 7)
+        self.assertEqual(out["kind"], "stopped")
+        self.assertAlmostEqual(out["pnl"], -5.0, places=6)
+
+    def test_simulate_credit_r_bounds_hold_under_the_stop(self):
+        # integration: the population R-multiples stay inside [-1, 1] with
+        # the stop active (a 2x stop loses -net/risk > -1.0 R)
+        s = _series()
+        for strat in ("bull_put_spread", "bear_call_spread"):
+            rs = simulate_archetype(s, strat, 7, max_risk_usd=300.0)
+            self.assertTrue(rs, strat)
+            self.assertTrue(all(-1.01 <= r <= 1.0 for r in rs), strat)
 
 
 class CacheRefreshTests(unittest.TestCase):
