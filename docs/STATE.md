@@ -1,7 +1,29 @@
 # FlowWolf — Current State
 
-_Last updated: 2026-12-06. This file is the source of truth for what exists and
+_Last updated: 2026-12-09. This file is the source of truth for what exists and
 how it behaves. Any refactor must update it in the same change._
+
+## Handoff — final stretch (as of Dec 9, 2026)
+
+**Status:** both mentor review rounds are fully addressed (Phases 11–17);
+the paper book is CLOSED — 2 trades, 2 expiry winners (position-once
++$392.82 on $407.16, ~+0.97 R; book-level +$780.78 with the backdated
+duplicates noted). Test suite 148/148 green. Repo pushed through
+`5256399`. Submission deadline: **Dec 17–18, 2026.**
+
+**Remaining calendar (nothing else needs building):**
+
+| When | What |
+|---|---|
+| Fri Dec 11 | `swarm.study reprice` — MU's listed structure settles |
+| ~Dec 14 | `swarm.rejections mark` + `analyze` — Dec 1–3 kills mature; final §5 counts |
+| Wed Dec 16 evening | Final mark; SMTC's listed view reported as-of ("unexpired at submission") |
+| Dec 14–16 | Docx transcription from `docs/report_skeleton.md` — every section is written; only these three refreshes slot in |
+
+**Read first:** the skeleton's compilation checklist (bottom of
+`report_skeleton.md`) is the literal to-do list. `AGENTS.md` at the repo
+root is the entry point for any new agent session — its "Conventions that
+must not be lost" section is binding.
 
 ## Phase status
 
