@@ -8,11 +8,11 @@ how it behaves. Any refactor must update it in the same change._
 **Status:** both mentor review rounds are fully addressed (Phases 11–17);
 the paper book is CLOSED — 2 trades, 2 expiry winners (position-once
 +$392.82 on $407.16, ~+0.97 R; book-level +$780.78 with the backdated
-duplicates noted). Test suite 168/168 green. Repo pushed through
-`5256399` — **Phases 18–19 (Dec 9, user-directed, roadmap items pulled
-forward): the gate now approves on the traded 7d profile only, and real
-strike-anchored EOD IV is the gate+fill default; implemented and tested
-but NOT yet committed.** Submission deadline: **Dec 17–18, 2026.**
+duplicates noted). Test suite 168/168 green. Phases 18–19 (Dec 9, user-directed, roadmap
+items pulled forward) committed and pushed `81aa3ed` — the gate now
+approves the traded 7d profile only, and real strike-anchored EOD IV is
+the gate+fill default; `_skewiv` audits committed as evidence.
+Submission deadline: **Dec 17–18, 2026.**
 
 **Remaining calendar (nothing else needs building):**
 
@@ -53,8 +53,8 @@ must not be lost" section is binding.
 | 15 | Baseline per-ticker edge persistence (analysis becomes a committed artifact) | `72113ab` | done |
 | 16 | Real EOD IV as an opt-in gate mode; side-by-side audits for the live specs (proxy default unchanged) | `923a474` | done |
 | 17 | Mentor round 2: IB combo-direction fix (debit-mirror legs + SELL order — the 201 was our construction bug, not account policy); what-if retry ACCEPTED Dec 8 (construction verified; margin preview unavailable account-wide, sentinel documented) | `3d001cd` | done |
-| 18 | Gate approves on the TRADED 7d profile only (mentor-flagged either-leg flaw closed); the 30d profile becomes a diagnostic; re-litigation under the proxy: both live specs still pass 7d (0.133 / 0.059) | *(uncommitted)* | done |
-| 19 | Real strike-anchored EOD IV as gate AND fill default: 3-rung ladder (`strike_real` → `atm_real` → `proxy_fallback`), ±2-grid-step anchor tolerance (study's `strike_step`), strikes picked before the IV lookup, 3-key `iv_source` + `coverage_warning` >20%, `GATE_REAL_IV=0` proxy escape hatch, executor threading (`OrderRecord.iv_source`, `fill_approved` wires `entry_iv_for`), audit CLI `python -m swarm.backtest.real_iv <id>\|--all` → `<id>_skewiv.json`. Skew audits (Dec 9): at the strike anchor both live specs pass 7d again — MU 0.126 / SMTC 0.061 (vs 0.047 / 0.040 at the Phase 16 ATM anchor) — the 7d verdict at real IV is anchor-dependent and stated with audit numbers, not argued; SMTC carries `coverage_warning` (8/483 strike_real, effectively ATM-basis) | *(uncommitted)* | done |
+| 18 | Gate approves on the TRADED 7d profile only (mentor-flagged either-leg flaw closed); the 30d profile becomes a diagnostic; re-litigation under the proxy: both live specs still pass 7d (0.133 / 0.059) | `81aa3ed` | done |
+| 19 | Real strike-anchored EOD IV as gate AND fill default: 3-rung ladder (`strike_real` → `atm_real` → `proxy_fallback`), ±2-grid-step anchor tolerance (study's `strike_step`), strikes picked before the IV lookup, 3-key `iv_source` + `coverage_warning` >20%, `GATE_REAL_IV=0` proxy escape hatch, executor threading (`OrderRecord.iv_source`, `fill_approved` wires `entry_iv_for`), audit CLI `python -m swarm.backtest.real_iv <id>\|--all` → `<id>_skewiv.json`. Skew audits (Dec 9): at the strike anchor both live specs pass 7d again — MU 0.126 / SMTC 0.061 (vs 0.047 / 0.040 at the Phase 16 ATM anchor) — the 7d verdict at real IV is anchor-dependent and stated with audit numbers, not argued; SMTC carries `coverage_warning` (8/483 strike_real, effectively ATM-basis) | `81aa3ed` | done |
 
 Test suite: `./.venv/bin/python -m unittest discover -s tests` — **168 tests, all green**
 (25 learn/paper [19 + 6 Phase 19 resolver pins] + 20 specstore + 18 gate
