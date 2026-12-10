@@ -11,10 +11,10 @@ the paper book is CLOSED — 2 trades, 2 expiry winners (position-once
 duplicates noted). Test suite 176/176 green. Phases 18–19 (Dec 9) committed and pushed
 `81aa3ed` — the gate approves the traded 7d profile only, and real
 strike-anchored EOD IV is the gate+fill default. **Phase 20 (Dec 10,
-user-directed): the 2×-premium stop shipped — credit exits at
-min(2× entry credit, full width), evidence in `<id>_stop2x.json`
-audits (tail clipped, mean_R up, both live specs still approved);
-implemented and tested but NOT yet committed.**
+user-directed) committed and pushed `8385b94`: the 2×-premium stop —
+credit exits at min(2× entry credit, full width), evidence in
+`<id>_stop2x.json` audits (tail clipped, mean_R up, both live specs
+still approved).**
 Submission deadline: **Dec 17–18, 2026.**
 
 **Remaining calendar (nothing else needs building):**
@@ -58,7 +58,7 @@ must not be lost" section is binding.
 | 17 | Mentor round 2: IB combo-direction fix (debit-mirror legs + SELL order — the 201 was our construction bug, not account policy); what-if retry ACCEPTED Dec 8 (construction verified; margin preview unavailable account-wide, sentinel documented) | `3d001cd` | done |
 | 18 | Gate approves on the TRADED 7d profile only (mentor-flagged either-leg flaw closed); the 30d profile becomes a diagnostic; re-litigation under the proxy: both live specs still pass 7d (0.133 / 0.059) | `81aa3ed` | done |
 | 19 | Real strike-anchored EOD IV as gate AND fill default: 3-rung ladder (`strike_real` → `atm_real` → `proxy_fallback`), ±2-grid-step anchor tolerance (study's `strike_step`), strikes picked before the IV lookup, 3-key `iv_source` + `coverage_warning` >20%, `GATE_REAL_IV=0` proxy escape hatch, executor threading (`OrderRecord.iv_source`, `fill_approved` wires `entry_iv_for`), audit CLI `python -m swarm.backtest.real_iv <id>\|--all` → `<id>_skewiv.json`. Skew audits (Dec 9): at the strike anchor both live specs pass 7d again — MU 0.126 / SMTC 0.061 (vs 0.047 / 0.040 at the Phase 16 ATM anchor) — the 7d verdict at real IV is anchor-dependent and stated with audit numbers, not argued; SMTC carries `coverage_warning` (8/483 strike_real, effectively ATM-basis) | `81aa3ed` | done |
-| 20 | The 2×-premium stop shipped: credit stop at `min(2× entry net, full width)` — thin credits exit at −1× credit, rich credits keep the width stop; level-based pnl, split kinds `stopped_2x`/`stopped_width` into `exit_kind`, `stop_mult=None` legacy pin (no env flag), `stop_rule` key in every gate report, audit CLI `--suffix` (`<id>_stop2x.json` evidence). Stop audits (Dec 10): the tail clips (min_r −0.895/−0.799 off −1.0), win_rate gives back ~10pts, mean_R RISES on every profile (MU 7d 0.126→0.133, SMTC 0.061→0.110) — both live specs remain approved | *(pending)* | done |
+| 20 | The 2×-premium stop shipped: credit stop at `min(2× entry net, full width)` — thin credits exit at −1× credit, rich credits keep the width stop; level-based pnl, split kinds `stopped_2x`/`stopped_width` into `exit_kind`, `stop_mult=None` legacy pin (no env flag), `stop_rule` key in every gate report, audit CLI `--suffix` (`<id>_stop2x.json` evidence). Stop audits (Dec 10): the tail clips (min_r −0.895/−0.799 off −1.0), win_rate gives back ~10pts, mean_R RISES on every profile (MU 7d 0.126→0.133, SMTC 0.061→0.110) — both live specs remain approved | `8385b94` | done |
 
 Test suite: `./.venv/bin/python -m unittest discover -s tests` — **176 tests, all green**
 (26 learn/paper [19 + 6 Phase 19 resolver pins + 1 Phase 20 stopped_2x
