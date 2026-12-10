@@ -541,7 +541,11 @@
     "skeptic_action": "kill",
     "killed_by": "skeptic_kill",
     "reason": "Every pillar of the bullish case fails verification: the cited call sweeps and dark-pool prints reference strikes ($18\u2013$25) and spot ($18.42) that no longer exist on the tape, with current underlying at ~$80\u2013$92. Current",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 91.88,
+      "spot_7_trading_days_later": 116.8,
+      "fwd_return_7d": 0.2712
+    }
   },
   {
     "rejection_id": "2026-11-27_SPCX",
@@ -553,7 +557,11 @@
     "skeptic_action": "downgrade",
     "killed_by": "dossier_floor",
     "reason": "The flagged call sweeps show partial confluence \u2014 dark-pool prints on the scan date were predominantly buy-side (several at/above ask incl. a $520K block, ~$2M notional), worth ~+1 on the rubric since size was modest and",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 133.59,
+      "spot_7_trading_days_later": 135.12,
+      "fwd_return_7d": 0.0115
+    }
   },
   {
     "rejection_id": "2026-11-27_AMD",
@@ -565,7 +573,11 @@
     "skeptic_action": "keep",
     "killed_by": "dossier_floor",
     "reason": "The scout's bullish flag is contradicted by the tape: today's largest AMD sweeps were PUT-side ($1.22M Jan-27 390P, $1.16M Jan-28 300P repeated hits, $770K Dec-18 400P) vs smaller call sweeps ($983K Dec-18 375C, $692K Ja",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 424.54,
+      "spot_7_trading_days_later": 418.96,
+      "fwd_return_7d": -0.0131
+    }
   },
   {
     "rejection_id": "2026-12-01_QQQ",
@@ -913,6 +925,54 @@
     "skeptic_action": "kill",
     "killed_by": "dossier_floor",
     "reason": "The flagged green sweeps failed the key confluence test \u2014 zero dark-pool prints on the scan date and no insider confirmation, so the +2/+1 evidence items score zero. Near-term max pain (437.5 on 12/09, 445 on 12/11) sits",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-09_MU",
+    "date": "2026-12-09",
+    "ticker": "MU",
+    "rank": 1,
+    "dossier_verdict": "NO-TRADE",
+    "dossier_score": 8.0,
+    "skeptic_action": "kill",
+    "killed_by": "dossier_floor",
+    "reason": "The flagged sweeps lack corroboration \u2014 dark-pool prints for MU on 2026-12-09 were empty and the insider tool returned no usable net buy/sell figures (UNKNOWN), so zero flow-confirmation points are earned. Dealer positio",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-09_QQQ",
+    "date": "2026-12-09",
+    "ticker": "QQQ",
+    "rank": 2,
+    "dossier_verdict": "NO-TRADE",
+    "dossier_score": 2.0,
+    "skeptic_action": "kill",
+    "killed_by": "dossier_floor",
+    "reason": "The flow scout's sweep flag is unconfirmed \u2014 zero QQQ dark-pool prints on the scan date and no insider signal, so the +2 and +1 confluence bonuses are absent. GEX (flip 648.54, magnet 654, call wall 676, put wall 648) an",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-09_SPY",
+    "date": "2026-12-09",
+    "ticker": "SPY",
+    "rank": 3,
+    "dossier_verdict": "NO-TRADE",
+    "dossier_score": 2.0,
+    "skeptic_action": "keep",
+    "killed_by": "dossier_floor",
+    "reason": "The mandatory NO-TRADE trigger is confirmed via the earnings calendar: AVGO/ADBE report tonight (12/09 postmarket, ~23.8%/~16.8% implied moves) and COST tomorrow (~30.9%), making any SPY directional bet an oversized even",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-09_IWM",
+    "date": "2026-12-09",
+    "ticker": "IWM",
+    "rank": 4,
+    "dossier_verdict": "NO-TRADE",
+    "dossier_score": 3.0,
+    "skeptic_action": "keep",
+    "killed_by": "dossier_floor",
+    "reason": "The flagged green sweeps were NOT accompanied by confirmed same-day dark-pool accumulation (scan-date window empty; 12/08's ~$130M in prints at ~$270 is side-untagged), so the +2 confluence bonus is not earned. The dated",
     "outcome": null
   }
 ]

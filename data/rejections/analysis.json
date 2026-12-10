@@ -1,8 +1,20 @@
 {
-  "judged": 31,
-  "would_have_won": 20,
-  "take_every_candidate_win_rate": 0.645,
+  "judged": 34,
+  "would_have_won": 23,
+  "take_every_candidate_win_rate": 0.676,
   "groups": [
+    {
+      "ticker": "AMD",
+      "week": "2026-W48",
+      "events": 1,
+      "wins": 1
+    },
+    {
+      "ticker": "ANT",
+      "week": "2026-W48",
+      "events": 1,
+      "wins": 1
+    },
     {
       "ticker": "AVGO",
       "week": "2026-W45",
@@ -77,6 +89,12 @@
     },
     {
       "ticker": "QQQ",
+      "week": "2026-W48",
+      "events": 1,
+      "wins": 1
+    },
+    {
+      "ticker": "SPCX",
       "week": "2026-W48",
       "events": 1,
       "wins": 1
