@@ -53,7 +53,8 @@ flow thesis has so far emitted only `bull_put_spread`:
 swarm/
   main.py            # Phase 1 smoke checks (UW / schema / LLM)
   llm.py             # OpenAI-compatible client (SWARM_MODEL)
-  models.py          # TradeSpec, SpecStatus pydantic models
+  models.py          # TradeSpec, SpecStatus pydantic models + the
+                     #   Phase 21 prose-strike cap validator
   specstore.py       # accumulating spec store (upsert by trade_id)
   rejections.py      # rejection log: killed candidates + forward outcomes
   crew.py            # run_scan(): 3-stage CrewAI orchestration + scan CLI

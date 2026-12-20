@@ -75,12 +75,21 @@ geometry and the real chain. **The proxy IV is now quantified: it ran
 assumption. Real historical IV (entitlement verified 2026-12-02) is
 documented as the post-submission fix.
 
-**Cap flag (mentor):** the chair's SMTC structure risks **$360 — over
-the $300 cap** ((5 − 1.40) × 100). The spec's `max_risk_usd` field read
-300, but the prose strikes were never cap-checked — an enforcement gap:
-the schema validates the field, not the structure the prose describes.
-The MU structure ($270) fits. Post-submission fix: validate the prose
-strikes' risk against the cap at spec time.
+**Cap flag (mentor): FIXED pre-send (Phase 21, Dec 20).** the chair's
+SMTC structure risks **$360 — over the $300 cap** ((5 − 1.40) × 100).
+The spec's `max_risk_usd` field read 300, but the prose strikes were
+never cap-checked — an enforcement gap: the schema validates the
+field, not the structure the prose describes (the MU structure, $270,
+fits). `fill_approved` now refuses any spec whose prose structure
+exceeds its cap — stated debit × 100, (width − stated credit) × 100,
+or the width-only bound when no premium is stated. The retrospective
+is sharper than the flag: BOTH live specs fail the width-only check
+($500 prose width vs their $300 fields — neither stated its premium;
+the listed view later priced them $270 fitting and $360 over), while
+the 11-06 backdated record fits exactly at its $300 cap with its
+stated $2.00 credit. The executed records predate the rule — noted,
+not rewritten; the chair prompt now requires strikes + premium in the
+entry_trigger.
 
 **Expected clean expiry:** as of Dec 2, MU had moved 601 → ~719 and
 SMTC 93 → ~107 (`listed_marks.json:underlying_now`) — both short
@@ -223,6 +232,14 @@ earnings binary.
 - **The chair's 6/10 confidence floor is enforced in code**
   (`fill_approved` rejects confidence < 6). The two live specs
   (4.0 / 4.5) predate the rule — noted, not rewritten.
+- **The prose structure is cap-checked (Phase 21, the mentor's cap
+  flag)** — `prose_cap_violations` parses the chair's spread language
+  (sold + bought option legs, stated debit/credit, width-only when
+  unstated) and `fill_approved` refuses any spec whose described risk
+  exceeds `max_risk_usd` — the same enforcement point as the
+  confidence floor. Retrospective: both live specs fail width-only
+  ($500 prose width vs $300 fields); the executed records predate the
+  rule — noted, not rewritten.
 - **Point-in-time discipline** — UW schema audit, date params on all
   dated endpoints, scan-date instruction in every task; locked policy:
   only live-date scans count toward performance claims.

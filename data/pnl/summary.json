@@ -1,5 +1,5 @@
 {
-  "tracked": 4,
+  "tracked": 6,
   "open": 0,
   "closed": 4,
   "realized_pnl_usd": 780.78,
@@ -10,22 +10,32 @@
     {
       "trade_id": "2026-11-03_MU",
       "status": "closed",
-      "changed": true
+      "changed": false
     },
     {
       "trade_id": "2026-11-06_MU",
       "status": "closed",
-      "changed": true
+      "changed": false
     },
     {
       "trade_id": "2026-11-25_MU",
       "status": "closed",
-      "changed": true
+      "changed": false
     },
     {
       "trade_id": "2026-11-25_SMTC",
       "status": "closed",
-      "changed": true
+      "changed": false
+    },
+    {
+      "trade_id": "2026-11-25_MU",
+      "status": null,
+      "changed": false
+    },
+    {
+      "trade_id": "2026-11-25_SMTC",
+      "status": null,
+      "changed": false
     }
   ]
 }

@@ -51,7 +51,7 @@ def fill_approved(specs: list[dict], uw: UWMCPClient,
     and the order records proxy_fallback. Mode off keeps the legacy
     proxy fills byte-identically (iv_source stays null).
     """
-    from swarm.models import TradeSpec
+    from swarm.models import TradeSpec, prose_cap_violations
     if iv_resolver is None:
         from swarm.backtest.real_iv import entry_iv_for, mode_active
         if mode_active():
@@ -72,6 +72,18 @@ def fill_approved(specs: list[dict], uw: UWMCPClient,
                   f"the chair floor {CHAIR_CONFIDENCE_FLOOR}", file=sys.stderr)
             continue
         spec = TradeSpec.model_validate(sp)
+        violations = prose_cap_violations(spec)
+        if violations:
+            # Phase 21 (mentor cap flag): the schema validated the
+            # max_risk_usd FIELD; this refuses the STRUCTURE the prose
+            # describes. Same fill-time enforcement point as the
+            # confidence floor (Phase 11); the executed records predate
+            # the rule — noted, not rewritten.
+            skipped.append({"trade_id": spec.trade_id,
+                            "error": f"prose-cap: {violations[0]}"})
+            print(f"[skip] {spec.trade_id}: prose-cap: {violations[0]}",
+                  file=sys.stderr)
+            continue
         try:
             rec = execute_paper(spec, uw, iv_resolver=iv_resolver)
             sp["status"] = "executed"

@@ -318,5 +318,24 @@ class RepriceHelperTests(unittest.TestCase):
         self.assertIn("unavailable", iv_comparison(None, 60.0))
 
 
+class CliDispatchTests(unittest.TestCase):
+    def test_reprice_subcommand_is_wired(self) -> None:
+        # Phase 21: the documented "swarm.study reprice" finally exists —
+        # argparse registers the choice and main dispatches (network
+        # fully mocked; the reprice module's own greeks tests cover it)
+        from unittest import mock
+
+        from swarm.study.__main__ import main
+        with mock.patch("swarm.study.reprice.reprice") as rep:
+            self.assertEqual(main(["reprice"]), 0)
+        self.assertTrue(rep.called)
+
+    def test_unknown_command_still_rejected(self) -> None:
+        from swarm.study.__main__ import main
+        with self.assertRaises(SystemExit) as cm:
+            main(["bogus"])
+        self.assertEqual(cm.exception.code, 2)
+
+
 if __name__ == "__main__":
     unittest.main()

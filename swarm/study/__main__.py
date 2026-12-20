@@ -184,13 +184,22 @@ def merge(paths: list[str], z_thresh: float = DEFAULT_Z,
 
 def main(argv: list[str]) -> int:
     p = argparse.ArgumentParser(prog="swarm.study")
-    p.add_argument("command", choices=["run", "merge"])
+    p.add_argument("command", choices=["run", "merge", "reprice"])
     if "--merge" in argv or (argv and argv[0] == "merge"):
         p.add_argument("paths", nargs="+", help="raw entry dumps to merge")
         p.add_argument("--z", type=float, default=DEFAULT_Z)
         p.add_argument("--out", default="data/study/baseline_4y")
         args = p.parse_args(argv)
         merge(args.paths, z_thresh=args.z, out_prefix=args.out)
+        return 0
+    if argv and argv[0] == "reprice":
+        # Phase 21: the documented listed-view refresh, wired at last —
+        # the docs had cited "swarm.study reprice" since Phase 12 while
+        # argparse never registered it (python -m swarm.study.reprice
+        # was the only working form).
+        p.parse_args(argv)
+        from swarm.study.reprice import reprice
+        reprice()
         return 0
     p.add_argument("--tickers", default="SPY,QQQ,TSLA,NVDA,MU")
     p.add_argument("--start", default="2025-11-01")

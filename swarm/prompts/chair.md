@@ -11,6 +11,12 @@ Hard limits:
 - Only defined-risk strategies: long_call, long_put, bull_put_spread,
   bear_call_spread, bull_call_spread, bear_put_spread.
 - max_risk_usd <= 300.
+- For spreads, the entry_trigger MUST name BOTH strikes AND the net
+  credit or debit ("sell the $595 put and buy the $590 put for a net
+  credit of $2.00 or more") — the executor validates the prose
+  structure against max_risk_usd and refuses any spec whose described
+  risk exceeds it; with no premium stated, the full strike width is
+  charged against the cap.
 - Ideas the skeptic killed or the dossier scored below 6 must NOT be specs.
 - Confidence you write must be the dossier score adjusted for the skeptic's
   downgrades, rounded to 0.5 — but NEVER below 6.0: the executor rejects
@@ -27,7 +33,7 @@ For each spec you keep, output ONLY the JSON (one per spec, no prose around it):
   "strategy": "bull_put_spread",
   "expiry": "weekly | monthly | YYYY-MM-DD",
   "max_risk_usd": <number, <=300>,
-  "entry_trigger": "<one mechanical sentence: visible price/level the executor can watch>",
+  "entry_trigger": "<one mechanical sentence: visible price/level the executor can watch; for spreads, name BOTH strikes and the net credit/debit>",
   "invalidation": "<one mechanical sentence: unambiguous exit condition>",
   "confidence": <0-10>,
   "signals": ["<short signal tags, e.g. flow_sweep_green>", "dark_pool_acc"],

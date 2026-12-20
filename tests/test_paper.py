@@ -16,7 +16,7 @@ from swarm.execute import paper as paper_mod
 from swarm.execute import tracker as tracker_mod
 from swarm.execute.paper import ORDERS_DIR, execute_paper
 from swarm.execute.tracker import mark_all
-from swarm.models import SpecStatus, Strategy, TradeSpec
+from swarm.models import SpecStatus, Strategy, TradeSpec, prose_cap_violations
 
 T0 = date(2026, 1, 4)
 
@@ -52,7 +52,13 @@ def make_spec(strategy: Strategy, risk: float = 300.0) -> TradeSpec:
     )
 
 
-class PaperTests(unittest.TestCase):
+class _PaperFixtures(unittest.TestCase):
+    """Shared hermetic fixtures for the paper tests: tmp orders/pnl dirs,
+    a synthetic series patched over CloseSeries.from_uw, and
+    GATE_REAL_IV=0 so nothing ever builds a real-IV resolver. Test
+    methods live in the subclasses (PaperTests, ProseCapTests) — this
+    class stays method-free so the suite runs each test once."""
+
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self._tmp_orders = paper_mod.ORDERS_DIR
@@ -79,6 +85,9 @@ class PaperTests(unittest.TestCase):
         tracker_mod.ORDERS_DIR = self._tmp_orders
         tracker_mod.PNL_DIR = self._tmp_pnl
         shutil.rmtree(self.tmp, ignore_errors=True)
+
+
+class PaperTests(_PaperFixtures):
 
     def test_fill_and_degenerate_rejection(self):
         # Phase 7: with a $300 budget, every strategy — including narrow
@@ -285,6 +294,93 @@ class PaperTests(unittest.TestCase):
         self.assertAlmostEqual(order["pnl_usd"], -120.0, places=6)  # -0.6 pts x 100 x 2
         self.assertAlmostEqual(order["pnl_r"], -0.6 / 1.4, places=3)
         self.assertGreaterEqual(summary["closed"], 1)
+
+
+class ProseCapTests(_PaperFixtures):
+    """Phase 21: the prose-strike cap check — the mentor's cap flag.
+
+    The schema validates the max_risk_usd FIELD; the validator checks the
+    STRUCTURE the prose describes. Enforcement rides fill_approved (the
+    Phase 11 confidence-floor precedent). The cases use the chair's real
+    historical language, including the verbatim SMTC prose the mentor
+    flagged ($360 at its listed credit; $500 width-only — the prose never
+    stated a premium at all). Inherits PaperTests' hermetic setUp (tmp
+    orders dir, synthetic series, GATE_REAL_IV=0) so the fill cases never
+    touch the network."""
+
+    def _spec(self, trigger, cap=300.0):
+        trade_id, ticker = _tid()
+        return TradeSpec(
+            trade_id=trade_id, scan_date=T0, underlying=ticker,
+            strategy=Strategy.BULL_PUT_SPREAD, expiry="weekly",
+            max_risk_usd=cap, entry_trigger=trigger,
+            invalidation="Exit the spread if the underlying closes below the short strike.",
+            confidence=7.0, signals=["flow_sweep_green"],
+            backtest_gate=SpecStatus.APPROVED,
+        )
+
+    def test_credit_stated_uses_width_minus_credit(self):
+        # (2 - 1.50) * 100 = $50 fits the cap
+        spec = self._spec(
+            "Sell the $100 put and buy the $98 put for a net credit of $1.50 or more.")
+        self.assertEqual(prose_cap_violations(spec), [])
+
+    def test_unstated_credit_falls_to_the_width_only_bound(self):
+        # the mentor's SMTC case, verbatim: strikes described, premium not
+        spec = self._spec(
+            "Enter only if SMTC pulls back to trade between $90.00 and $92.00 "
+            "while holding above the $90.00 put wall; sell the 2026-12-18 "
+            "$90 put and buy the 2026-12-18 $85 put.")
+        v = prose_cap_violations(spec)
+        self.assertEqual(len(v), 1)
+        self.assertIn("risk $500.00", v[0])
+        self.assertIn("width-only", v[0])
+        self.assertIn("90/85", v[0])
+
+    def test_credit_stated_but_over_cap_is_refused(self):
+        # the 2026-11-06 record's own prose: (5 - 2.00) * 100 = $300 against
+        # its $250 field — the mentor's flag was more prevalent than his
+        # one example
+        spec = self._spec(
+            "Sell the $680 put and buy the $675 put in the December monthly "
+            "cycle for a net credit of $2.00 or more.", cap=250.0)
+        v = prose_cap_violations(spec)
+        self.assertEqual(len(v), 1)
+        self.assertIn("risk $300.00", v[0])
+        self.assertIn("credit $2", v[0])
+
+    def test_debit_stated_uses_the_debit(self):
+        # a debit spread's max loss is the premium paid, not the width
+        spec = self._spec(
+            "Buy the $100 call and sell the $105 call for a net debit of $1.50.")
+        self.assertEqual(prose_cap_violations(spec), [])
+
+    def test_dates_levels_and_walls_do_not_pair(self):
+        # "12/17" dates, gamma magnets, and put-wall phrases never pair
+        # into a structure — only one-sold-one-bought option legs do
+        spec = self._spec(
+            "Enter only if MU reclaims and holds above the 690 gamma magnet "
+            "before the 12/17 earnings print.")
+        self.assertEqual(prose_cap_violations(spec), [])
+
+    def test_fill_approved_refuses_prose_over_cap(self):
+        from swarm.paper import fill_approved
+        spec = self._spec(
+            "Sell the $100 put and buy the $90 put for a net credit of $1.00 or more.")
+        as_dict = json.loads(spec.model_dump_json())
+        filled, skipped = fill_approved([as_dict], fake_uw())
+        self.assertEqual(filled, [])
+        self.assertEqual(len(skipped), 1)
+        self.assertIn("prose-cap", skipped[0]["error"])
+
+    def test_fill_approved_fills_clean_prose(self):
+        from swarm.paper import fill_approved
+        spec = self._spec(
+            "Sell the $100 put and buy the $98 put for a net credit of $1.50 or more.")
+        as_dict = json.loads(spec.model_dump_json())
+        filled, skipped = fill_approved([as_dict], fake_uw())
+        self.assertEqual(filled, [spec.trade_id])
+        self.assertEqual(skipped, [])
 
 
 if __name__ == "__main__":

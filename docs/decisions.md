@@ -190,6 +190,25 @@ Constants: `WIN_RATE_FLOOR = 0.30`, `MEAN_R_FLOOR = 0.05`,
   correction: the pre-Phase-20 stop fired only at full width
   (effectively hold-to-expiry) — the earlier docs' "2× premium"
   wording described a stop the code never had, and now it does.
+- **Phase 21 — the prose-strike cap check (the mentor's cap flag,
+  closed).** The schema validates the `max_risk_usd` FIELD;
+  `models.prose_cap_violations` validates the STRUCTURE the prose
+  describes: one-sold-one-bought option legs in the chair's language
+  ("sell the $595 put and buy the $590 put"), risk charged as the
+  stated debit x 100, (width - stated credit) x 100, or — with no
+  premium stated — the conservative width-only bound, which forces the
+  chair to state its premium (`chair.md` now requires strikes +
+  credit/debit in the entry_trigger). `fill_approved` refuses
+  violating specs — the confidence-floor precedent (Phase 11), same
+  enforcement point. Dates ("12/17"), gamma levels, and put-wall
+  phrases never pair into a structure — only sell/buy + put/call legs
+  do; prose without a describable structure (the 11-03 record) is
+  beyond the check, a documented limit. Retrospective, run against the
+  stored specs: BOTH live specs fail it width-only ($500 prose width
+  vs their $300 fields — neither stated its premium; the listed view
+  later priced them $270 fitting and $360 over), while 11-06 fits
+  exactly at its cap ((5 - 2.00) x 100 = $300 = its $300 field). The
+  executed records predate the rule — noted, not rewritten.
 - **Expiry is `dte` TRADING BARS from entry, not calendar days** (Phase 11,
   mentor-corrected): the Nov-25 entries close **Mon Dec 7** (Thanksgiving
   shifts the bar count), while the chair's listed-structure view uses the

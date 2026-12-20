@@ -13,7 +13,7 @@ in this order before doing anything non-trivial:
 ## Hard rules (do not re-derive these)
 
 - **Test framework is unittest** (pytest is not installed):
-  `./.venv/bin/python -m unittest discover -s tests` — 176 tests, all green.
+  `./.venv/bin/python -m unittest discover -s tests` — 185 tests, all green.
 - **Tests must not import `swarm.crew`** — it spawns the UW MCP server at
   import time. Spec-store and rejection logic live in import-light modules
   (`specstore.py`, `rejections.py`) for exactly this reason.
@@ -63,6 +63,15 @@ in this order before doing anything non-trivial:
   ~10pts of win_rate traded away, mean_R UP on every profile — both
   live specs still approved. Do not restate exit behavior from memory;
   read the report's `stop_rule`.
+- **The prose structure is cap-checked (Phase 21 — the mentor's cap
+  flag, closed).** `fill_approved` refuses any spec whose prose
+  describes a structure riskier than its `max_risk_usd` field: stated
+  debit × 100, (width − stated credit) × 100, or the width-only bound
+  when no premium is stated — so prose that describes strikes without
+  a premium is refused, forcing the chair to state it (chair.md
+  requires it). Both live specs would fail the check width-only
+  ($500 prose width vs $300 fields); the executed records predate the
+  rule — noted, not rewritten.
 - **The IB bridge is construction-verified, transmit-gated** (≥30 closed
   trades + `IB_TRANSMIT=1`, currently 0/30). Never transmit without both.
 - If a GitHub-Actions sandbox is ever built: it must be the **single
@@ -92,7 +101,7 @@ in this order before doing anything non-trivial:
 ## Commands
 
 ```bash
-./.venv/bin/python -m unittest discover -s tests   # the suite (176)
+./.venv/bin/python -m unittest discover -s tests   # the suite (185)
 ./.venv/bin/python -m swarm.main                   # connectivity smoke
 ./.venv/bin/python -m swarm.daily [date]           # scan -> fill -> mark
 ./.venv/bin/python -m swarm.paper mark             # mark the book
