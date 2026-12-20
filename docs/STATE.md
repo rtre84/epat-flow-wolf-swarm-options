@@ -25,8 +25,8 @@ read 63 judged / 35 won / 55.6% (W49 2-of-18, W50 10-of-11).** Live
 scans remain worth running through late December: any approved fill now
 expires before the likely send date. **Phase 21 (Dec 20): the
 prose-strike cap check (the mentor's last named code flag, closed) and
-the `swarm.study reprice` CLI wiring — implemented, 185/185 green, NOT
-yet committed.**
+the `swarm.study reprice` CLI wiring — committed and pushed `9f65bed`,
+185/185 green.**
 
 **Remaining calendar (nothing else needs building):**
 
@@ -70,7 +70,7 @@ must not be lost" section is binding.
 | 18 | Gate approves on the TRADED 7d profile only (mentor-flagged either-leg flaw closed); the 30d profile becomes a diagnostic; re-litigation under the proxy: both live specs still pass 7d (0.133 / 0.059) | `81aa3ed` | done |
 | 19 | Real strike-anchored EOD IV as gate AND fill default: 3-rung ladder (`strike_real` → `atm_real` → `proxy_fallback`), ±2-grid-step anchor tolerance (study's `strike_step`), strikes picked before the IV lookup, 3-key `iv_source` + `coverage_warning` >20%, `GATE_REAL_IV=0` proxy escape hatch, executor threading (`OrderRecord.iv_source`, `fill_approved` wires `entry_iv_for`), audit CLI `python -m swarm.backtest.real_iv <id>\|--all` → `<id>_skewiv.json`. Skew audits (Dec 9): at the strike anchor both live specs pass 7d again — MU 0.126 / SMTC 0.061 (vs 0.047 / 0.040 at the Phase 16 ATM anchor) — the 7d verdict at real IV is anchor-dependent and stated with audit numbers, not argued; SMTC carries `coverage_warning` (8/483 strike_real, effectively ATM-basis) | `81aa3ed` | done |
 | 20 | The 2×-premium stop shipped: credit stop at `min(2× entry net, full width)` — thin credits exit at −1× credit, rich credits keep the width stop; level-based pnl, split kinds `stopped_2x`/`stopped_width` into `exit_kind`, `stop_mult=None` legacy pin (no env flag), `stop_rule` key in every gate report, audit CLI `--suffix` (`<id>_stop2x.json` evidence). Stop audits (Dec 10): the tail clips (min_r −0.895/−0.799 off −1.0), win_rate gives back ~10pts, mean_R RISES on every profile (MU 7d 0.126→0.133, SMTC 0.061→0.110) — both live specs remain approved | `8385b94` | done |
-| 21 | Prose-strike cap validation (the mentor's cap flag, closed): `models.prose_cap_violations` parses the chair's spread prose (sell/buy + put/call legs; stated debit, (width − stated credit)×100, width-only when unstated) and `fill_approved` refuses specs whose described risk exceeds `max_risk_usd` — the confidence-floor precedent; `chair.md` now requires strikes + premium in the prose. Retrospective: both live specs fail width-only ($500 vs their $300 fields — premiums never stated; the listed view priced $270/$360), 11-06 fits exactly at its $300. Also: the documented `swarm.study reprice` subcommand wired at last (argparse had never registered it since Phase 12) | *(pending)* | done |
+| 21 | Prose-strike cap validation (the mentor's cap flag, closed): `models.prose_cap_violations` parses the chair's spread prose (sell/buy + put/call legs; stated debit, (width − stated credit)×100, width-only when unstated) and `fill_approved` refuses specs whose described risk exceeds `max_risk_usd` — the confidence-floor precedent; `chair.md` now requires strikes + premium in the prose. Retrospective: both live specs fail width-only ($500 vs their $300 fields — premiums never stated; the listed view priced $270/$360), 11-06 fits exactly at its $300. Also: the documented `swarm.study reprice` subcommand wired at last (argparse had never registered it since Phase 12) | `9f65bed` | done |
 
 Test suite: `./.venv/bin/python -m unittest discover -s tests` — **185 tests, all green**
 (33 learn/paper [19 + 6 Phase 19 resolver pins + 1 Phase 20 stopped_2x
