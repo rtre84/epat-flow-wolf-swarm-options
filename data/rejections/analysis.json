@@ -1,13 +1,19 @@
 {
-  "judged": 34,
-  "would_have_won": 23,
-  "take_every_candidate_win_rate": 0.676,
+  "judged": 63,
+  "would_have_won": 35,
+  "take_every_candidate_win_rate": 0.556,
   "groups": [
     {
       "ticker": "AMD",
       "week": "2026-W48",
       "events": 1,
       "wins": 1
+    },
+    {
+      "ticker": "AMD",
+      "week": "2026-W49",
+      "events": 1,
+      "wins": 0
     },
     {
       "ticker": "ANT",
@@ -34,10 +40,52 @@
       "wins": 1
     },
     {
+      "ticker": "DELL",
+      "week": "2026-W49",
+      "events": 1,
+      "wins": 0
+    },
+    {
+      "ticker": "FLR",
+      "week": "2026-W49",
+      "events": 1,
+      "wins": 1
+    },
+    {
       "ticker": "GPN",
       "week": "2026-W48",
       "events": 1,
       "wins": 1
+    },
+    {
+      "ticker": "IONQ",
+      "week": "2026-W49",
+      "events": 2,
+      "wins": 0
+    },
+    {
+      "ticker": "IWM",
+      "week": "2026-W50",
+      "events": 1,
+      "wins": 1
+    },
+    {
+      "ticker": "META",
+      "week": "2026-W50",
+      "events": 1,
+      "wins": 1
+    },
+    {
+      "ticker": "MSFT",
+      "week": "2026-W49",
+      "events": 1,
+      "wins": 0
+    },
+    {
+      "ticker": "MSTR",
+      "week": "2026-W50",
+      "events": 1,
+      "wins": 0
     },
     {
       "ticker": "MU",
@@ -50,6 +98,18 @@
       "week": "2026-W46",
       "events": 2,
       "wins": 1
+    },
+    {
+      "ticker": "MU",
+      "week": "2026-W49",
+      "events": 1,
+      "wins": 1
+    },
+    {
+      "ticker": "MU",
+      "week": "2026-W50",
+      "events": 2,
+      "wins": 2
     },
     {
       "ticker": "NVDA",
@@ -68,6 +128,18 @@
       "week": "2026-W48",
       "events": 1,
       "wins": 0
+    },
+    {
+      "ticker": "NVDA",
+      "week": "2026-W49",
+      "events": 1,
+      "wins": 0
+    },
+    {
+      "ticker": "PANW",
+      "week": "2026-W50",
+      "events": 1,
+      "wins": 1
     },
     {
       "ticker": "QQQ",
@@ -94,6 +166,42 @@
       "wins": 1
     },
     {
+      "ticker": "QQQ",
+      "week": "2026-W49",
+      "events": 3,
+      "wins": 0
+    },
+    {
+      "ticker": "QQQ",
+      "week": "2026-W50",
+      "events": 1,
+      "wins": 1
+    },
+    {
+      "ticker": "SMH",
+      "week": "2026-W49",
+      "events": 1,
+      "wins": 0
+    },
+    {
+      "ticker": "SMH",
+      "week": "2026-W50",
+      "events": 1,
+      "wins": 1
+    },
+    {
+      "ticker": "SNDK",
+      "week": "2026-W49",
+      "events": 1,
+      "wins": 0
+    },
+    {
+      "ticker": "SNDK",
+      "week": "2026-W50",
+      "events": 1,
+      "wins": 1
+    },
+    {
       "ticker": "SPCX",
       "week": "2026-W48",
       "events": 1,
@@ -112,6 +220,24 @@
       "wins": 1
     },
     {
+      "ticker": "SPY",
+      "week": "2026-W49",
+      "events": 1,
+      "wins": 0
+    },
+    {
+      "ticker": "SPY",
+      "week": "2026-W50",
+      "events": 1,
+      "wins": 1
+    },
+    {
+      "ticker": "TQQQ",
+      "week": "2026-W49",
+      "events": 1,
+      "wins": 0
+    },
+    {
       "ticker": "TSLA",
       "week": "2026-W43",
       "events": 1,
@@ -124,6 +250,18 @@
       "wins": 1
     },
     {
+      "ticker": "TSLA",
+      "week": "2026-W49",
+      "events": 1,
+      "wins": 0
+    },
+    {
+      "ticker": "TSLA",
+      "week": "2026-W50",
+      "events": 1,
+      "wins": 1
+    },
+    {
       "ticker": "TSM",
       "week": "2026-W45",
       "events": 2,
@@ -132,6 +270,18 @@
     {
       "ticker": "TSM",
       "week": "2026-W46",
+      "events": 1,
+      "wins": 0
+    },
+    {
+      "ticker": "TSM",
+      "week": "2026-W49",
+      "events": 1,
+      "wins": 0
+    },
+    {
+      "ticker": "XLI",
+      "week": "2026-W49",
       "events": 1,
       "wins": 0
     }

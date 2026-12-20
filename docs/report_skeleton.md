@@ -64,8 +64,8 @@ Polygon closes, `data/study/listed_marks.json`):
 
 | Trade | Listed structure | Entry credit (real) | Entry IV (real / proxy) | Mark | Unrealized |
 |---|---|---|---|---|---|
-| MU | 595/590P exp 2026-12-11 | 2.30 | **97.5% / 153.9%** | 0.41 | +1.89 pts/contract |
-| SMTC | 90/85P exp 2026-12-18 | 1.40 | **104.2% / 189.4%** | 0.16 | +1.24 pts/contract |
+| MU | 595/590P exp 2026-12-11 | 2.30 | **97.5% / 153.9%** | 0.01 (settled) | **+2.29 pts/contract — expired worthless Dec 11** (spot finished 756.75, 26% above entry) |
+| SMTC | 90/85P exp 2026-12-18 | 1.40 | **104.2% / 189.4%** | 0.00 (settled) | **+1.40 pts/contract — expired worthless Dec 18** (spot finished 125.22, 39% above the short) |
 
 The listed structures captured richer credits than the proxy fills
 (MU 2.30 vs 0.97) — a documented fidelity gap between the simulator's
@@ -107,13 +107,21 @@ claim: 2 trades, both expiry winners.**
   claim per the point-in-time policy.
 - **Learning loop: stayed passive by design** — 4 closed < 10 required;
   no directive emitted ("insufficient data never drives the LLM").
-- Listed view as of Dec 7: MU 595/590 Dec-11 marked 0.65 →
-  **+1.65 pts/contract unrealized** (settles Fri Dec 11); SMTC 90/85
-  Dec-18 marked 1.25 → +0.15 pts/contract (final mark as-of at
-  submission; expires Dec 18, post-deadline).
-- Rejection log after the Dec 7 refresh: **31 judged / 20
-  would-have-won / 64.5% take-every-candidate** (final refresh ~Dec 14
-  for the Dec 1–3 kills).
+- Listed view — **BOTH STRUCTURES SETTLED (final reprice Dec 20). MU
+  595/590 expired worthless Dec 11 → the full 2.30 credit captured,
+  +2.29 pts/contract realized** (spot finished 756.75 at expiry, 26%
+  above entry; IV at settle 88.6 vs the 153.9 proxy; the stock has
+  since run to 806). **SMTC 90/85 expired worthless Dec 18 → the full
+  1.40 credit captured, +1.40 pts/contract realized** (spot finished
+  125.22 at expiry, 39% above the 90 short — a +20% rip into expiry;
+  the contract chain's last traded close was 0.17 on Dec 15, the
+  settle itself being the underlying at expiry). The real-quotes view
+  completes with both live structures as realized winners.
+- Rejection log, **final refresh Dec 20: 63 judged / 35
+  would-have-won / 55.6% take-every-candidate** — the W49 risk-off
+  kills went 2-of-18 (vindicated), the W50 pre-earnings stand-down
+  10-of-11 (it skipped the rally); the verdict stands, now with the
+  mechanism visible.
 - Baseline comparison: the two live trades' +0.94/+0.99 R sit above the
   ordinary-day median (+0.27 R pooled) — consistent with the null
   reading, not evidence against it (n=2, labeled as such).
@@ -173,24 +181,37 @@ the mentor's 4.89-credit-on-a-5-wide example and 13 like it.
 - Interpretation unchanged: any FlowWolf value must come from its
   qualitative filtering — which §5 now judges honestly.
 
-## 5. Rejection Log — the honest verdict (mentor-corrected)
+## 5. Rejection Log — the honest verdict (mentor-corrected; final counts Dec 20)
 
-51 rejection records across the scan history (as of Dec 3; the Dec 1–3
-re-scans added 13); 26 judged with forward 7-day outcomes; duplicate
-records repaired (one fall counted once).
+75 rejection records across the scan history; 63 judged with forward
+7-day outcomes (the Dec 15 kills pend ~Dec 24); duplicate records
+repaired (one fall counted once). The Dec 15 scan was the second
+consecutive disciplined empty day — five candidates (MU, TSLA, WU, GLD,
+XLI) all killed or below the chair's 6.0 floor ahead of MU's 12/17
+earnings binary.
 
-- **Take-every-candidate win rate: 65.4%** — 17 of 26 rejected ideas
+- **Take-every-candidate win rate: 55.6%** — 35 of 63 rejected ideas
   would have won as budget-capped put spreads (strike-aware test: win =
-  7-day close above the short strike).
+  7-day close above the short strike). The December cohorts split hard
+  in opposite directions: the early-month W49 kills (the risk-off tape)
+  went **2-of-18** — the skeptics were nearly all right — while the
+  W50 kills made ahead of the earnings cluster (Dec 8–9) went
+  **10-of-11**: the stand-down skipped the rally that followed the
+  prints. Defensible ex-ante on binary risk; costly ex-post.
 - Grouped by ticker × ISO week (the NVDA kills across Nov 2–11 are one
-  earnings-crash event, not seven independent vindications): **the
-  zero-win groups are NVDA (6 events) and TSM's Nov W46 group (1
-  event); NVDA is the only multi-event one.** The other grouped events
-  carry 17 wins (MU's W46 group, for instance, went 1-of-2).
-- **Verdict: we cannot yet say the filters work.** The evidence is
-  consistent with *event avoidance* (dodging one earnings crash) rather
-  than selection skill, and the sample of independent events is too
-  small. This replaces the earlier "filters demonstrably work" claim.
+  earnings-crash event, not independent vindications): **the zero-win
+  multi-event groups are NVDA (8 events across W45–W49) and the W49
+  risk-off cohort; TSM carries 1 win in 4 events across three
+  weeks.** The winning groups remain MU (7-of-8) and QQQ (7-of-7
+  through W48, then 0-of-3 in W49).
+- **Verdict: "we cannot yet say the filters work" — the fuller sample
+  says so more firmly, and the mechanism is now visible.** Roughly half
+  the kills would have won either way; the clean vindications (NVDA's
+  crash cluster, the W49 tape) are *event avoidance*, not selection
+  skill; and the pre-earnings stand-downs that skipped the rally show
+  the same discipline cutting the other way. The two empty days (Dec 9,
+  Dec 15) are the live face of it. This replaces the earlier "filters
+  demonstrably work" claim.
 
 ## 6. Code-Level Guarantees (mentor items, shipped)
 
@@ -297,10 +318,12 @@ records repaired (one fall counted once).
 | Wed Dec 16 evening | Final mark run — everything closed or marked as-of |
 | Dec 14–16 | Docx transcription from this skeleton (§6 ready after Dec 7) |
 
-**Deadline notes for the report:** SMTC's listed expiry is **Dec 18 — after
-submission**; report its final mark as-of the last day, stated explicitly
-("unexpired at submission"). Any position still open at the deadline is
-reported marked-to-market, not settled.
+**Deadline notes for the report:** the EPAT program has not yet requested
+the write-up (support staff, confirmed Dec 20); the send is now expected
+the **first week of January 2027**. SMTC's listed expiry (Dec 18) has
+SETTLED — the earlier "unexpired at submission" convention is retired;
+both listed structures report as realized winners. Any position still
+open at the send date is reported marked-to-market, not settled.
 
 ### Compilation checklist (final week)
 
@@ -309,14 +332,24 @@ reported marked-to-market, not settled.
       SMTC +0.988R); book-level +$780.78, the two back-dated records
       noted as bookkeeping duplicates. §3 CLOSED block carries the table
 - [x] Reprice after Dec 7 — DONE (MU +1.65 pts/contract, SMTC +0.15);
-      REMAINING: after Dec 11 (MU's listed expiry settles) and Dec 16
-      evening (SMTC final mark, reported "unexpired at submission")
+      [x] reprice after Dec 11 — DONE (Dec 12): MU's listed expiry
+      SETTLED — both puts expired worthless, the full 2.30 credit
+      captured, +2.29 pts/contract realized (spot finished 756.75);
+      [x] reprice Dec 20 — DONE: SMTC's expiry SETTLED — both puts
+      expired worthless (spot finished 125.22, 39% above the short),
+      the full 1.40 credit captured, +1.40 pts/contract realized.
+      The listed view is COMPLETE: both structures realized winners;
+      no further reprice before the send.
 - [x] First `swarm.rejections mark` + `analyze` — DONE: 31 judged /
-      20 would-have-won / 64.5%; REMAINING: ~Dec 14 for the Dec 1 and
-      Dec 3 kills; update §5 counts and the record total then
+      20 would-have-won / 64.5%; [x] FINAL refresh — DONE (Dec 20):
+      **63 judged / 35 would-have-won / 55.6%**; §5 rewritten with the
+      final counts and the cohort split (W49 2-of-18, W50 10-of-11);
+      record total 75, 12 pending (Dec 15 kills, ~Dec 24)
 - [ ] Copy the build-history line from `docs/STATE.md` (Phases 1–17
-      committed through `3d001cd`, 148 tests; Phases 18–19 implemented
-      Dec 9 — 168 tests — pending commit at transcription time)
-- [ ] Transcribe into the docx Dec 14–16; keep the three tables intact
+      committed through `3d001cd`; Phases 18–19 `81aa3ed`, Phase 20
+      `8385b94` — 176 tests green)
+- [ ] Transcribe into the docx (send expected first week of Jan 2027
+      — the program has not yet requested it); keep the three tables
+      intact
 - [ ] Abstract = the headline: a carefully built pipeline, a null
       baseline, and too few live trades to judge

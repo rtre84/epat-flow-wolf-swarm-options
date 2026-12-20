@@ -15,7 +15,15 @@ user-directed) committed and pushed `8385b94`: the 2×-premium stop —
 credit exits at min(2× entry credit, full width), evidence in
 `<id>_stop2x.json` audits (tail clipped, mean_R up, both live specs
 still approved).**
-Submission deadline: **Dec 17–18, 2026.**
+**Write-up status (Dec 20): the program has NOT yet requested the
+write-up (support staff confirmed); the send is expected the first week
+of Jan 2027 — the assumed Dec 17–18 deadline was ours, not theirs. The
+wrap-up landed Dec 20: both listed structures SETTLED as realized
+winners (MU +2.29 pts/contract at the Dec 11 expiry; SMTC +1.40 at Dec
+18 — spot 125.22, 39% above the short), and the final rejection counts
+read 63 judged / 35 won / 55.6% (W49 2-of-18, W50 10-of-11).** Live
+scans remain worth running through late December: any approved fill now
+expires before the likely send date.
 
 **Remaining calendar (nothing else needs building):**
 

@@ -589,7 +589,11 @@
     "skeptic_action": "kill",
     "killed_by": "dossier_floor",
     "reason": "The flow scout's call-skewed sweeps (e.g., $48.5M premium on the 668C, $33.3M on the 670C) were NOT accompanied by dark-pool accumulation (0 prints today) and insider data is N/A for the ETF, so the +2/+1 confluence bonu",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 670.01,
+      "spot_7_trading_days_later": 632.6,
+      "fwd_return_7d": -0.0558
+    }
   },
   {
     "rejection_id": "2026-12-01_MSFT",
@@ -601,7 +605,11 @@
     "skeptic_action": "keep",
     "killed_by": "dossier_floor",
     "reason": "Call sweeps were genuinely call-skewed ($4.18M 465C Feb-27, $1.72M 472.5C Dec-18, $662K 480C, $419K 510C vs a single $980K 420P), but the +2 confirmation leg fails \u2014 dark pool returned zero prints and spot closed DOWN ~1",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 475.46,
+      "spot_7_trading_days_later": 441.6,
+      "fwd_return_7d": -0.0712
+    }
   },
   {
     "rejection_id": "2026-12-01_TSM",
@@ -613,7 +621,11 @@
     "skeptic_action": "kill",
     "killed_by": "dossier_floor",
     "reason": "The flagged flow is confirmed and unambiguous \u2014 repeated call sweeps totaling $2.5M-$6.3M each, dominated by Jan-2029 $350C on the ask side (underlying 374.5-378.7), plus Sep-2027 $420C call buying, against only one $965",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 378.32,
+      "spot_7_trading_days_later": 324.26,
+      "fwd_return_7d": -0.1429
+    }
   },
   {
     "rejection_id": "2026-12-01_SPX",
@@ -637,7 +649,11 @@
     "skeptic_action": "kill",
     "killed_by": "dossier_floor",
     "reason": "The flagged call sweeps are NOT accompanied by dark-pool accumulation (empty prints today), removing the primary +2 confluence. Insider data is unusable (roster only, no net values), so the +1 alignment cannot be awarded",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 49.99,
+      "spot_7_trading_days_later": 48.12,
+      "fwd_return_7d": -0.0374
+    }
   },
   {
     "rejection_id": "2026-12-01_DELL",
@@ -649,7 +665,11 @@
     "skeptic_action": "keep",
     "killed_by": "dossier_floor",
     "reason": "Flow was confirmed \u2014 ~$11.6M in call-side sweeps on 2026-12-01 (incl. $9.79M Sep-17 340C, $1.11M 12/04 300C ITM, $366K 12/31 340C, $350K LEAPS 550C) \u2014 but it earned none of the +2 dark-pool confluence bonus because the s",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 353.01,
+      "spot_7_trading_days_later": 329.99,
+      "fwd_return_7d": -0.0652
+    }
   },
   {
     "rejection_id": "2026-12-03_XLI",
@@ -661,7 +681,11 @@
     "skeptic_action": "downgrade",
     "killed_by": "dossier_floor",
     "reason": "The flow scout's sweep premise did NOT confirm \u2014 get_flow_alerts for XLI on 2026-12-03 returned zero sweeps, so the +2 flow/dark-pool confluence is unavailable and dark-pool accumulation is absent. What remains is positi",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 172.3,
+      "spot_7_trading_days_later": 162.15,
+      "fwd_return_7d": -0.0589
+    }
   },
   {
     "rejection_id": "2026-12-03_AMD",
@@ -673,7 +697,11 @@
     "skeptic_action": "kill",
     "killed_by": "dossier_floor",
     "reason": "The flagged green sweeps were NOT accompanied by any dark-pool accumulation (zero prints on the scan date) and the insider tool returned no net figures, so the two primary confirmation legs of the bullish idea are absent",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 490.43,
+      "spot_7_trading_days_later": 408.5,
+      "fwd_return_7d": -0.1671
+    }
   },
   {
     "rejection_id": "2026-12-03_SPXW",
@@ -697,7 +725,11 @@
     "skeptic_action": "kill",
     "killed_by": "dossier_floor",
     "reason": "The flagged green sweeps are unconfirmed \u2014 the 2026-12-03 dark-pool tape is empty and adjacent prints are small retail-sized mixed lots, so the +2 flow-confirmation point is missed. Insider activity is empty (ETF, no ins",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 53.67,
+      "spot_7_trading_days_later": 44.06,
+      "fwd_return_7d": -0.1791
+    }
   },
   {
     "rejection_id": "2026-12-03_QQQ",
@@ -709,7 +741,11 @@
     "skeptic_action": "keep",
     "killed_by": "dossier_floor",
     "reason": "The flagged green sweeps got zero confirmation from dark-pool prints (empty 12/03 tape), so the +2 flow-confirmation item fails and the bull case is unsupported. Dated GEX shows spot (672.16) pinned on the gamma flip (67",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 672.16,
+      "spot_7_trading_days_later": 631.8,
+      "fwd_return_7d": -0.06
+    }
   },
   {
     "rejection_id": "2026-12-03_SPY",
@@ -721,7 +757,11 @@
     "skeptic_action": "downgrade",
     "killed_by": "dossier_floor",
     "reason": "The dated GEX read (2026-12-03) is the bullish-killer/bearish-maker here: spot ~730 sits below the 743.25 gamma flip with call wall 740/magnet 740 overhead, so dealers are short gamma and hedge with the trend, aligning w",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 739.18,
+      "spot_7_trading_days_later": 697.43,
+      "fwd_return_7d": -0.0565
+    }
   },
   {
     "rejection_id": "2026-12-03_TSLA",
@@ -733,7 +773,11 @@
     "skeptic_action": "kill",
     "killed_by": "dossier_floor",
     "reason": "The flow scout's green sweeps were NOT accompanied by dark-pool accumulation \u2014 the 2026-12-03 dark-pool tape shows only small extended-hours blocks (~$3.4M total), failing the key +2 confluence test. Dealer positioning o",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 424.76,
+      "spot_7_trading_days_later": 362.57,
+      "fwd_return_7d": -0.1464
+    }
   },
   {
     "rejection_id": "2026-12-03_IONQ",
@@ -745,7 +789,11 @@
     "skeptic_action": "kill",
     "killed_by": "dossier_floor",
     "reason": "The bullish sweep flow failed the key confirmation test \u2014 zero dark-pool prints on the 2026-12-03 window \u2014 so no +2 confluence, and the insider tool gave no net figures (UNKNOWN). Structure is at odds with a long thesis:",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 34.64,
+      "spot_7_trading_days_later": 28.4,
+      "fwd_return_7d": -0.1801
+    }
   },
   {
     "rejection_id": "2026-12-04_SMH",
@@ -757,7 +805,11 @@
     "skeptic_action": "keep",
     "killed_by": "dossier_floor",
     "reason": "The flagged green sweeps got zero corroboration \u2014 dark-pool prints (2026-12-04 window) were empty (+0 on the +2 confluence item) and insider activity was empty/neutral (+0), so per the regime advisory (\"size down where f",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 440.79,
+      "spot_7_trading_days_later": 409.58,
+      "fwd_return_7d": -0.0708
+    }
   },
   {
     "rejection_id": "2026-12-04_SNDK",
@@ -769,7 +821,11 @@
     "skeptic_action": "keep",
     "killed_by": "dossier_floor",
     "reason": "The confirmed SNDK flow is actually a bearish 12/11 96.88 PUT sweep ($273.7K premium, 595 contracts, 30 trade count, vol/OI 5.68, IV ~127%), aligning with the regime's put-premium-led tape (~$9M semiconductor put sweeps)",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 102.46,
+      "spot_7_trading_days_later": 82.25,
+      "fwd_return_7d": -0.1972
+    }
   },
   {
     "rejection_id": "2026-12-04_IONQ",
@@ -781,7 +837,11 @@
     "skeptic_action": "downgrade",
     "killed_by": "dossier_floor",
     "reason": "Flow alerts on 2026-12-04 confirm ~$10.7M of bearish PUT sweeps (headline $8.93M Jan-15 30-strike sweep, 20,067 contracts, flagged \"SweepsFollowedByFloor\", plus $1.54M and $252K 30-strike sweeps) \u2014 this is the confirmed-",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 30.99,
+      "spot_7_trading_days_later": 29.76,
+      "fwd_return_7d": -0.0397
+    }
   },
   {
     "rejection_id": "2026-12-04_MU",
@@ -793,7 +853,11 @@
     "skeptic_action": "kill",
     "killed_by": "dossier_floor",
     "reason": "Dark-pool accumulation is genuinely large (~$63M+, incl. the 459K-share $103.20 block), but the flagged MU sweeps could not be verified (flow alerts empty on 2024-12-04), breaking the core flow-plus-dark-pool confluence.",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 727.08,
+      "spot_7_trading_days_later": 743.26,
+      "fwd_return_7d": 0.0223
+    }
   },
   {
     "rejection_id": "2026-12-04_NVDA",
@@ -805,7 +869,11 @@
     "skeptic_action": "downgrade",
     "killed_by": "dossier_floor",
     "reason": "Scan-date flow alerts confirm the scout's flag (green call sweeps: ~$2.62M 150C 2/19, ~$2.59M 135C 1/8, ~$1.33M 210C 1/28, spot ~137\u2013139.5), but the +2 confirmation fails because dark-pool tape that day shows only small ",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 138.81,
+      "spot_7_trading_days_later": 119.22,
+      "fwd_return_7d": -0.1411
+    }
   },
   {
     "rejection_id": "2026-12-04_QQQ",
@@ -817,7 +885,11 @@
     "skeptic_action": "keep",
     "killed_by": "dossier_floor",
     "reason": "The flagged sweeps were NOT accompanied by dark-pool accumulation (the 2026-12-04 dark-pool window returned zero prints) and there is no insider signal (empty 30d file, as expected for an ETF), so the +2 flow and +1 insi",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 654.41,
+      "spot_7_trading_days_later": 626.53,
+      "fwd_return_7d": -0.0426
+    }
   },
   {
     "rejection_id": "2026-12-04_SPXW",
@@ -841,7 +913,11 @@
     "skeptic_action": null,
     "killed_by": "chair",
     "reason": "",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 455.14,
+      "spot_7_trading_days_later": 455.27,
+      "fwd_return_7d": 0.0003
+    }
   },
   {
     "rejection_id": "2026-12-07_TSLA",
@@ -853,7 +929,11 @@
     "skeptic_action": "keep",
     "killed_by": "dossier_floor",
     "reason": "The flagged green sweeps were NOT accompanied by dark-pool accumulation \u2014 get_dark_pool_trades for 2026-12-07 returned zero TSLA prints on both queries, so the +2 confluence bonus is unconfirmed. The insider endpoint ret",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 368.12,
+      "spot_7_trading_days_later": 363.56,
+      "fwd_return_7d": -0.0124
+    }
   },
   {
     "rejection_id": "2026-12-07_SNDK",
@@ -865,7 +945,11 @@
     "skeptic_action": "kill",
     "killed_by": "dossier_floor",
     "reason": "The flagged sweeps were accompanied by real dark-pool buying (~$3.3M visible, led by 8,695 @ $90.24 and 8,000 @ $90.67), earning the +2, and dated max pain (96.88 for 12/11) coinciding with the 96.88 call wall above spot",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 90.83,
+      "spot_7_trading_days_later": 92.01,
+      "fwd_return_7d": 0.013
+    }
   },
   {
     "rejection_id": "2026-12-07_MU",
@@ -877,7 +961,11 @@
     "skeptic_action": "kill",
     "killed_by": "dossier_floor",
     "reason": "The flow scout's green sweeps are NOT confirmed by dark-pool accumulation \u2014 scan-date prints total only ~$2.5M across small extended-hours clips vs 38.6M avg daily volume, so the +2 confluence credit is withheld. Insider",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 678.12,
+      "spot_7_trading_days_later": 801.79,
+      "fwd_return_7d": 0.1824
+    }
   },
   {
     "rejection_id": "2026-12-07_SPX",
@@ -901,7 +989,11 @@
     "skeptic_action": "downgrade",
     "killed_by": "dossier_floor",
     "reason": "Flow confluence is confirmed \u2014 the scout's green sweeps were accompanied by genuine buy-side dark-pool accumulation on the 2026-12-07 tape (two ~$976K 15,000-share blocks at/above ask plus $385K/$267K/$234K prints, ~$3.6",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 65.07,
+      "spot_7_trading_days_later": 53.63,
+      "fwd_return_7d": -0.1758
+    }
   },
   {
     "rejection_id": "2026-12-07_META",
@@ -913,7 +1005,11 @@
     "skeptic_action": "downgrade",
     "killed_by": "chair",
     "reason": "The headline flow survives the hedge check as a clean single-leg LEAPS call sweep, and the embedded next_earnings_date (2027-01-27) resolves the regime's binary-event flag with no earnings inside the 7-day window. Howeve",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 650.6,
+      "spot_7_trading_days_later": 677.91,
+      "fwd_return_7d": 0.042
+    }
   },
   {
     "rejection_id": "2026-12-07_SMH",
@@ -925,7 +1021,11 @@
     "skeptic_action": "kill",
     "killed_by": "dossier_floor",
     "reason": "The flagged green sweeps failed the key confluence test \u2014 zero dark-pool prints on the scan date and no insider confirmation, so the +2/+1 evidence items score zero. Near-term max pain (437.5 on 12/09, 445 on 12/11) sits",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 423.32,
+      "spot_7_trading_days_later": 432.29,
+      "fwd_return_7d": 0.0212
+    }
   },
   {
     "rejection_id": "2026-12-09_MU",
@@ -937,7 +1037,11 @@
     "skeptic_action": "kill",
     "killed_by": "dossier_floor",
     "reason": "The flagged sweeps lack corroboration \u2014 dark-pool prints for MU on 2026-12-09 were empty and the insider tool returned no usable net buy/sell figures (UNKNOWN), so zero flow-confirmation points are earned. Dealer positio",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 739.08,
+      "spot_7_trading_days_later": 806.37,
+      "fwd_return_7d": 0.091
+    }
   },
   {
     "rejection_id": "2026-12-09_QQQ",
@@ -949,7 +1053,11 @@
     "skeptic_action": "kill",
     "killed_by": "dossier_floor",
     "reason": "The flow scout's sweep flag is unconfirmed \u2014 zero QQQ dark-pool prints on the scan date and no insider signal, so the +2 and +1 confluence bonuses are absent. GEX (flip 648.54, magnet 654, call wall 676, put wall 648) an",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 653.69,
+      "spot_7_trading_days_later": 677.9,
+      "fwd_return_7d": 0.037
+    }
   },
   {
     "rejection_id": "2026-12-09_SPY",
@@ -961,7 +1069,11 @@
     "skeptic_action": "keep",
     "killed_by": "dossier_floor",
     "reason": "The mandatory NO-TRADE trigger is confirmed via the earnings calendar: AVGO/ADBE report tonight (12/09 postmarket, ~23.8%/~16.8% implied moves) and COST tomorrow (~30.9%), making any SPY directional bet an oversized even",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 724.75,
+      "spot_7_trading_days_later": 727.39,
+      "fwd_return_7d": 0.0036
+    }
   },
   {
     "rejection_id": "2026-12-09_IWM",
@@ -973,6 +1085,70 @@
     "skeptic_action": "keep",
     "killed_by": "dossier_floor",
     "reason": "The flagged green sweeps were NOT accompanied by confirmed same-day dark-pool accumulation (scan-date window empty; 12/08's ~$130M in prints at ~$270 is side-untagged), so the +2 confluence bonus is not earned. The dated",
+    "outcome": {
+      "spot_at_rejection": 272.44,
+      "spot_7_trading_days_later": 266.81,
+      "fwd_return_7d": -0.0207
+    }
+  },
+  {
+    "rejection_id": "2026-12-15_MU",
+    "date": "2026-12-15",
+    "ticker": "MU",
+    "rank": 1,
+    "dossier_verdict": "NO-TRADE",
+    "dossier_score": 1.0,
+    "skeptic_action": "kill",
+    "killed_by": "dossier_floor",
+    "reason": "The flagged green $800C sweeps (~$2.5M, ~$2.4M, ~$1.6M premium) got zero confirmation from dark-pool prints (empty array on 2026-12-14) and no insider-buy corroboration (insider tool returned no net figures), so the +2/+",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-15_TSLA",
+    "date": "2026-12-15",
+    "ticker": "TSLA",
+    "rank": 2,
+    "dossier_verdict": "NO-TRADE",
+    "dossier_score": 3.0,
+    "skeptic_action": "kill",
+    "killed_by": "dossier_floor",
+    "reason": "The flagged sweeps were only partially corroborated \u2014 dark-pool blocks are real and sizable (2,996-sh/$1.086M, 1,426-sh/$518K, multiple $300K+ prints, ask-side lean) but side attribution is incomplete, earning partial cr",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-15_WU",
+    "date": "2026-12-15",
+    "ticker": "WU",
+    "rank": 3,
+    "dossier_verdict": "NO-TRADE",
+    "dossier_score": 3.0,
+    "skeptic_action": "keep",
+    "killed_by": "dossier_floor",
+    "reason": "Dark-pool tape confirms the sweep flag with genuine buy-side accumulation (332K and 182K-share blocks as spot climbed $5.95\u2192$6.16), earning the +2 flow-confluence point, and the earnings window is clear. But the dated Ma",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-15_GLD",
+    "date": "2026-12-15",
+    "ticker": "GLD",
+    "rank": 4,
+    "dossier_verdict": "NO-TRADE",
+    "dossier_score": 4.0,
+    "skeptic_action": "kill",
+    "killed_by": "dossier_floor",
+    "reason": "Dark-pool tape confirms large blocks on 12/14 with a slight ask-side lean, but the mega-prints' direction is unverifiable, so only partial (+1) sweep-accompaniment credit. Dated GEX puts spot just above the 334.14 flip a",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-15_XLI",
+    "date": "2026-12-15",
+    "ticker": "XLI",
+    "rank": 5,
+    "dossier_verdict": "NO-TRADE",
+    "dossier_score": 2.0,
+    "skeptic_action": "keep",
+    "killed_by": "dossier_floor",
+    "reason": "The bullish sweep flag gets zero confirmation: dark-pool prints for XLI on 2026-12-14 were empty and there is no insider signal (N/A for an ETF), so the +2/+1 confluence bonuses are absent. Dated GEX shows spot 162.15 ju",
     "outcome": null
   }
 ]
