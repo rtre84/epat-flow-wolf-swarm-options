@@ -302,6 +302,22 @@ earnings binary.
   a real, stated fidelity gap between the two engines, replacing the
   earlier misnomer where the docs claimed the stop before the code
   had it.
+- **Why "too few live trades" is structural, not a TODO — the power
+  math.** Judging a live win-rate edge needs samples on the order of
+  hundreds of closed trades per arm: ≈170 per arm (80% power,
+  two-sided 5%) even for a strong 65%-vs-50% edge; ≈390 for
+  60-vs-50; and the 55.6% take-every-candidate rate the rejection
+  counterfactual actually shows sits near ≈1,200 per arm. No paper
+  window of weeks produces that at any deadline — the live book is
+  therefore structurally a pipeline smoke test (2 specs → schema →
+  gate → fill → mark → close, both winners at both pricing bases),
+  not an estimator of edge. Judgment lives where the samples are:
+  the baseline study (n=1,176 entries, its confidence interval the
+  statistically honest form of "no edge"), the take-every-candidate
+  counterfactual (63 judged), and the gate's population backtests
+  (n≈200-250 per profile). More live trades remain worth collecting —
+  the IB activation gate needs ≥30 closed — but no achievable n would
+  have moved this headline.
 - The gate has approved every spec the chair emitted (4/4) — the
   *chair and skeptic* do the rejecting; the gate's discriminating power
   is untested at n=4. Concrete instance: SMTC's audit approved the

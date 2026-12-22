@@ -387,6 +387,15 @@ extracted to a method-free `_PaperFixtures` base so each test runs once]).
    Do not "fix" this in passing — any unification is a refactor demanding a
    doc update first.
 3. `reports/parse_warnings.log` is touched but never filled with content.
+4. **Scheduled-run date stamping (observed Dec 21, fixed going
+   forward):** the 18:00-ET automation fired with the machine's local
+   date already rolled to Dec 22, so the scan stamped itself
+   2026-12-22 and its dated-evidence legs queried a not-yet-real date
+   (the chair's "dated gamma/IV missing" note may partly reflect
+   that). The run is kept as recorded — the log never rewrites
+   evidence; scheduled commands now pin the trading date explicitly,
+   and the missed as-of-Dec-21 scan was re-run Dec 22 morning
+   (`swarm.daily 2026-12-21`).
 
 ## Next planned work (do not start before documenting)
 

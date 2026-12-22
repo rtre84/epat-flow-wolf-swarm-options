@@ -97,6 +97,15 @@ in this order before doing anything non-trivial:
   venv's `ib_insync` (IBridgePy 23.1.12 is gateway-version-gated, error
   977). Not needed for anything.
 - `.ua/` (untracked) is third-party analysis-tool cruft — never commit it.
+- **Scheduled runs must pin the trading date.** The machine's clock
+  rolls past midnight local before evening-ET triggers (observed Dec 21:
+  the 18:00-ET automation fired with the local date already Dec 22 —
+  evening ET is early-morning-next-day in the machine's zone), so
+  `date.today()` inside `swarm.daily` stamped the NEXT day and its
+  dated-evidence legs queried as-of data that did not exist yet.
+  Scheduled commands pass the explicit date
+  (`python -m swarm.daily YYYY-MM-DD`); interactive daytime runs are
+  unaffected.
 
 ## Commands
 
