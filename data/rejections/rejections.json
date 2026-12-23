@@ -1152,54 +1152,6 @@
     "outcome": null
   },
   {
-    "rejection_id": "2026-12-22_MU",
-    "date": "2026-12-22",
-    "ticker": "MU",
-    "rank": 1,
-    "dossier_verdict": "NO-TRADE",
-    "dossier_score": 3.0,
-    "skeptic_action": "downgrade",
-    "killed_by": "dossier_floor",
-    "reason": "The flagged call sweeps were NOT accompanied by dark-pool accumulation (zero prints on the scan date), so the primary confluence check failed. Dated dealer positioning (wall map 2026-12-18) shows spot ~802 far below the ",
-    "outcome": null
-  },
-  {
-    "rejection_id": "2026-12-22_MSFT",
-    "date": "2026-12-22",
-    "ticker": "MSFT",
-    "rank": 2,
-    "dossier_verdict": null,
-    "dossier_score": null,
-    "skeptic_action": "downgrade",
-    "killed_by": "chair",
-    "reason": "The dossier's bullish sweep evidence collapses under chain inspection \u2014 the largest premiums are explicitly flagged multi-leg, meaning synthetic/spread flow was misread as directional buying. Dealer gamma structure (spot",
-    "outcome": null
-  },
-  {
-    "rejection_id": "2026-12-22_AMD",
-    "date": "2026-12-22",
-    "ticker": "AMD",
-    "rank": 3,
-    "dossier_verdict": "NO-TRADE",
-    "dossier_score": 2.0,
-    "skeptic_action": "downgrade",
-    "killed_by": "dossier_floor",
-    "reason": "The flow scout's green-sweep thesis on AMD has zero corroborating dark-pool accumulation (empty print list for 2026-12-22), which removes the primary +2 confluence. Insider activity returned no buy/sell nets (UNKNOWN, do",
-    "outcome": null
-  },
-  {
-    "rejection_id": "2026-12-22_SPX",
-    "date": "2026-12-22",
-    "ticker": "SPX",
-    "rank": 4,
-    "dossier_verdict": "NO-TRADE",
-    "dossier_score": 3.0,
-    "skeptic_action": "kill",
-    "killed_by": "dossier_floor",
-    "reason": "The flow scout's bullish sweep signal has zero corroborating dark-pool prints for SPX, and both dated Massive evidence calls (wall map for 2026-12-22, IV snapshot) returned no rows, so positioning and IV context rest on ",
-    "outcome": null
-  },
-  {
     "rejection_id": "2026-12-21_QQQ",
     "date": "2026-12-21",
     "ticker": "QQQ",
@@ -1269,6 +1221,78 @@
     "skeptic_action": "downgrade",
     "killed_by": "chair",
     "reason": "The dossier's bullish sweep claim fails verification \u2014 the verified flow tape is dominated by put buying at the ask, the opposite signal. The dealer-positioning pillar (dated wall map/GEX) returned no rows and cannot cor",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-22_MSFT",
+    "date": "2026-12-22",
+    "ticker": "MSFT",
+    "rank": 1,
+    "dossier_verdict": "BULLISH",
+    "dossier_score": 6.0,
+    "skeptic_action": "kill",
+    "killed_by": "skeptic_kill",
+    "reason": "The dossier's entire bullish thesis is anchored to a spot of ~484.6, but live option-chain data puts MSFT near 456-457 \u2014 the dark-pool blocks \"at the ask\" printed well above where the stock now trades, meaning the flow a",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-22_MU",
+    "date": "2026-12-22",
+    "ticker": "MU",
+    "rank": 2,
+    "dossier_verdict": "BULLISH",
+    "dossier_score": 5.0,
+    "skeptic_action": "kill",
+    "killed_by": "dossier_floor",
+    "reason": "The decisive positive is confluence of high-premium green sweeps with confirmed large dark-pool accumulation (incl. a $7.86M 87k-share block) and dated max-pain/nearest-expiry pain at 90\u201392 sitting at/above spot ~89.47\u20139",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-22_AMD",
+    "date": "2026-12-22",
+    "ticker": "AMD",
+    "rank": 3,
+    "dossier_verdict": "NO-TRADE",
+    "dossier_score": 2.0,
+    "skeptic_action": "downgrade",
+    "killed_by": "dossier_floor",
+    "reason": "The scout's green-sweep thesis is contradicted, not confirmed, by the tape: dark-pool prints on 12/22 skew sell-side in extended hours (~$140\u2013360K blocks at 477\u2013479), and insider data is unusable (UNKNOWN). GEX/put-wall ",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-22_QQQ",
+    "date": "2026-12-22",
+    "ticker": "QQQ",
+    "rank": 4,
+    "dossier_verdict": "NO-TRADE",
+    "dossier_score": 3.0,
+    "skeptic_action": "keep",
+    "killed_by": "dossier_floor",
+    "reason": "The flow scout's green sweeps have zero corroboration \u2014 no dark-pool prints, no insider channel, and IV snapshot UNKNOWN (docked). Dated wall_map shows dealer positioning at odds with a bullish thesis: gamma flip 629.10 ",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-22_SPX",
+    "date": "2026-12-22",
+    "ticker": "SPX",
+    "rank": 5,
+    "dossier_verdict": "BEARISH",
+    "dossier_score": 3.0,
+    "skeptic_action": "downgrade",
+    "killed_by": "dossier_floor",
+    "reason": "The green sweeps were NOT accompanied by dark-pool accumulation (zero prints on 2025-12-22) and no insider alignment exists, so the flagged flow lacks confirmation (+0). Dealer positioning is at odds with an upside chase",
+    "outcome": null
+  },
+  {
+    "rejection_id": "2026-12-22_SPY",
+    "date": "2026-12-22",
+    "ticker": "SPY",
+    "rank": 6,
+    "dossier_verdict": "NO-TRADE",
+    "dossier_score": 4.0,
+    "skeptic_action": "downgrade",
+    "killed_by": "dossier_floor",
+    "reason": "The flagged green sweeps are NOT corroborated by dark-pool accumulation (zero prints in the dated window), so the core confluence +2 fails. Dated wall map (superseding the regime's provisional GEX read) shows spot 684.92",
     "outcome": null
   }
 ]

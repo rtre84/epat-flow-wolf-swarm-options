@@ -396,6 +396,13 @@ extracted to a method-free `_PaperFixtures` base so each test runs once]).
    evidence; scheduled commands now pin the trading date explicitly,
    and the missed as-of-Dec-21 scan was re-run Dec 22 morning
    (`swarm.daily 2026-12-21`).
+5. **Scheduled-trigger execution failure (Dec 22, once):** the pinned
+   18:00-ET automation fired but captured no output and wrote no
+   artifacts — no transcripts, no records, tree clean. The manual
+   re-run that evening (`swarm.daily 2026-12-22`) behaved perfectly,
+   separating the scan (sound) from the trigger-time execution (failed
+   once, cause unknown). Both Dec 21 and Dec 22 were recovered
+   manually with pinned dates; the Dec 24 collector remains armed.
 
 ## Next planned work (do not start before documenting)
 
