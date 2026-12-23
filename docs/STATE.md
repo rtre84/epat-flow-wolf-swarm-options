@@ -367,6 +367,7 @@ extracted to a method-free `_PaperFixtures` base so each test runs once]).
 | `data/specs/trade_specs.json` | accumulated gated ideas, upserted by `trade_id` (`backtest_gate`: `approved` / `pending_backtest` / reject, plus `status`); scans never overwrite history |
 | `data/orders/*.json` | paper fill records (Phase 19: `iv_source` names the pricing basis — strike_real / atm_real / proxy_fallback; null = legacy proxy fill) |
 | `data/rejections/rejections.json` | every killed candidate: stage, score, reason, forward 7d outcome |
+| `data/rejections/counterfactual_pnl.json` | the dollar counterfactual (Dec 23): every judged rejection reconstructed as a $300-budget fill with the repo's own machinery — 62 fills, **−$1,358 on $14,336 committed (−9.5%, mean R −0.106, 58% wins)** vs the real book's +$392.82; construction validated by reproducing the real fills to the penny (MU entry_iv 1.5388 / net $96.99) |
 | `data/study/baseline.{json,md}` | flow-days vs ordinary-days baseline (Polygon real quotes) |
 | `data/study/baseline_4y.{json,md}` | merged multi-ticker baseline (all raw dumps pooled) incl. the per-ticker edge block `per_ticker` |
 | `data/study/cache/` | cached Polygon responses (resumable pulls) |

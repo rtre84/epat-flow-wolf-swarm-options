@@ -243,6 +243,7 @@ cp .env.example .env              # then fill in:
 | `data/specs/trade_specs.json` | accumulated ideas + gate verdicts (upserted by trade_id; approved records are never replaced) |
 | `data/rejections/rejections.json` | killed candidates: stage, score, reason, forward 7d outcome |
 | `data/rejections/analysis.json` | the grouped would-have-won analysis (ticker × week) |
+| `data/rejections/counterfactual_pnl.json` | the dollar counterfactual: every judged rejection as a $300-budget fill — −$1,358 on $14,336 (−9.5%, mean R −0.106) vs the real book's +$392.82 |
 | `data/study/baseline.{json,md}` | flow-days vs ordinary-days baseline (Polygon real quotes) |
 | `data/study/baseline_4y.*` + raw dumps | the ~2-year qualifying-coverage merged baseline |
 | `data/study/listed_marks.json` | the chair's listed structures at real quotes + real IV vs proxy |

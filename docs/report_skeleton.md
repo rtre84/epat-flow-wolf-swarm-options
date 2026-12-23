@@ -35,6 +35,7 @@ thresholds. LLMs never touch sizing, fills, or P&L.
 | Approved specs filled inside the $300 cap | `data/orders/*.json` |
 | Marked / closed with realized P&L | `data/pnl/summary.json` — closed Dec 7: +$780.78 book-level, 2/2 position-once winners |
 | Killed ideas logged and judged | `data/rejections/rejections.json` + `analysis.json` |
+| The filters' dollar counterfactual — every rejected idea reconstructed as the executor would have filled it | `data/rejections/counterfactual_pnl.json` |
 | Backtests used real historical quotes | `data/study/baseline_4y.*`, raw dumps, `listed_marks.json` |
 | No look-ahead bias in live claims | `docs/pit_audit.md` |
 
@@ -213,6 +214,19 @@ earnings binary.
   risk-off cohort; TSM carries 1 win in 4 events across three
   weeks.** The winning groups remain MU (7-of-8) and QQQ (7-of-7
   through W48, then 0-of-3 in W49).
+- **The dollar counterfactual (Dec 23,
+  `data/rejections/counterfactual_pnl.json`): take-every-candidate
+  LOSES money.** Reconstructing each judged rejection as the exact
+  trade the executor would have filled — the repo's own geometry,
+  proxy IV, $300 sizing, the legacy 7-bar hold, validated by
+  reproducing the real book's fills to the penny — 62 fills would have
+  committed **$14,336 and realized −$1,358 (−9.5%, mean R −0.106,
+  58% win rate)**: the wins are small (best +0.86R), the losses total
+  (25 of 62 exits are full-width −1.0R stops). The real book by
+  comparison: +$392.82 on $407 committed (+96.5%, 2/2). The filters
+  skipped a net-losing population, not a missed goldmine — and at
+  n=62 the mean-R interval still spans zero (SE ≈ 0.1), so the claim
+  is REINFORCED, honestly, not proven.
 - **Verdict: "we cannot yet say the filters work" — the fuller sample
   says so more firmly, and the mechanism is now visible.** Roughly half
   the kills would have won either way; the clean vindications (NVDA's
