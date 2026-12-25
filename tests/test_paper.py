@@ -262,9 +262,10 @@ class PaperTests(_PaperFixtures):
         self.assertGreaterEqual(summary["tracked"], 1)
 
     def test_mark_closes_stopped_2x(self):
-        # Phase 20: a credit whose close-out cost doubles closes at the 2x
-        # level — the split kind flows verbatim into exit_kind, and pnl
-        # books at the level (-1x the entry credit), never the overshoot.
+        # Phase 20/22: a credit whose close-out cost doubles closes
+        # stopped_2x — and because the crash bar gaps the cost to the
+        # full width, the booking is the OBSERVED close at the cap: the
+        # entire committed risk, the defined-risk floor.
         closes = [100.0] * 12
         closes[2] = 50.0                       # bar 2: the crash
         dts = [T0 + timedelta(days=i) for i in range(12)]
@@ -291,8 +292,9 @@ class PaperTests(_PaperFixtures):
             (paper_mod.ORDERS_DIR / "2099-01-01_DIP.json").read_text())
         self.assertEqual(order["status"], "closed")
         self.assertEqual(order["exit_kind"], "stopped_2x")
-        self.assertAlmostEqual(order["pnl_usd"], -120.0, places=6)  # -0.6 pts x 100 x 2
-        self.assertAlmostEqual(order["pnl_r"], -0.6 / 1.4, places=3)
+        # the gap books the observed close at the cap: -1.4 pts x 100 x 2
+        self.assertAlmostEqual(order["pnl_usd"], -280.0, places=6)
+        self.assertAlmostEqual(order["pnl_r"], -1.0, places=6)
         self.assertGreaterEqual(summary["closed"], 1)
 
 

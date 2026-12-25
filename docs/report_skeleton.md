@@ -55,10 +55,13 @@ position once: +$392.82 on $407.16 (see the CLOSED block below).
 calendar Dec 4). Exits ran effectively hold-to-expiry — the pre-Phase-20
 credit stop fired only at full spread width, and BOTH positions actually
 closed under that rule. The 2×-premium stop has since shipped (Phase 20,
-Dec 10): credit exits at min(2× entry credit, full width); the
-`_stop2x.json` audits quantify it (tail clipped, mean_R up, both live
-specs still approved) — it governs future positions only, never the
-closed book.
+Dec 10; gap booking corrected Phase 22, mentor round 3): credit exits at
+min(2× entry credit, full width), booked at the observed close capped at
+the width. Under the honest booking the audits show the stop's cost on
+the monthly and recent profiles — MU 30d 0.249→0.178, SMTC 7d
+0.061→0.017 — and **SMTC's approval flips to a refusal** under the full
+modern stack while MU holds (7d 0.137). It governs future positions
+only, never the closed book.
 
 **View B — listed structures** (what the chair wrote, priced at real
 Polygon closes, `data/study/listed_marks.json`):
@@ -138,17 +141,21 @@ claim: 2 trades, both expiry winners.**
 - **The conclusion, stated plainly: under today's rules, neither trade
   would have been taken.** Both ideas carry confidence below the 6.0
   chair floor (4.0 / 4.5) — enforced in code at fill time since
-  Phase 11 — and that floor is the binding refusal. The real-IV
-  evidence is basis-dependent and now measured three ways: at the
-  Phase 16 ATM anchor both 7-day profiles failed (0.047 / 0.040 <
-  0.05); at the Phase 19 strike-anchored default (the more faithful
-  one — the traded strike's own row, where put skew prices richer)
-  both clear it again (MU 0.126, SMTC 0.061, `_skewiv` audits) — with
-  SMTC's audit carrying a `coverage_warning` (8/483 strike_real,
-  effectively ATM-basis). The honest reading: the gate's 7d verdict at
-  real IV sits within a few hundredths of the 0.05 bar in both
-  directions depending on the anchor — too close to claim either
-  refusal or validation at n=4. The two winners were taken under
+  Phase 11 — and that floor alone refuses both. The real-IV evidence
+  is basis-dependent and measured three ways: at the Phase 16 ATM
+  anchor both 7-day profiles failed (0.047 / 0.040 < 0.05); at the
+  Phase 19 strike-anchored default both cleared (MU 0.126, SMTC
+  0.061, `_skewiv` audits — SMTC carrying a `coverage_warning`, 8/483
+  strike_real); and under the FULL modern stack — strike-anchored IV
+  plus the 2× stop with honest gap booking (Phase 22) — the verdicts
+  separate: **MU clears (7d mean_R 0.137), SMTC is REFUSED (0.017 <
+  0.05, `_stop2x` audits)**. The stop's true cost shows on the monthly
+  and recent profiles (MU 30d 0.249→0.178) — the earlier
+  "mean_R rises on every profile" reading was an artifact of booking
+  stops at the level instead of the observed close, corrected per the
+  mentor's round 3. At n=4 the gate's discriminating power remains
+  untested — but under today's complete ruleset the gate itself, not
+  just the chair's floor, would have refused SMTC. The two winners were taken under
   rules the project has since tightened; the report presents them as
   the book's outcome, not as validation of today's pipeline.
 - **Named gate-design flaw (mentor): FIXED pre-submission (Phase 18,
@@ -347,8 +354,9 @@ earnings binary.
   pre-submission (Phases 18+19, Dec 9: traded-period approval +
   strike-anchored real IV as the gate/fill default; `GATE_REAL_IV=0`
   reverts); ~~2×-premium stop~~ — SHIPPED pre-submission (Phase 20,
-  Dec 10: credit stops at min(2× entry credit, full width),
-  `_stop2x.json` audits committed as evidence); point-in-time
+  Dec 10; gap booking corrected Phase 22 per the mentor's round 3 —
+  stops book the observed close capped at the width; the honest
+  `_stop2x.json` audits refuse SMTC and pass MU); point-in-time
   exposure analytics
   (GEX/max-pain — endpoint verified); volume/OI flow rule (historical
   OI — endpoint verified); executable entry triggers; the

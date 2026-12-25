@@ -198,26 +198,38 @@ class StopSemanticsTests(unittest.TestCase):
             d += timedelta(days=1)
         return CloseSeries(dates, closes)
 
-    def _credit_outcome(self, net, risk, stop_mult=..., series=None):
+    def _credit_outcome(self, net, risk, stop_mult=..., series=None, iv=0.5):
         # net + risk == width for every case (the credit-spread identity)
         # (named _credit_outcome: unittest's TestCase reserves the
         # self._outcome attribute internally)
         s = series if series is not None else self._series()
         if stop_mult is ...:
-            return position_outcome(s, 0, "put_credit", 96.0, 94.0, 0.5,
+            return position_outcome(s, 0, "put_credit", 96.0, 94.0, iv,
                                     net, risk, 7)
-        return position_outcome(s, 0, "put_credit", 96.0, 94.0, 0.5,
+        return position_outcome(s, 0, "put_credit", 96.0, 94.0, iv,
                                 net, risk, 7, stop_mult)
 
-    def test_2x_stop_fires_and_books_at_the_level(self):
-        # thin credit: 2x net = 1.2 < width -> the stop level is 1.2.
-        # The crash bar's cost (~2.0) OVERSHOOTS the level, but pnl books
-        # at the level: -1x credit, never the overshoot.
+    def test_gap_through_the_stop_books_the_observed_close(self):
+        # Phase 22 (mentor round 3): the check runs on daily closes, so a
+        # gap through the stop exits AT the close — the crash bar's cost
+        # (~2.0) books at the cap: the full width, never the 1.2 level,
+        # never worse than the total loss.
         out = self._credit_outcome(net=0.6, risk=1.4)
         self.assertEqual(out["kind"], "stopped_2x")
-        self.assertAlmostEqual(out["pnl"], -0.6, places=6)   # net - 2*net
+        self.assertAlmostEqual(out["pnl"], -1.4, places=6)   # net - width
         self.assertEqual(out["exit_i"], 2)
         self.assertEqual(out["exit_spot"], 50.0)
+
+    def test_mild_crossing_books_between_level_and_cap(self):
+        # crossing the 2x level without reaching the width: pnl is worse
+        # than the level (-net) but better than the cap (-risk) — the
+        # observed close books inside the band, not at either bound
+        mild = self._series(dip_to=94.5)   # ~1.4 cost: above 1.2, below 2.0
+        out = self._credit_outcome(net=0.6, risk=1.4, series=mild, iv=0.05)
+        self.assertEqual(out["kind"], "stopped_2x")
+        self.assertLessEqual(out["pnl"], -0.6 + 1e-9)   # worse-or-equal vs level
+        self.assertGreater(out["pnl"], -1.35)          # better than the cap
+        self.assertLess(out["pnl"], -0.63)             # comfortably below level
 
     def test_rich_credit_keeps_the_width_stop(self):
         # rich credit: 2x net = 2.4 >= width -> level is the full width;
@@ -232,10 +244,20 @@ class StopSemanticsTests(unittest.TestCase):
         self.assertEqual(out["kind"], "stopped_width")
         self.assertAlmostEqual(out["pnl"], -1.4, places=6)   # -risk
 
-    def test_general_multiplier_books_at_its_level(self):
-        out = self._credit_outcome(net=0.6, risk=1.4, stop_mult=1.5)
+    def test_multiplier_sets_the_trigger_not_the_booking(self):
+        # the multiplier moves the trigger LEVEL; the booking is always
+        # the observed close capped at the width. mult 1.5 on a mild
+        # crossing -> stopped_2x inside the band; mult 3.5 (level >=
+        # width) -> the width rule -> the crash bar books the cap exactly
+        mild = self._series(dip_to=94.5)
+        out = self._credit_outcome(net=0.6, risk=1.4, stop_mult=1.5,
+                                   series=mild, iv=0.05)
         self.assertEqual(out["kind"], "stopped_2x")
-        self.assertAlmostEqual(out["pnl"], -0.3, places=6)   # net - 1.5*net
+        self.assertGreater(out["pnl"], -1.35)
+        self.assertLessEqual(out["pnl"], -0.6 + 1e-9)
+        out = self._credit_outcome(net=0.6, risk=1.4, stop_mult=3.5)
+        self.assertEqual(out["kind"], "stopped_width")
+        self.assertAlmostEqual(out["pnl"], -1.4, places=6)   # net - width
 
     def test_riding_series_expires_with_the_full_credit(self):
         # winners never stop: a flat series expires worthless, credit kept

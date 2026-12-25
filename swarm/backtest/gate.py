@@ -18,11 +18,12 @@ Fidelity contract (documented limitation):
 - Exit: at expiry, with a credit stop (Phase 20 — the 2x premium stop
   shipped): a credit position stops when the close-out cost reaches
   min(CREDIT_STOP_MULT x entry net, full spread width) — a thin credit
-  exits at -1x its credit when the cost doubles; a rich credit
-  (2x net >= width) can never trigger it and keeps the total-loss
-  width stop. Debit positions stop at ~2% of entry (unchanged). All
-  exits are close-based daily bars; pnl books at the stop level, never
-  the overshooting bar's value.
+  stops when the cost doubles; a rich credit (2x net >= width) can
+  never trigger it and keeps the total-loss width stop. Debit positions
+  stop at ~2% of entry (unchanged). All exits are close-based daily
+  bars; pnl books the OBSERVED close-out cost, capped at the width
+  (Phase 22 — a gap through the stop books the gap, never worse than
+  the total loss).
 
 This validates the *archetype on this ticker* (population stats), not one
 hand-picked contract. The chair's prose triggers stay unverifiable math on
@@ -221,16 +222,18 @@ def position_outcome(
     """Walk one position bar-by-bar from entry_i; identical close logic for
     the backtest and the live paper book.
 
-    Stop semantics (Phase 20 — the 2x premium stop shipped): a credit
-    position stops when the close-out cost reaches min(stop_mult * net,
-    net + risk) — at the default 2.0 that is 2x the entry credit: exit
-    P&L = -1x credit (give the credit back once more). A rich credit
-    (stop_mult * net >= width) can never trigger it and keeps the
-    full-width stop (total loss). stop_mult=None restores the legacy
-    width-only behavior (pre-Phase-20 pins/audits). Debit positions
-    stop if the spread value falls to ~2% of entry — unchanged. All
-    exits are close-based (daily bars) and pnl books at the LEVEL, never
-    the overshooting bar's value. dte is TRADING BARS from entry.
+    Stop semantics (Phase 20 — the 2x premium stop shipped; Phase 22 —
+    gap booking): a credit position stops when the close-out cost
+    reaches min(stop_mult * net, net + risk) — at the default 2.0 that
+    is 2x the entry credit. A rich credit (stop_mult * net >= width)
+    can never trigger it and keeps the full-width stop (total loss).
+    stop_mult=None restores the legacy width-only behavior
+    (pre-Phase-20 pins/audits). Debit positions stop if the spread
+    value falls to ~2% of entry — unchanged. All exits are close-based
+    (daily bars); pnl books the OBSERVED close-out cost on the
+    triggering bar, capped at the full width (Phase 22, mentor round 3:
+    a gap through the stop books the gap — never the stop level, never
+    worse than the total loss). dte is TRADING BARS from entry.
 
     Returns:
       stopped_2x / stopped_width (credits) / stopped (debits):
@@ -261,10 +264,17 @@ def position_outcome(
             value = short_m - long_m  # cost to close
             if value >= stop_level:
                 kind = ("stopped_width" if stop_level >= width else "stopped_2x")
+                # Phase 22 (mentor round 3): book the OBSERVED close-out
+                # cost, capped at the full width — the check runs on daily
+                # closes, so a gap through the stop exits at the close, not
+                # the level; the cap is the defined-risk floor, never worse
+                # than the total loss. The width stop books identically to
+                # the legacy rule (its trigger already sits at the cap).
                 return {
                     "kind": kind, "exit_i": mark_i,
                     "exit_date": series.dates[mark_i].isoformat(),
-                    "exit_spot": cur_spot, "pnl": net - stop_level,
+                    "exit_spot": cur_spot,
+                    "pnl": net - min(value, net + risk),
                 }
         else:
             value = long_m - short_m  # position worth
@@ -403,7 +413,8 @@ def run_gate(ticker: str, strategy: str, uws: UWMCPClient | None = None,
               # Phase 20 provenance: a report states its own exit rule, so
               # post-Phase-20 audits are distinguishable from the hold-to-
               # expiry originals at a glance.
-              "stop_rule": "credit stop at min(2x entry net, full width); "
+              "stop_rule": "credit stop at min(2x entry net, full width), "
+                           "booked at the observed close capped at the width; "
                            "debit stop at 2% of entry net"}
     iv_counts = None
     if iv_lookup is not None:

@@ -55,14 +55,17 @@ in this order before doing anything non-trivial:
   SMTC's skewiv audit carries a `coverage_warning` (8/483
   strike_real — effectively ATM-basis): read it as mixed-basis, never
   as silently strike-anchored.
-- **Credit exits stop at min(2× entry credit, full width) (Phase 20)**
-  — thin credits exit at −1× credit, rich credits keep the width stop;
-  pnl books at the level; `stopped_2x`/`stopped_width` flow into
-  `exit_kind`. Every gate report carries its own `stop_rule` key. The
-  `_stop2x` audits quantify it: tail clipped (min_r off −1.0),
-  ~10pts of win_rate traded away, mean_R UP on every profile — both
-  live specs still approved. Do not restate exit behavior from memory;
-  read the report's `stop_rule`.
+- **Credit exits stop at min(2× entry credit, full width), booked at
+  the observed close capped at the width (Phase 20; gap booking Phase
+  22)** — `stopped_2x`/`stopped_width` flow into `exit_kind`; every
+  gate report carries its own `stop_rule` key. The honest `_stop2x`
+  audits: the stop trades ~8–10pts of win_rate for tail protection on
+  the weekly headline (MU 7d 0.137) but LOWERS mean_R on the monthly
+  and recent profiles (MU 30d 0.249→0.178, SMTC 7d 0.061→0.017), and
+  SMTC's approval flips to a REFUSAL under the modern stack — the
+  earlier "mean_R up on every profile" claim was an artifact of the
+  level booking (mentor-caught). Do not restate exit behavior from
+  memory; read the report's `stop_rule`.
 - **The prose structure is cap-checked (Phase 21 — the mentor's cap
   flag, closed).** `fill_approved` refuses any spec whose prose
   describes a structure riskier than its `max_risk_usd` field: stated

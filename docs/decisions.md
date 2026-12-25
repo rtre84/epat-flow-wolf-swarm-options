@@ -174,22 +174,40 @@ Constants: `WIN_RATE_FLOOR = 0.30`, `MEAN_R_FLOOR = 0.05`,
   is proxy-basis, future fills are real-basis — `data/pnl/summary.json`
   aggregates a mixed-basis book from here on, a documented convention
   like position-once.
-- **Phase 20 — the 2×-premium stop shipped.** A credit position stops when
-  the close-out cost reaches `min(2 × entry net, full width)`: a thin
-  credit (2× net < width) exits at −1× its credit; a rich credit
-  (2× net ≥ width) can never trigger it and keeps the total-loss width
-  stop. P&L books at the LEVEL, never the overshooting bar's value.
-  `stop_mult=None` on `position_outcome` restores the legacy width-only
-  rule (test/audit pin — no env flag, the Phase 18 precedent). The
-  split kinds `stopped_2x` / `stopped_width` flow verbatim into
-  `exit_kind`; debits keep the plain `stopped` kind and the
-  2%-of-entry rule unchanged. Gate and tracker share
+- **Phase 20 — the 2×-premium stop shipped; Phase 22 — gap booking
+  corrected (mentor round 3).** A credit position stops when the
+  close-out cost reaches `min(2 × entry net, full width)`: a rich
+  credit (2× net ≥ width) can never trigger the 2× level and keeps the
+  total-loss width stop. **The booking is the OBSERVED close-out cost,
+  capped at the width** — the check runs on daily closes, so a gap
+  through the stop exits at the close, never the level and never worse
+  than the total loss; the width stop books identically to the legacy
+  rule, so every legacy/counterfactual number stands (only `stopped_2x`
+  exits move). `stop_mult=None` on `position_outcome` restores the
+  legacy width-only rule (test/audit pin — no env flag, the Phase 18
+  precedent). The split kinds `stopped_2x` / `stopped_width` flow
+  verbatim into `exit_kind`; debits keep the plain `stopped` kind and
+  the 2%-of-entry rule unchanged. Gate and tracker share
   `position_outcome`, so the backtest and the live book always close
   identically, and every gate report carries a `stop_rule` key stating
   its own exit semantics. This resolves the Phase 11 mentor
   correction: the pre-Phase-20 stop fired only at full width
   (effectively hold-to-expiry) — the earlier docs' "2× premium"
   wording described a stop the code never had, and now it does.
+- **Phase 22's honest audits (mentor round 3, the "mean R doesn't rise
+  on every profile" catch).** The pre-Phase-22 level-booking had
+  overstated the stop's benefit: under the observed-close booking the
+  stop LOWERS mean_R on the monthly and recent profiles (MU 30d
+  0.249 → 0.178, MU 7d-recent 0.224 → 0.044, SMTC 7d 0.061 → 0.017)
+  while MU's 7d headline holds at 0.137 — and **SMTC's gate approval
+  flips to a REFUSAL** under the full modern stack (7d-only +
+  strike-anchored real IV + the gap-booked stop). The earlier
+  "mean_R rises on every profile" claim appeared in AGENTS, STATE,
+  README, the skeleton, and the Phase 20 commit message; every living
+  doc now carries the per-profile truth, the commit message stands as
+  history, and the re-run `_stop2x.json` audits (which overwrite the
+  level-booked versions in the working tree, git history preserving
+  the originals) are the evidence of record.
 - **Phase 21 — the prose-strike cap check (the mentor's cap flag,
   closed).** The schema validates the `max_risk_usd` FIELD;
   `models.prose_cap_violations` validates the STRUCTURE the prose

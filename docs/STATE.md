@@ -12,9 +12,11 @@ duplicates noted). Test suite 176/176 green. Phases 18–19 (Dec 9) committed an
 `81aa3ed` — the gate approves the traded 7d profile only, and real
 strike-anchored EOD IV is the gate+fill default. **Phase 20 (Dec 10,
 user-directed) committed and pushed `8385b94`: the 2×-premium stop —
-credit exits at min(2× entry credit, full width), evidence in
-`<id>_stop2x.json` audits (tail clipped, mean_R up, both live specs
-still approved).**
+credit exits at min(2× entry credit, full width). Phase 22 (Dec 24,
+mentor round 3) corrected its booking to the observed close capped at
+the width — the honest `_stop2x` audits LOWER mean_R on the monthly
+and recent profiles (MU 30d 0.249→0.178, SMTC 7d 0.061→0.017) and
+REFUSE SMTC under the modern stack; MU holds (7d 0.137).**
 **Write-up status (Dec 20): the program has NOT yet requested the
 write-up (support staff confirmed); the send is expected the first week
 of Jan 2027 — the assumed Dec 17–18 deadline was ours, not theirs. The
@@ -69,8 +71,9 @@ must not be lost" section is binding.
 | 17 | Mentor round 2: IB combo-direction fix (debit-mirror legs + SELL order — the 201 was our construction bug, not account policy); what-if retry ACCEPTED Dec 8 (construction verified; margin preview unavailable account-wide, sentinel documented) | `3d001cd` | done |
 | 18 | Gate approves on the TRADED 7d profile only (mentor-flagged either-leg flaw closed); the 30d profile becomes a diagnostic; re-litigation under the proxy: both live specs still pass 7d (0.133 / 0.059) | `81aa3ed` | done |
 | 19 | Real strike-anchored EOD IV as gate AND fill default: 3-rung ladder (`strike_real` → `atm_real` → `proxy_fallback`), ±2-grid-step anchor tolerance (study's `strike_step`), strikes picked before the IV lookup, 3-key `iv_source` + `coverage_warning` >20%, `GATE_REAL_IV=0` proxy escape hatch, executor threading (`OrderRecord.iv_source`, `fill_approved` wires `entry_iv_for`), audit CLI `python -m swarm.backtest.real_iv <id>\|--all` → `<id>_skewiv.json`. Skew audits (Dec 9): at the strike anchor both live specs pass 7d again — MU 0.126 / SMTC 0.061 (vs 0.047 / 0.040 at the Phase 16 ATM anchor) — the 7d verdict at real IV is anchor-dependent and stated with audit numbers, not argued; SMTC carries `coverage_warning` (8/483 strike_real, effectively ATM-basis) | `81aa3ed` | done |
-| 20 | The 2×-premium stop shipped: credit stop at `min(2× entry net, full width)` — thin credits exit at −1× credit, rich credits keep the width stop; level-based pnl, split kinds `stopped_2x`/`stopped_width` into `exit_kind`, `stop_mult=None` legacy pin (no env flag), `stop_rule` key in every gate report, audit CLI `--suffix` (`<id>_stop2x.json` evidence). Stop audits (Dec 10): the tail clips (min_r −0.895/−0.799 off −1.0), win_rate gives back ~10pts, mean_R RISES on every profile (MU 7d 0.126→0.133, SMTC 0.061→0.110) — both live specs remain approved | `8385b94` | done |
+| 20 | The 2×-premium stop shipped: credit stop at `min(2× entry net, full width)` — thin credits exit at −1× credit, rich credits keep the width stop; level-based pnl, split kinds `stopped_2x`/`stopped_width` into `exit_kind`, `stop_mult=None` legacy pin (no env flag), `stop_rule` key in every gate report, audit CLI `--suffix` (`<id>_stop2x.json` evidence). Stop audits (Dec 10, level booking): the tail clips (min_r −0.895/−0.799 off −1.0), win_rate gives back ~10pts, mean_R RISES on every profile (MU 7d 0.126→0.133, SMTC 0.061→0.110) — both live specs remain approved — **superseded by Phase 22's gap booking: the level numbers overstated the stop (see row 22)** | `8385b94` | done |
 | 21 | Prose-strike cap validation (the mentor's cap flag, closed): `models.prose_cap_violations` parses the chair's spread prose (sell/buy + put/call legs; stated debit, (width − stated credit)×100, width-only when unstated) and `fill_approved` refuses specs whose described risk exceeds `max_risk_usd` — the confidence-floor precedent; `chair.md` now requires strikes + premium in the prose. Retrospective: both live specs fail width-only ($500 vs their $300 fields — premiums never stated; the listed view priced $270/$360), 11-06 fits exactly at its $300. Also: the documented `swarm.study reprice` subcommand wired at last (argparse had never registered it since Phase 12) | `9f65bed` | done |
+| 22 | Mentor round 3 — gap booking: credit stops book the OBSERVED close-out cost capped at the width (`pnl = net − min(value, net + risk)`); a gap through the stop books the gap, never worse than the total loss; the width stop books identically to legacy so every legacy/counterfactual number stands. `_stop2x` audits re-run under the honest booking: the Phase 20 level-booking had overstated the stop — the true effect LOWERS mean_R on the monthly and recent profiles (MU 30d 0.249→0.178, MU 7d-recent 0.224→0.044, SMTC 7d 0.061→0.017), MU's 7d headline holds 0.137, and **SMTC's approval flips to a REFUSAL** under the full modern stack. The wrong "mean_R rises on every profile" claim corrected in every living doc | *(pending)* | done |
 
 Test suite: `./.venv/bin/python -m unittest discover -s tests` — **185 tests, all green**
 (33 learn/paper [19 + 6 Phase 19 resolver pins + 1 Phase 20 stopped_2x
@@ -233,18 +236,25 @@ extracted to a method-free `_PaperFixtures` base so each test runs once]).
   (Phase 20 — the 2× premium stop shipped):** a credit position stops
   when the close-out cost reaches `min(CREDIT_STOP_MULT × entry net,
   full width)` — a thin credit exits at −1× its credit, a rich credit
-  (2× net ≥ width) keeps the total-loss width stop; pnl books at the
-  LEVEL, never the overshooting bar; split kinds `stopped_2x` /
-  `stopped_width` flow into `exit_kind` (debits keep the plain
-  `stopped` and their 2%-of-entry rule); `stop_mult=None` restores the
-  legacy width-only rule (pre-Phase-20 the stop fired only at full
-  width — effectively hold-to-expiry, the Phase 11 mentor correction
-  this resolves); every gate report carries a `stop_rule` key stating
-  its own exit semantics. Evidence: `<id>_stop2x.json` side-by-sides —
-  the stop CLIPS THE TAIL (min_r off −1.0: MU 7d −0.895, SMTC −0.799)
-  at the cost of ~10pts of win_rate, and on net RAISES mean_R on every
-  profile (MU 7d 0.126 → 0.133, SMTC 0.061 → 0.110); both live specs
-  remain approved. **Phase 7:** strikes are
+   (2× net ≥ width) keeps the total-loss width stop; **Phase 22 (mentor
+   round 3): pnl books the OBSERVED close-out cost, capped at the
+   width** — a gap through the stop books the gap, never worse than the
+   total loss; the width stop books identically to legacy, so all
+   legacy/counterfactual numbers stand; split kinds `stopped_2x` /
+   `stopped_width` flow into `exit_kind` (debits keep the plain
+   `stopped` and their 2%-of-entry rule); `stop_mult=None` restores the
+   legacy width-only rule (pre-Phase-20 the stop fired only at full
+   width — effectively hold-to-expiry, the Phase 11 mentor correction
+   this resolves); every gate report carries a `stop_rule` key stating
+   its own exit semantics. Evidence: `<id>_stop2x.json` side-by-sides
+   under the honest booking — the stop trades ~8–10pts of win_rate for
+   tail protection on the weekly headline (MU 7d 0.137) but LOWERS
+   mean_R on the monthly and recent profiles (MU 30d 0.249 → 0.178,
+   MU 7d-recent 0.224 → 0.044, SMTC 7d 0.061 → 0.017) — **SMTC's
+   approval flips to a REFUSAL under the full modern stack; MU alone
+   remains approved.** (The pre-Phase-22 level-booked audits — git
+   history, commit `8385b94` — had overstated the stop's benefit; the
+   earlier "mean_R rises on every profile" claim was that artifact.)
   risk-budget-aware — `_pick_strikes(spot, direction, dte, max_risk_usd)`
   sizes width `min(geometric, floor(cap×0.8/100))` pts, min 1 pt;
   `gate_spec` threads the spec's `max_risk_usd` through `run_gate →

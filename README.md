@@ -168,14 +168,18 @@ cp .env.example .env              # then fill in:
   executor can fill, and its report logs the budget the legacy fixed-%
   geometry would have needed.
 - Simulate every eligible historical entry (5-day stepping). Exits carry
-  the **2×-premium stop (Phase 20)**: a credit position stops when the
-  close-out cost reaches `min(2 × entry credit, full width)` — a thin
-  credit exits at −1× its credit; a rich credit (2× credit ≥ width)
-  keeps the total-loss width stop. P&L books at the level, never the
-  overshooting bar; winners ride to expiry. Debits keep their
-  2%-of-entry stop. Audit evidence (`_stop2x.json`): the tail clips
-  (min_r off −1.0) at ~10pts of win_rate, and mean_R rises on every
-  profile — both live specs remain approved.
+  the **2×-premium stop (Phase 20; gap booking Phase 22)**: a credit
+  position stops when the close-out cost reaches `min(2 × entry credit,
+  full width)` — a rich credit (2× credit ≥ width) keeps the
+  total-loss width stop. P&L books the OBSERVED close-out cost, capped
+  at the width — a gap through the stop books the gap, never worse
+  than the total loss; winners ride to expiry. Debits keep their
+  2%-of-entry stop. Audit evidence (`_stop2x.json`, honest booking):
+  the stop trades ~8–10pts of win_rate for tail protection on the
+  weekly headline (MU 7d 0.137, holding above the bar) — but LOWERS
+  mean_R on the monthly and recent profiles (MU 30d 0.249 → 0.178,
+  SMTC 7d 0.061 → 0.017), and **SMTC's approval flips to a refusal**
+  under the full modern stack; MU alone remains approved.
 - Approve only on the **traded holding period** (Phase 18): the 7d profile
   must clear `n ≥ 30, win_rate ≥ 0.30, mean_R ≥ 0.05` — the 30d profile
   stays in the report as a diagnostic and approves nothing (the
@@ -226,12 +230,13 @@ cp .env.example .env              # then fill in:
   (`GATE_REAL_IV=0` reverts to the proxy; the Phase 16 ATM-only audits
   remain as before/after evidence). The gate's 7d/30d either-leg flaw is
   also fixed (Phase 18): approval requires the traded 7-day profile.
-- ~~A real 2×-premium stop~~ — **shipped (Phase 20):** credit stops at
-  `min(2 × entry credit, full width)`, split exit kinds
-  (`stopped_2x` / `stopped_width`) recorded per close, every gate
-  report carrying its own `stop_rule`; `_stop2x.json` audits quantify
-  the tail clip (mean_R up on every profile, both live specs still
-  approved).
+- ~~A real 2×-premium stop~~ — **shipped (Phase 20; gap booking Phase
+  22):** credit stops at `min(2 × entry credit, full width)`, split
+  exit kinds (`stopped_2x` / `stopped_width`) recorded per close,
+  every gate report carrying its own `stop_rule`; the `_stop2x.json`
+  audits under the honest booking show the stop's cost on the monthly
+  and recent profiles — and SMTC's approval flipping to a refusal
+  (7d mean_R 0.017) while MU holds (0.137).
 - Massive's exposure analytics and historical OI as study signal features
   (verified on the Advanced tier); a volume/OI flow rule the current baseline
   deliberately avoided
