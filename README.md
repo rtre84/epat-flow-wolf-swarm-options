@@ -76,8 +76,8 @@ swarm/
     ib_adapter.py    # IB bridge (ib_insync): paper-only, transmit-gated, dry-run
   market_calendar.py  # holiday guard: scans refuse market-closed dates
   paper.py           # CLI: execute approved specs / mark the book
-tests/               # unittest suite (121 tests: gate, executor, tracker,
-                     #   spec store, rejections, tools, study, calendar)
+tests/               # unittest suite (187 tests: gate, executor, tracker,
+                     #   spec store, rejections, tools, study, calendar, ib)
 reports/raw/         # per-stage agent transcripts (auditable)
 data/                # specs, orders, pnl summary, price cache
 ```

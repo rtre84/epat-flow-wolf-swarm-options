@@ -23,8 +23,10 @@ thresholds. LLMs never touch sizing, fills, or P&L.
 ≤8 candidates) → Stage B (dossier → skeptic) → Stage C (chair →
 `TradeSpec`) → BACKTEST GATE → EXECUTOR (paper fills) → TRACKER → LEARN.
 
-**Build history:** phase table from `docs/STATE.md` (Phases 1–13, commits
-`12909b4` → `47a9c5c`, 121/121 tests green).
+**Build history:** 23 phases, `12909b4` → `80d7bbc`, 187/187 tests green
+— the phase table lives in `docs/STATE.md`; the REPORT compresses it
+to a summary paragraph (mentor round 3: a standalone document, not a
+change log — the table itself is appendix material, not body text).
 
 ## 2. Evidence Chain (every claim → artifact)
 
@@ -76,8 +78,9 @@ The listed structures captured richer credits than the proxy fills
 geometry and the real chain. **The proxy IV is now quantified: it ran
 56.4 (MU) and 85.2 (SMTC) IV points hot vs the real listed IV at entry**
 — crash-week realized vol × 1.15 wildly overstated the pricing
-assumption. Real historical IV (entitlement verified 2026-12-02) is
-documented as the post-submission fix.
+assumption. Real strike-anchored IV has since SHIPPED as the gate's
+and fills' default (Phase 19, Dec 9; `GATE_REAL_IV=0` reverts) — the
+side-by-side audits above quantify the anchor-dependence.
 
 **Cap flag (mentor): FIXED pre-send (Phase 21, Dec 20).** the chair's
 SMTC structure risks **$360 — over the $300 cap** ((5 − 1.40) × 100).
@@ -155,7 +158,21 @@ claim: 2 trades, both expiry winners.**
   stops at the level instead of the observed close, corrected per the
   mentor's round 3. At n=4 the gate's discriminating power remains
   untested — but under today's complete ruleset the gate itself, not
-  just the chair's floor, would have refused SMTC. The two winners were taken under
+  just the chair's floor, would have refused SMTC.
+- **Trade frequency under the current rules: none since Nov 25, and
+  that is the design (mentor round 3).** No scan has produced a spec
+  in the nine scan dates since the two live entries (Nov 27, Dec 1,
+  3, 4, 7, 9, 15, 21, 22) — four consecutive disciplined empty days
+  in December alone, each standing down ahead of a stated event or
+  condition. Both winners were taken under the pre-floor rules
+  (confidence 4.0 / 4.5, proxy IV, hold-to-expiry exits); under
+  today's ruleset the chair's 6.0 floor has been met by exactly one
+  of the four historical emissions, and the closest approach since —
+  Dec 21, three candidates at the floor, all skeptic-downgraded —
+  still emitted nothing. The report states the cadence as observed,
+  not extrapolated: the current pipeline trades rarely, by
+  construction, and any evaluation of it must be built for that
+  cadence (the power math in §7 says judgment needs hundreds). The two winners were taken under
   rules the project has since tightened; the report presents them as
   the book's outcome, not as validation of today's pipeline.
 - **Named gate-design flaw (mentor): FIXED pre-submission (Phase 18,
@@ -392,6 +409,12 @@ open at the send date is reported marked-to-market, not settled.
 
 ### Compilation checklist (final week)
 
+**Transcription direction (mentor round 3, Dec 24):** write the report
+as a STANDALONE DOCUMENT, not a change log — the phase table and
+commit hashes are appendix material; the body tells the story
+(objective, architecture, evidence, the honest findings, limitations)
+in its own voice. After this round of fixes: no more features.
+
 - [x] Run `swarm.paper mark` Mon Dec 7 evening — DONE: all 4 closed as
       expiry winners; position-once +$392.82 on $407.16 (MU +0.942R,
       SMTC +0.988R); book-level +$780.78, the two back-dated records
@@ -411,8 +434,9 @@ open at the send date is reported marked-to-market, not settled.
       final counts and the cohort split (W49 2-of-18, W50 10-of-11);
       record total 75, 12 pending (Dec 15 kills, ~Dec 24)
 - [ ] Copy the build-history line from `docs/STATE.md` (Phases 1–17
-      committed through `3d001cd`; Phases 18–19 `81aa3ed`, Phase 20
-      `8385b94` — 176 tests green)
+      through `3d001cd`; 18–19 `81aa3ed`; 20 `8385b94`; 21 `9f65bed`;
+      22 `8800342`; 23 `2749051` — 187/187 tests green; compress to a
+      summary paragraph per the standalone-document direction)
 - [ ] Transcribe into the docx (send expected first week of Jan 2027
       — the program has not yet requested it); keep the three tables
       intact
