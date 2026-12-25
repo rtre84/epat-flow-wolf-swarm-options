@@ -16,24 +16,47 @@ class GateTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.dir = Path(tmp.name)
-        self.summary = self.dir / "summary.json"
 
-    def test_gate_defaults_to_closed(self) -> None:
+    def _order(self, name, underlying, entry_date, status="closed"):
+        (self.dir / f"{name}.json").write_text(json.dumps({
+            "trade_id": name, "underlying": underlying,
+            "entry_date": entry_date, "status": status}))
+
+    def test_gate_defaults_to_zero(self) -> None:
         with mock.patch.dict("os.environ", {}, clear=True):
-            state = ib.activation_state(self.summary)  # no summary file
+            state = ib.activation_state(self.dir)  # empty orders dir
         self.assertEqual(state["closed_trades"], 0)
         self.assertFalse(state["env_flag"])
         self.assertFalse(state["ready"])
 
-    def test_gate_needs_both_closed_trades_and_env(self) -> None:
-        self.summary.write_text(json.dumps({"closed": 30}))
+    def test_gate_needs_both_positions_and_env(self) -> None:
+        for i in range(29):  # 29 distinct (entry_date, underlying)
+            self._order(f"r{i:02d}", "T", f"2026-01-{i + 1:02d}")
         with mock.patch.dict("os.environ", {"IB_TRANSMIT": "1"}):
-            self.assertTrue(ib.activation_state(self.summary)["ready"])
+            self.assertFalse(ib.activation_state(self.dir)["ready"])  # 29 < 30
+        self._order("r29", "T", "2026-01-30")
+        with mock.patch.dict("os.environ", {"IB_TRANSMIT": "1"}):
+            self.assertTrue(ib.activation_state(self.dir)["ready"])   # 30
         with mock.patch.dict("os.environ", {}, clear=True):
-            self.assertFalse(ib.activation_state(self.summary)["ready"])
-        self.summary.write_text(json.dumps({"closed": 29}))
-        with mock.patch.dict("os.environ", {"IB_TRANSMIT": "1"}):
-            self.assertFalse(ib.activation_state(self.summary)["ready"])
+            self.assertFalse(ib.activation_state(self.dir)["ready"])  # flag off
+
+    def test_gate_counts_positions_once_not_records(self) -> None:
+        # Phase 23 (mentor round 3): summary.json's raw record count
+        # triple-counted the MU position; the gate dedupes by
+        # (entry_date, underlying) — the repo's position-once convention.
+        # The three MU records share the Nov 25 entry (the backdated
+        # fills were re-executed at the 11-25 close, Phase 8).
+        self._order("2026-11-03_MU", "MU", "2026-11-25")   # backdated dup
+        self._order("2026-11-06_MU", "MU", "2026-11-25")   # backdated dup
+        self._order("2026-11-25_MU", "MU", "2026-11-25")   # the position
+        self._order("2026-11-25_SMTC", "SMTC", "2026-11-25")
+        (self.dir / "dryrun_X.json").write_text(json.dumps(
+            {"trade_id": "dryrun_X", "transmitted": False}))  # foreign file
+        self._order("open_X", "X", "2026-12-01", status="open")
+        with mock.patch.dict("os.environ", {}, clear=True):
+            state = ib.activation_state(self.dir)
+        self.assertEqual(state["closed_trades"], 2)   # MU once + SMTC
+        self.assertFalse(state["ready"])
 
     def test_execute_real_raises_until_gate_met(self) -> None:
         with mock.patch.dict("os.environ", {}, clear=True):

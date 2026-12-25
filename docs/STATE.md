@@ -17,7 +17,9 @@ mentor round 3) corrected its booking to the observed close capped at
 the width — the honest `_stop2x` audits LOWER mean_R on the monthly
 and recent profiles (MU 30d 0.249→0.178, SMTC 7d 0.061→0.017) and
 REFUSE SMTC under the modern stack; MU holds (7d 0.137).** Committed
-and pushed `8800342`.
+and pushed `8800342`. **Phase 23 (Dec 24, mentor round 3): the IB
+activation gate counts position-once — 2/30, the MU triple is one
+position — implemented, 187/187 green, NOT yet committed.**
 **Write-up status (Dec 20): the program has NOT yet requested the
 write-up (support staff confirmed); the send is expected the first week
 of Jan 2027 — the assumed Dec 17–18 deadline was ours, not theirs. The
@@ -75,13 +77,16 @@ must not be lost" section is binding.
 | 20 | The 2×-premium stop shipped: credit stop at `min(2× entry net, full width)` — thin credits exit at −1× credit, rich credits keep the width stop; level-based pnl, split kinds `stopped_2x`/`stopped_width` into `exit_kind`, `stop_mult=None` legacy pin (no env flag), `stop_rule` key in every gate report, audit CLI `--suffix` (`<id>_stop2x.json` evidence). Stop audits (Dec 10, level booking): the tail clips (min_r −0.895/−0.799 off −1.0), win_rate gives back ~10pts, mean_R RISES on every profile (MU 7d 0.126→0.133, SMTC 0.061→0.110) — both live specs remain approved — **superseded by Phase 22's gap booking: the level numbers overstated the stop (see row 22)** | `8385b94` | done |
 | 21 | Prose-strike cap validation (the mentor's cap flag, closed): `models.prose_cap_violations` parses the chair's spread prose (sell/buy + put/call legs; stated debit, (width − stated credit)×100, width-only when unstated) and `fill_approved` refuses specs whose described risk exceeds `max_risk_usd` — the confidence-floor precedent; `chair.md` now requires strikes + premium in the prose. Retrospective: both live specs fail width-only ($500 vs their $300 fields — premiums never stated; the listed view priced $270/$360), 11-06 fits exactly at its $300. Also: the documented `swarm.study reprice` subcommand wired at last (argparse had never registered it since Phase 12) | `9f65bed` | done |
 | 22 | Mentor round 3 — gap booking: credit stops book the OBSERVED close-out cost capped at the width (`pnl = net − min(value, net + risk)`); a gap through the stop books the gap, never worse than the total loss; the width stop books identically to legacy so every legacy/counterfactual number stands. `_stop2x` audits re-run under the honest booking: the Phase 20 level-booking had overstated the stop — the true effect LOWERS mean_R on the monthly and recent profiles (MU 30d 0.249→0.178, MU 7d-recent 0.224→0.044, SMTC 7d 0.061→0.017), MU's 7d headline holds 0.137, and **SMTC's approval flips to a REFUSAL** under the full modern stack. The wrong "mean_R rises on every profile" claim corrected in every living doc | `8800342` | done |
+| 23 | Mentor round 3 — the IB activation gate counts position-once: `activation_state` reads the order records (not summary.json's raw `closed` count, which triple-counts the MU position) and dedupes closed records by (entry_date, underlying) — the repo's position-once convention; the book stands at 2/30. Foreign files tolerated (Phase 14.1); `ORDERS_DIR` becomes the third tmpdir-patch binding (paper, tracker, ib_adapter — the decisions gotcha is updated). Also cleans the module header's stale "built but not yet verified" line (superseded by the Dec 8 retry result below it) | *(pending)* | done |
 
-Test suite: `./.venv/bin/python -m unittest discover -s tests` — **185 tests, all green**
+Test suite: `./.venv/bin/python -m unittest discover -s tests` — **187 tests, all green**
 (33 learn/paper [19 + 6 Phase 19 resolver pins + 1 Phase 20 stopped_2x
-tracker pin + 7 Phase 21 prose-cap pins] + 25 gate [15 + 3 Phase 18
-hold-period pins + 7 Phase 20 stop-semantics pins] + 20 specstore + 14
+tracker pin + 7 Phase 21 prose-cap pins] + 26 gate [15 + 3 Phase 18
+hold-period pins + 8 Phase 20/22 stop-semantics pins — the Phase 22
+gap-booking rework replaced the level-booking pins] + 20 specstore + 14
 rejections + 10 uw_tools + 8 massive_tools + 35 study [33 + 2 Phase 21
-CLI dispatch pins] + 8 market_calendar + 8 ib_adapter + 24 real_iv
+CLI dispatch pins] + 8 market_calendar + 9 ib_adapter [8 + the Phase 23
+position-once gate pins] + 24 real_iv
 [Phases 16→19: the Phase 16 2-key `iv_source` pins were superseded by the
 3-rung ladder, like test_paper.py moved in Phase 7; every other
 pre-existing test is unmodified; test_paper's shared fixtures were
@@ -202,7 +207,11 @@ extracted to a method-free `_PaperFixtures` base so each test runs once]).
   2026-12-03 — evidence in the IBridgePy Log; the integration contract
   is unchanged). Safety model: `_connect()` refuses non-DU (non-paper)
   accounts; `execute_real()` raises unless the activation gate holds
-  (≥ 30 closed paper trades **and** `IB_TRANSMIT=1`); the deliverable is
+  (≥ 30 closed paper POSITIONS **and** `IB_TRANSMIT=1` — Phase 23,
+  mentor round 3: counted position-once, the order records deduped by
+  (entry_date, underlying), so the three MU records are ONE position;
+  summary.json's raw record count, which triple-counts MU, is no
+  longer the gate's source; the book stands at 2/30); the deliverable is
   `dry-run`, which builds the chair's listed spread as a real BAG combo,
   resolves both legs' conIds on IB, and requests a what-if margin check —
   nothing is ever transmitted. Live evidence 2026-12-03 (paper account
@@ -384,7 +393,7 @@ extracted to a method-free `_PaperFixtures` base so each test runs once]).
 | `data/specs/trade_specs.json` | accumulated gated ideas, upserted by `trade_id` (`backtest_gate`: `approved` / `pending_backtest` / reject, plus `status`); scans never overwrite history |
 | `data/orders/*.json` | paper fill records (Phase 19: `iv_source` names the pricing basis — strike_real / atm_real / proxy_fallback; null = legacy proxy fill) |
 | `data/rejections/rejections.json` | every killed candidate: stage, score, reason, forward 7d outcome |
-| `data/rejections/counterfactual_pnl.json` | the dollar counterfactual (Dec 23): every judged rejection reconstructed as a $300-budget fill with the repo's own machinery — 62 fills, **−$1,358 on $14,336 committed (−9.5%, mean R −0.106, 58% wins)** vs the real book's +$392.82; construction validated by reproducing the real fills to the penny (MU entry_iv 1.5388 / net $96.99) |
+| `data/rejections/counterfactual_pnl.json` | the dollar counterfactual (Dec 23): every judged rejection reconstructed as a $300-budget fill with the repo's own machinery — 62 fills, **−$1,358 on $14,336 committed (−9.5%, mean R −0.106, 58% wins)** vs the real book's +$392.82; construction validated by reproducing the real fills to the penny (MU entry_iv 1.5388 / net $96.99); per-week block (mentor round 3): ~six independent weekly events — the week of Nov 30 alone −$2,968 (3/18), the other five weeks +$1,610 |
 | `data/study/baseline.{json,md}` | flow-days vs ordinary-days baseline (Polygon real quotes) |
 | `data/study/baseline_4y.{json,md}` | merged multi-ticker baseline (all raw dumps pooled) incl. the per-ticker edge block `per_ticker` |
 | `data/study/cache/` | cached Polygon responses (resumable pulls) |
@@ -427,6 +436,7 @@ extracted to a method-free `_PaperFixtures` base so each test runs once]).
 - First real `swarm.daily` run under the Phase 19 default (costs LLM + UW +
   the batched Massive IV pulls; run on a weekday — analytics responses
   cache, so repeat scans are cheap).
-- IB adapter activation policy after ≥ 30 closed trades.
+- IB adapter activation policy after ≥ 30 closed positions (2/30 today,
+  position-once since Phase 23).
 - README roadmap remainder: a real 2×-premium stop, executable entry
   triggers, the volume/OI flow rule.

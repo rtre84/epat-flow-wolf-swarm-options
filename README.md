@@ -220,7 +220,9 @@ cp .env.example .env              # then fill in:
   the combos, nothing for a plain stock control — a paper-account
   engine state, documented; the defined-risk margins are stated from
   the structures instead). No order ever transmitted. Activation
-  remains gated on ≥ 30 closed paper trades plus an explicit env flag.
+  remains gated on ≥ 30 closed paper POSITIONS (counted position-once,
+  mentor round 3 — the three MU records are one position; the book
+  stands at 2/30) plus an explicit env flag.
 
 ## Roadmap (v2)
 
@@ -243,7 +245,7 @@ cp .env.example .env              # then fill in:
 - Point-in-time backdated re-scan variant (the November window) — needs the
   PIT policy amendment signed off
 - Make entry triggers executable in the paper book (e.g. VWAP reclaim guards)
-- Activate the Interactive Brokers paper adapter once the book records ≥ 30 closed trades
+- Activate the Interactive Brokers paper adapter once the book records ≥ 30 closed POSITIONS (position-once, 2/30 today)
 - ~~Wire the learning loop end-to-end~~ — shipped: after each mark, `swarm.learn.chair_calibration()` reads `data/pnl/summary.json` and appends a directive to the chair prompt (raise to 8/10 confidence when win_rate < 0.30 or mean_R < 0.05 with ≥ 10 closed trades)
 
 ## Data artifacts
@@ -253,7 +255,7 @@ cp .env.example .env              # then fill in:
 | `data/specs/trade_specs.json` | accumulated ideas + gate verdicts (upserted by trade_id; approved records are never replaced) |
 | `data/rejections/rejections.json` | killed candidates: stage, score, reason, forward 7d outcome |
 | `data/rejections/analysis.json` | the grouped would-have-won analysis (ticker × week) |
-| `data/rejections/counterfactual_pnl.json` | the dollar counterfactual: every judged rejection as a $300-budget fill — −$1,358 on $14,336 (−9.5%, mean R −0.106) vs the real book's +$392.82 |
+| `data/rejections/counterfactual_pnl.json` | the dollar counterfactual: every judged rejection as a $300-budget fill — −$1,358 on $14,336 (−9.5%, mean R −0.106) vs the real book's +$392.82; ≈ six independent weeks (the week of Nov 30 alone −$2,968, the rest +$1,610) |
 | `data/study/baseline.{json,md}` | flow-days vs ordinary-days baseline (Polygon real quotes) |
 | `data/study/baseline_4y.*` + raw dumps | the ~2-year qualifying-coverage merged baseline |
 | `data/study/listed_marks.json` | the chair's listed structures at real quotes + real IV vs proxy |

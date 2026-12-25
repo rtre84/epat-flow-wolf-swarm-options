@@ -949,5 +949,50 @@
       "pnl_usd": 33.48,
       "pnl_r": 0.201
     }
-  ]
+  ],
+  "weekly": [
+    {
+      "week": "2026-W43",
+      "n": 2,
+      "wins": 2,
+      "committed_usd": 529.95,
+      "realized_pnl_usd": 270.05
+    },
+    {
+      "week": "2026-W45",
+      "n": 18,
+      "wins": 13,
+      "committed_usd": 4034.25,
+      "realized_pnl_usd": 219.27
+    },
+    {
+      "week": "2026-W46",
+      "n": 5,
+      "wins": 2,
+      "committed_usd": 1236.55,
+      "realized_pnl_usd": -436.55
+    },
+    {
+      "week": "2026-W48",
+      "n": 8,
+      "wins": 6,
+      "committed_usd": 1819.03,
+      "realized_pnl_usd": 380.97
+    },
+    {
+      "week": "2026-W49",
+      "n": 18,
+      "wins": 3,
+      "committed_usd": 4291.86,
+      "realized_pnl_usd": -2967.73
+    },
+    {
+      "week": "2026-W50",
+      "n": 11,
+      "wins": 10,
+      "committed_usd": 2424.35,
+      "realized_pnl_usd": 1175.65
+    }
+  ],
+  "weekly_note": "the 62 fills are ~six independent weekly events, not 62 independent trials (mentor round 3): the week of Nov 30 (2026-W49) alone realizes -2967.73 (3 wins of 18, the risk-off tape); the other five weeks sum +1609.39"
 }

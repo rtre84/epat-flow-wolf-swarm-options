@@ -11,9 +11,11 @@ contract from the original stub is unchanged.
 
 Safety model:
 - PAPER ONLY: _connect() refuses any account not DU-prefixed.
-- TRANSMIT GATE: execute_real() requires >= 30 closed paper trades (the
-  locked decision) AND the explicit IB_TRANSMIT=1 env flag. Neither is
-  met as of this writing — real transmission is impossible by accident.
+- TRANSMIT GATE: execute_real() requires >= 30 closed paper POSITIONS
+  (counted position-once — Phase 23, mentor round 3: the three MU
+  order records are ONE position) AND the explicit IB_TRANSMIT=1 env
+  flag. The book stands at 2/30 position-once — real transmission is
+  impossible by accident.
 - DRY RUN is the deliverable: dry_run_listed() builds the chair's listed
   spread as a real BAG combo, resolves both legs' conIds on IB, and asks
   the paper account for a what-if margin check — no order is ever
@@ -24,8 +26,6 @@ Safety model:
   guaranteed-loss structure — not an account policy as first believed.
   Legs are now the TWS debit-mirror convention (BUY higher / SELL
   lower) with the SELL order netting to the intended credit spread.
-  Until a retry is accepted by the paper account, the bridge is
-  BUILT BUT NOT YET VERIFIED (the mentor's bar).
   RETRY RESULT (Dec 8, gateway up): the corrected combos' what-ifs were
   ACCEPTED (ib_whatif_error null on both; error 201 gone — the
   construction fix is confirmed live). IB's margin preview returns its
@@ -48,6 +48,7 @@ from pathlib import Path
 from swarm.models import TradeSpec
 
 PNL_SUMMARY = Path("data/pnl/summary.json")
+ORDERS_DIR = Path("data/orders")  # third binding (paper, tracker, here) — see decisions' tmpdir gotcha
 CLOSED_TRADES_REQUIRED = 30  # locked decision; do not lower casually
 
 DEFAULTS = {"host": "127.0.0.1", "port": 7496, "client_id": 10}
@@ -81,14 +82,29 @@ def _connect(host: str | None = None, port: int | None = None,
     return ib
 
 
-def activation_state(pnl_path: Path = PNL_SUMMARY) -> dict:
-    """The locked activation gate: >= 30 closed paper trades plus an
-    explicit env flag. Reported honestly by the CLI."""
-    closed = 0
-    try:
-        closed = int(json.loads(Path(pnl_path).read_text()).get("closed") or 0)
-    except (OSError, ValueError, json.JSONDecodeError):
-        pass
+def activation_state(orders_dir: Path = ORDERS_DIR) -> dict:
+    """The locked activation gate: >= 30 closed paper POSITIONS plus an
+    explicit env flag. Reported honestly by the CLI.
+
+    Phase 23 (mentor round 3): counted position-once. The order records
+    are deduped by (entry_date, underlying) — the repo's position-once
+    convention — so the three MU records (one real position; two of
+    them backdated bookkeeping duplicates the PIT policy excludes)
+    count as ONE. The previous source, summary.json's raw `closed`
+    record count (4), triple-counted the MU position; the honest gate
+    reads the orders themselves and tolerates foreign files (the
+    Phase 14.1 dry-run-evidence convention). The book stands at
+    2/30 position-once."""
+    positions: set[tuple[str, str]] = set()
+    for path in sorted(Path(orders_dir).glob("*.json")):
+        try:
+            rec = json.loads(path.read_text())
+        except (OSError, ValueError, json.JSONDecodeError):
+            continue  # corrupt/foreign files never gate-crash the check
+        if (isinstance(rec, dict) and rec.get("status") == "closed"
+                and rec.get("entry_date") and rec.get("underlying")):
+            positions.add((rec["entry_date"], rec["underlying"]))
+    closed = len(positions)
     env_flag = os.getenv("IB_TRANSMIT") == "1"
     return {
         "closed_trades": closed,

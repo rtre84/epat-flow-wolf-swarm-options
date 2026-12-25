@@ -13,7 +13,7 @@ in this order before doing anything non-trivial:
 ## Hard rules (do not re-derive these)
 
 - **Test framework is unittest** (pytest is not installed):
-  `./.venv/bin/python -m unittest discover -s tests` — 185 tests, all green.
+  `./.venv/bin/python -m unittest discover -s tests` — 187 tests, all green.
 - **Tests must not import `swarm.crew`** — it spawns the UW MCP server at
   import time. Spec-store and rejection logic live in import-light modules
   (`specstore.py`, `rejections.py`) for exactly this reason.
@@ -76,7 +76,9 @@ in this order before doing anything non-trivial:
   ($500 prose width vs $300 fields); the executed records predate the
   rule — noted, not rewritten.
 - **The IB bridge is construction-verified, transmit-gated** (≥30 closed
-  trades + `IB_TRANSMIT=1`, currently 0/30). Never transmit without both.
+  trades + `IB_TRANSMIT=1`, counted position-once since the mentor's
+  round-3 fix — the three MU records are ONE position; the book stands
+  at 2/30). Never transmit without both.
 - If a GitHub-Actions sandbox is ever built: it must be the **single
   writer** of `data/` — no local runs of `swarm.daily` after cutover.
 
@@ -113,7 +115,7 @@ in this order before doing anything non-trivial:
 ## Commands
 
 ```bash
-./.venv/bin/python -m unittest discover -s tests   # the suite (185)
+./.venv/bin/python -m unittest discover -s tests   # the suite (187)
 ./.venv/bin/python -m swarm.main                   # connectivity smoke
 ./.venv/bin/python -m swarm.daily [date]           # scan -> fill -> mark
 ./.venv/bin/python -m swarm.paper mark             # mark the book

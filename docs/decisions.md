@@ -255,8 +255,9 @@ Constants: `WIN_RATE_FLOOR = 0.30`, `MEAN_R_FLOOR = 0.05`,
 - Tests must not import `swarm.crew` (module import spawns the UW MCP
   server process). Spec-store logic lives in `swarm/specstore.py` and is
   imported directly by `tests/test_specstore.py`.
-- `reports/raw` and both `ORDERS_DIR` (execute/paper.py and
-  execute/tracker.py) must be patched to a tmpdir together; `PNL_DIR` in
+- `reports/raw` and all three `ORDERS_DIR` bindings (execute/paper.py,
+  execute/tracker.py, and execute/ib_adapter.py since Phase 23) must be
+  patched to a tmpdir together; `PNL_DIR` in
   tracker.py must be patched and `.mkdir()`-ed manually.
 - `tests/` needs `__init__.py` for discovery.
 - `rg` is not installed on this machine; use `grep`.
@@ -282,7 +283,11 @@ Constants: `WIN_RATE_FLOOR = 0.30`, `MEAN_R_FLOOR = 0.05`,
   margin figure itself is unavailable account-wide (DBL_MAX for combos,
   nothing for a stock control — a paper-account engine state, documented;
   the defined-risk margins are stated from the structures instead).
-  Activation stays gated: ≥ 30 closed trades plus `IB_TRANSMIT=1`; no
+  Activation stays gated: ≥ 30 closed POSITIONS plus `IB_TRANSMIT=1`
+  (Phase 23, mentor round 3: the gate counts position-once — the order
+  records deduped by (entry_date, underlying), so the three MU records
+  are one position; the book stands at 2/30; summary.json's raw record
+  count, which triple-counts MU, is no longer the gate's source); no
   order has ever been transmitted.
 - bid/ask, theta decay, early exercise in the backtest (documented
   limitation).

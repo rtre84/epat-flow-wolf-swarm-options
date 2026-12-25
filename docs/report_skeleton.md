@@ -233,7 +233,12 @@ earnings binary.
   comparison: +$392.82 on $407 committed (+96.5%, 2/2). The filters
   skipped a net-losing population, not a missed goldmine — and at
   n=62 the mean-R interval still spans zero (SE ≈ 0.1), so the claim
-  is REINFORCED, honestly, not proven.
+  is REINFORCED, honestly, not proven. **And the 62 fills are ~six
+  independent weekly events, not 62 independent trials (mentor round
+  3): the week of Nov 30 alone realizes −$2,968 (3 wins of 18 — the
+  risk-off tape), the other five weeks sum +$1,610 — the same
+  clustering the grouped-by-week analysis taught us to disclose; the
+  per-week block lives in the artifact.**
 - **Verdict: "we cannot yet say the filters work" — the fuller sample
   says so more firmly, and the mechanism is now visible.** Roughly half
   the kills would have won either way; the clean vindications (NVDA's
@@ -288,8 +293,10 @@ earnings binary.
   on this account (DBL_MAX for the combos; a plain stock control also
   returns nothing — an account-wide engine state, documented), so the
   defined-risk margin is stated from the structure: $270 (MU) / $360
-  (SMTC) per spread. Activation still requires ≥ 30 closed paper trades
-  (unreached) plus an explicit operator flag. No live orders were ever
+  (SMTC) per spread. Activation still requires ≥ 30 closed paper
+  POSITIONS — 2/30 today, counted position-once (the mentor's round-3
+  fix: the three MU records are one position; summary.json's record
+  count triple-counted it) — plus an explicit operator flag. No live orders were ever
   placed.
 - Gate IV is a proxy no longer: **real strike-anchored EOD IV is the
   gate's and the fill engine's DEFAULT since Phase 19 (Dec 9)** — a
