@@ -1101,7 +1101,11 @@
     "skeptic_action": "kill",
     "killed_by": "dossier_floor",
     "reason": "The flagged green $800C sweeps (~$2.5M, ~$2.4M, ~$1.6M premium) got zero confirmation from dark-pool prints (empty array on 2026-12-14) and no insider-buy corroboration (insider tool returned no net figures), so the +2/+",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 743.26,
+      "spot_7_trading_days_later": 760.19,
+      "fwd_return_7d": 0.0228
+    }
   },
   {
     "rejection_id": "2026-12-15_TSLA",
@@ -1113,7 +1117,11 @@
     "skeptic_action": "kill",
     "killed_by": "dossier_floor",
     "reason": "The flagged sweeps were only partially corroborated \u2014 dark-pool blocks are real and sizable (2,996-sh/$1.086M, 1,426-sh/$518K, multiple $300K+ prints, ask-side lean) but side attribution is incomplete, earning partial cr",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 366.18,
+      "spot_7_trading_days_later": 393.52,
+      "fwd_return_7d": 0.0747
+    }
   },
   {
     "rejection_id": "2026-12-15_WU",
@@ -1125,7 +1133,11 @@
     "skeptic_action": "keep",
     "killed_by": "dossier_floor",
     "reason": "Dark-pool tape confirms the sweep flag with genuine buy-side accumulation (332K and 182K-share blocks as spot climbed $5.95\u2192$6.16), earning the +2 flow-confluence point, and the earnings window is clear. But the dated Ma",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 5.87,
+      "spot_7_trading_days_later": 6.11,
+      "fwd_return_7d": 0.0409
+    }
   },
   {
     "rejection_id": "2026-12-15_GLD",
@@ -1137,7 +1149,11 @@
     "skeptic_action": "kill",
     "killed_by": "dossier_floor",
     "reason": "Dark-pool tape confirms large blocks on 12/14 with a slight ask-side lean, but the mega-prints' direction is unverifiable, so only partial (+1) sweep-accompaniment credit. Dated GEX puts spot just above the 334.14 flip a",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 339.13,
+      "spot_7_trading_days_later": 332.44,
+      "fwd_return_7d": -0.0197
+    }
   },
   {
     "rejection_id": "2026-12-15_XLI",
@@ -1149,7 +1165,11 @@
     "skeptic_action": "keep",
     "killed_by": "dossier_floor",
     "reason": "The bullish sweep flag gets zero confirmation: dark-pool prints for XLI on 2026-12-14 were empty and there is no insider signal (N/A for an ETF), so the +2/+1 confluence bonuses are absent. Dated GEX shows spot 162.15 ju",
-    "outcome": null
+    "outcome": {
+      "spot_at_rejection": 159.19,
+      "spot_7_trading_days_later": 169.66,
+      "fwd_return_7d": 0.0658
+    }
   },
   {
     "rejection_id": "2026-12-21_QQQ",

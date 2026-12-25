@@ -1,19 +1,19 @@
 {
-  "generated": "2026-12-23",
+  "generated": "2026-12-25",
   "basis": "proxy IV (realized_vol_20 x 1.15), legacy full-width stop (stop_mult=None), 7-trading-bar hold, $300 budget/qty sizing \u2014 the same fill/close basis as the real book's records",
   "aggregate": {
-    "n": 62,
-    "committed_usd": 14335.99,
-    "realized_pnl_usd": -1358.34,
-    "win_rate": 0.581,
-    "mean_r": -0.106,
+    "n": 66,
+    "committed_usd": 15242.3,
+    "realized_pnl_usd": -864.65,
+    "win_rate": 0.606,
+    "mean_r": -0.066,
     "min_r": -1.0,
     "max_r": 0.951,
-    "wins": 36
+    "wins": 40
   },
   "skipped": {
     "pending": 0,
-    "degenerate_unfillable": 1,
+    "degenerate_unfillable": 2,
     "unfundable": 0,
     "window_incomplete": 0,
     "no_close_cache": 0
@@ -948,6 +948,66 @@
       "exit_kind": "expiry",
       "pnl_usd": 33.48,
       "pnl_r": 0.201
+    },
+    {
+      "rejection_id": "2026-12-15_MU",
+      "entry_date": "2026-12-15",
+      "spot": 743.26,
+      "short_k": 713.5296,
+      "long_k": 711.5296,
+      "entry_iv": 1.3903,
+      "net_pts": 0.9471,
+      "risk_pts": 1.0529,
+      "qty": 2,
+      "committed_usd": 210.58,
+      "exit_kind": "expiry",
+      "pnl_usd": 189.42,
+      "pnl_r": 0.899
+    },
+    {
+      "rejection_id": "2026-12-15_TSLA",
+      "entry_date": "2026-12-15",
+      "spot": 366.18,
+      "short_k": 351.5328,
+      "long_k": 349.5328,
+      "entry_iv": 0.8366,
+      "net_pts": 0.8076,
+      "risk_pts": 1.1924,
+      "qty": 2,
+      "committed_usd": 238.47,
+      "exit_kind": "expiry",
+      "pnl_usd": 161.53,
+      "pnl_r": 0.677
+    },
+    {
+      "rejection_id": "2026-12-15_GLD",
+      "entry_date": "2026-12-15",
+      "spot": 339.13,
+      "short_k": 325.5648,
+      "long_k": 323.5648,
+      "entry_iv": 0.3826,
+      "net_pts": 0.5117,
+      "risk_pts": 1.4883,
+      "qty": 2,
+      "committed_usd": 297.67,
+      "exit_kind": "expiry",
+      "pnl_usd": 102.33,
+      "pnl_r": 0.344
+    },
+    {
+      "rejection_id": "2026-12-15_XLI",
+      "entry_date": "2026-12-15",
+      "spot": 159.19,
+      "short_k": 152.8224,
+      "long_k": 150.8224,
+      "entry_iv": 0.3292,
+      "net_pts": 0.4041,
+      "risk_pts": 1.5959,
+      "qty": 1,
+      "committed_usd": 159.59,
+      "exit_kind": "expiry",
+      "pnl_usd": 40.41,
+      "pnl_r": 0.253
     }
   ],
   "weekly": [
@@ -992,7 +1052,14 @@
       "wins": 10,
       "committed_usd": 2424.35,
       "realized_pnl_usd": 1175.65
+    },
+    {
+      "week": "2026-W51",
+      "n": 4,
+      "wins": 4,
+      "committed_usd": 906.31,
+      "realized_pnl_usd": 493.69
     }
   ],
-  "weekly_note": "the 62 fills are ~six independent weekly events, not 62 independent trials (mentor round 3): the week of Nov 30 (2026-W49) alone realizes -2967.73 (3 wins of 18, the risk-off tape); the other five weeks sum +1609.39"
+  "weekly_note": "the 66 fills are ~seven independent weekly events, not 66 independent trials (mentor round 3): the week of Nov 30 (2026-W49) alone realizes -2967.73 (3 wins of 18, the risk-off tape); the other six weeks sum +2103.08"
 }

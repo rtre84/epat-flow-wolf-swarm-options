@@ -133,11 +133,12 @@ claim: 2 trades, both expiry winners.**
   the contract chain's last traded close was 0.17 on Dec 15, the
   settle itself being the underlying at expiry). The real-quotes view
   completes with both live structures as realized winners.
-- Rejection log, **final refresh Dec 20: 63 judged / 35
-  would-have-won / 55.6% take-every-candidate** — the W49 risk-off
-  kills went 2-of-18 (vindicated), the W50 pre-earnings stand-down
-  10-of-11 (it skipped the rally); the verdict stands, now with the
-  mechanism visible.
+- Rejection log, **final refresh Dec 25: 68 judged / 40
+  would-have-won / 58.8% take-every-candidate** — the W49 risk-off
+  kills went 2-of-18 (vindicated), while BOTH pre-binary stand-downs
+  skipped winners: the W50 pre-earnings day 10-of-11, the W51
+  pre-MU-binary day 5-for-5 (MU rallied 26% into expiry); the verdict
+  stands, with the mechanism visible and cutting both ways.
 - Baseline comparison: the two live trades' +0.94/+0.99 R sit above the
   ordinary-day median (+0.27 R pooled) — consistent with the null
   reading, not evidence against it (n=2, labeled as such).
@@ -215,47 +216,74 @@ the mentor's 4.89-credit-on-a-5-wide example and 13 like it.
 - Interpretation unchanged: any FlowWolf value must come from its
   qualitative filtering — which §5 now judges honestly.
 
-## 5. Rejection Log — the honest verdict (mentor-corrected; final counts Dec 20)
+## 5. Rejection Log — the honest verdict (mentor-corrected; final counts Dec 25)
 
-75 rejection records across the scan history; 63 judged with forward
-7-day outcomes (the Dec 15 kills pend ~Dec 24); duplicate records
-repaired (one fall counted once). The Dec 15 scan was the second
-consecutive disciplined empty day — five candidates (MU, TSLA, WU, GLD,
-XLI) all killed or below the chair's 6.0 floor ahead of MU's 12/17
-earnings binary.
+87 rejection records across the scan history; 68 judged with forward
+7-day outcomes (the Dec 21–22 kills pend ~Dec 31/Jan 2, past the send,
+reported pending); duplicate records repaired (one fall counted once).
+The Dec 15 scan was the second consecutive disciplined empty day —
+five candidates (MU, TSLA, WU, GLD, XLI) all killed or below the
+chair's 6.0 floor ahead of MU's 12/17 earnings binary.
 
-- **Take-every-candidate win rate: 55.6%** — 35 of 63 rejected ideas
+- **Take-every-candidate win rate: 58.8%** — 40 of 68 rejected ideas
   would have won as budget-capped put spreads (strike-aware test: win =
   7-day close above the short strike). The December cohorts split hard
   in opposite directions: the early-month W49 kills (the risk-off tape)
   went **2-of-18** — the skeptics were nearly all right — while the
-  W50 kills made ahead of the earnings cluster (Dec 8–9) went
-  **10-of-11**: the stand-down skipped the rally that followed the
-  prints. Defensible ex-ante on binary risk; costly ex-post.
+  stand-downs skipped winners BOTH times they stood down ahead of
+  binaries that never came: W50 (the pre-earnings cluster, Dec 8–9)
+  went **10-of-11**, and W51 (the pre-MU-binary day, Dec 15) went
+  **5-for-5** — MU did not crash; it rallied 26% into expiry.
+  Defensible ex-ante on binary risk; costly ex-post, twice.
 - Grouped by ticker × ISO week (the NVDA kills across Nov 2–11 are one
   earnings-crash event, not independent vindications): **the zero-win
   multi-event groups are NVDA (8 events across W45–W49) and the W49
   risk-off cohort; TSM carries 1 win in 4 events across three
-  weeks.** The winning groups remain MU (7-of-8) and QQQ (7-of-7
-  through W48, then 0-of-3 in W49).
-- **The dollar counterfactual (Dec 23,
-  `data/rejections/counterfactual_pnl.json`): take-every-candidate
-  LOSES money.** Reconstructing each judged rejection as the exact
-  trade the executor would have filled — the repo's own geometry,
-  proxy IV, $300 sizing, the legacy 7-bar hold, validated by
-  reproducing the real book's fills to the penny — 62 fills would have
-  committed **$14,336 and realized −$1,358 (−9.5%, mean R −0.106,
-  58% win rate)**: the wins are small (best +0.86R), the losses total
-  (25 of 62 exits are full-width −1.0R stops). The real book by
-  comparison: +$392.82 on $407 committed (+96.5%, 2/2). The filters
-  skipped a net-losing population, not a missed goldmine — and at
-  n=62 the mean-R interval still spans zero (SE ≈ 0.1), so the claim
-  is REINFORCED, honestly, not proven. **And the 62 fills are ~six
-  independent weekly events, not 62 independent trials (mentor round
-  3): the week of Nov 30 alone realizes −$2,968 (3 wins of 18 — the
-  risk-off tape), the other five weeks sum +$1,610 — the same
-  clustering the grouped-by-week analysis taught us to disclose; the
-  per-week block lives in the artifact.**
+  weeks.** The winning groups remain MU (8-of-9) and QQQ (8-of-11 —
+  7-of-7 through W48, then 0-of-3 in W49, 1-of-1 in W50).
+- **The dollar counterfactual (Dec 23; regenerated Dec 25 on the
+  fullest judged set, `data/rejections/counterfactual_pnl.json`):
+  take-every-candidate LOSES money.** Reconstructing each judged
+  rejection as the exact trade the executor would have filled — the
+  repo's own geometry, proxy IV, $300 sizing, the legacy 7-bar hold —
+  validated by reproducing the real book's fills to the penny AND by
+  the regeneration reproducing the first 62 fills identically (0
+  mismatches): 66 fills would have committed **$15,242 and realized
+  −$865 (−5.7%, mean R −0.066, 61% win rate)** — the wins are small
+  (best +0.90R), the losses total (25 of 66 exits are full-width
+  −1.0R stops); two candidates are degenerate-unfillable at the
+  executor's own premium floor and are skipped honestly. The real
+  book by comparison: +$392.82 on $407 committed (+96.5%, 2/2). The
+  filters skipped a net-losing population, not a missed goldmine —
+  and at n=66 the mean-R interval still spans zero (SE ≈ 0.1), so
+  the claim is REINFORCED, honestly, not proven. **And the 66 fills
+  are ~seven independent weekly events, not 66 independent trials
+  (mentor round 3): the week of Nov 30 alone realizes −$2,968 (3
+  wins of 18 — the risk-off tape) while the other six weeks sum
+  +$2,103 — W49 accounts for the ENTIRE drawdown; the per-week block
+  lives in the artifact.**
+
+  **Side by side, by entry week** (the counterfactual's own grouping;
+  the real book's two positions closed Mon Dec 7 as expiry winners):
+
+  | Week | Real book | Take-every-candidate |
+  |---|---|---|
+  | W43 (Oct 26–30) | — no positions | 2 fills · +$270.05 |
+  | W45 (Nov 2–6) | — no positions | 18 fills · +$219.27 |
+  | W46 (Nov 9–13) | — no positions | 5 fills · −$436.55 |
+  | **W48 (Nov 23–27)** | **2 trades entered Nov 25 · +$392.82 on $407.16 · 2/2** | 8 fills · +$380.97 on $1,819.03 |
+  | W49 (Nov 30–Dec 4) | — scans stood down / killed all | 18 fills · **−$2,967.73** (3/18) |
+  | W50 (Dec 7–11) | — book closed Dec 7; empty days after | 11 fills · +$1,175.65 (10/11) |
+  | W51 (Dec 14–18) | — empty day (pre-MU-binary) | 4 fills · +$493.69 (4/4) |
+  | **Total** | **+$392.82 on $407.16 · ~+0.97 R · 100%** | **−$864.65 on $15,242.30 · mean R −0.066 · 61%** |
+
+  The one week of direct comparability favors the filters per dollar:
+  in W48 — the week they chose to trade — their two selections
+  (+$393 on $407) out-earned the eight candidates they rejected that
+  same week (+$381 on $1,819), more dollars on one-fifth the capital
+  (an observation at n=2-vs-8 in one week, not a claim). Every other
+  week the real book risked nothing while the counterfactual swung —
+  and W49 alone accounts for the entire counterfactual drawdown.
 - **Verdict: "we cannot yet say the filters work" — the fuller sample
   says so more firmly, and the mechanism is now visible.** Roughly half
   the kills would have won either way; the clean vindications (NVDA's
@@ -429,16 +457,19 @@ in its own voice. After this round of fixes: no more features.
       The listed view is COMPLETE: both structures realized winners;
       no further reprice before the send.
 - [x] First `swarm.rejections mark` + `analyze` — DONE: 31 judged /
-      20 would-have-won / 64.5%; [x] FINAL refresh — DONE (Dec 20):
-      **63 judged / 35 would-have-won / 55.6%**; §5 rewritten with the
-      final counts and the cohort split (W49 2-of-18, W50 10-of-11);
-      record total 75, 12 pending (Dec 15 kills, ~Dec 24)
+      20 would-have-won / 64.5%; [x] FINAL refresh — DONE (Dec 25):
+      **68 judged / 40 would-have-won / 58.8%**; §5 carries the final
+      counts and the full cohort split (W49 2-of-18 vindicated; W50
+      10-of-11 and W51 5-for-5 — both pre-binary stand-downs skipped
+      winners); record total 87, 19 pending (the Dec 21–22 kills,
+      past the send)
 - [ ] Copy the build-history line from `docs/STATE.md` (Phases 1–17
       through `3d001cd`; 18–19 `81aa3ed`; 20 `8385b94`; 21 `9f65bed`;
       22 `8800342`; 23 `2749051` — 187/187 tests green; compress to a
       summary paragraph per the standalone-document direction)
 - [ ] Transcribe into the docx (send expected first week of Jan 2027
-      — the program has not yet requested it); keep the three tables
-      intact
+      — the program has not yet requested it); keep the four tables
+      intact (the §5 real-vs-counterfactual side-by-side joins the
+      original three)
 - [ ] Abstract = the headline: a carefully built pipeline, a null
       baseline, and too few live trades to judge

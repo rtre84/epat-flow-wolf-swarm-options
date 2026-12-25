@@ -1,7 +1,7 @@
 {
-  "judged": 63,
-  "would_have_won": 35,
-  "take_every_candidate_win_rate": 0.556,
+  "judged": 68,
+  "would_have_won": 40,
+  "take_every_candidate_win_rate": 0.588,
   "groups": [
     {
       "ticker": "AMD",
@@ -48,6 +48,12 @@
     {
       "ticker": "FLR",
       "week": "2026-W49",
+      "events": 1,
+      "wins": 1
+    },
+    {
+      "ticker": "GLD",
+      "week": "2026-W51",
       "events": 1,
       "wins": 1
     },
@@ -110,6 +116,12 @@
       "week": "2026-W50",
       "events": 2,
       "wins": 2
+    },
+    {
+      "ticker": "MU",
+      "week": "2026-W51",
+      "events": 1,
+      "wins": 1
     },
     {
       "ticker": "NVDA",
@@ -262,6 +274,12 @@
       "wins": 1
     },
     {
+      "ticker": "TSLA",
+      "week": "2026-W51",
+      "events": 1,
+      "wins": 1
+    },
+    {
       "ticker": "TSM",
       "week": "2026-W45",
       "events": 2,
@@ -280,10 +298,22 @@
       "wins": 0
     },
     {
+      "ticker": "WU",
+      "week": "2026-W51",
+      "events": 1,
+      "wins": 1
+    },
+    {
       "ticker": "XLI",
       "week": "2026-W49",
       "events": 1,
       "wins": 0
+    },
+    {
+      "ticker": "XLI",
+      "week": "2026-W51",
+      "events": 1,
+      "wins": 1
     }
   ],
   "note": "Independent events = ticker x ISO week. NVDA Nov 2-11 is one fall assessed repeatedly; grouped view is the honest count. Take-every-candidate win rate uses the same budget-capped spread the paper book trades, so the comparison is apples to apples with the swarm's own entry rule."
