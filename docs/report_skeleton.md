@@ -274,7 +274,10 @@ earnings binary.
   what IB's error 201 names — not an account policy as first recorded.
   Fixed Dec 8 (TWS debit-mirror legs + SELL order); **the Dec 8 retry
   was accepted by the paper account — construction verified per the
-  mentor's bar.** IB's what-if margin preview returns no usable figure
+  mentor's bar — and its output is committed evidence
+  (`data/orders/dryrun/2026-12-08_retry_{MU,SMTC}.json`, next to the
+  Dec 3 error-201 files it answers: what-if error null).** IB's
+  what-if margin preview returns no usable figure
   on this account (DBL_MAX for the combos; a plain stock control also
   returns nothing — an account-wide engine state, documented), so the
   defined-risk margin is stated from the structure: $270 (MU) / $360

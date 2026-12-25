@@ -257,7 +257,10 @@ Constants: `WIN_RATE_FLOOR = 0.30`, `MEAN_R_FLOOR = 0.05`,
   account policy as first recorded. Legs now follow the TWS debit-mirror
   convention (BUY the higher strike / SELL the lower) with the SELL
   order netting to the intended credit spread. **The Dec 8 retry was
-  accepted — construction verified per the mentor's bar;** the what-if
+  accepted — construction verified per the mentor's bar — and its
+  output is committed evidence (mentor round 3, Dec 24):
+  `data/orders/dryrun/2026-12-08_retry_{MU,SMTC}.json` (what-if error
+  null), alongside the Dec 3 error-201 files it answers;** the what-if
   margin figure itself is unavailable account-wide (DBL_MAX for combos,
   nothing for a stock control — a paper-account engine state, documented;
   the defined-risk margins are stated from the structures instead).

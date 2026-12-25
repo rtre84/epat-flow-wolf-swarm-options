@@ -204,9 +204,15 @@ extracted to a method-free `_PaperFixtures` base so each test runs once]).
   nothing is ever transmitted. Live evidence 2026-12-03 (paper account
   DUR235755): all four legs qualified (MU 595/590 conIds 948163132 /
   940452800; SMTC 90/85 744982703 / 744982653); the what-if margin call
-  was refused by the paper account's riskless-combination policy (error
-  201, captured verbatim in `data/orders/dryrun_*.json` — 0 open orders,
-  so an account policy, not a construction failure). **Phase 14.1:** the
+  was refused with error 201 — first recorded as an account policy,
+  then diagnosed by the mentor (Phase 17) as OUR construction bug: a
+  SELL order over sell-structured legs nets to a guaranteed-loss
+  structure, exactly what IB's error names. **The Dec 8 retry was
+  ACCEPTED — construction verified per the mentor's bar — and its
+  output is committed evidence (mentor round 3, Dec 24):
+  `data/orders/dryrun/2026-12-08_retry_{MU,SMTC}.json` (what-if error
+  null; margin preview DBL_MAX, unavailable account-wide), alongside
+  the Dec 3 error files it answers.** **Phase 14.1:** the
   evidence files live under `data/orders/dryrun/` (outside the tracker's
   order glob) and `mark_all` tolerates foreign files — regression-tested.
   CLI:

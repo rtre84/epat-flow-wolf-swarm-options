@@ -204,14 +204,19 @@ cp .env.example .env              # then fill in:
   found a strike row (effectively ATM-basis).
 - Entry triggers are advisory; fills happen at latest close
 - No bid/ask spread, theta decay, or early-exercise modeling in the backtest
-- IB adapter is **built but not yet verified** (ib_insync bridge,
-  Phase 14; direction-corrected Phase 17 after the mentor diagnosed the
-  Dec 3 what-if rejection — a SELL order over sell-structured legs nets
-  to a guaranteed-loss structure — as our construction bug). Contract
-  qualification proven (conIds recorded), no order ever transmitted.
-  Verification bar: the paper account accepting the what-if retry.
-  Activation remains gated on ≥ 30 closed paper trades plus an explicit
-  env flag.
+- IB adapter is **construction-verified per the mentor's bar** (ib_insync
+  bridge, Phase 14; direction-corrected Phase 17 after the mentor
+  diagnosed the Dec 3 what-if rejection — a SELL order over
+  sell-structured legs nets to a guaranteed-loss structure — as our
+  construction bug). The Dec 8 retry was ACCEPTED by the paper account
+  with no error; its output is committed evidence
+  (`data/orders/dryrun/2026-12-08_retry_{MU,SMTC}.json`, next to the
+  Dec 3 error-201 files it supersedes in the story). The what-if
+  margin preview returns no usable figure account-wide (DBL_MAX for
+  the combos, nothing for a plain stock control — a paper-account
+  engine state, documented; the defined-risk margins are stated from
+  the structures instead). No order ever transmitted. Activation
+  remains gated on ≥ 30 closed paper trades plus an explicit env flag.
 
 ## Roadmap (v2)
 
